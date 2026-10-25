@@ -165,10 +165,10 @@ button { font: inherit; color: inherit; }
 .swipe-tip { text-align: center; margin-top: .55rem; }
 .speed-switch { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; padding: .25rem; margin: 0 0 .8rem; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); }
 .swipe-tip { display:block; width:100%; box-sizing:border-box; text-align:center; font-size:.76rem; margin:.35rem 0 .55rem; padding:0; border-radius:0; background:none; border:0; color:var(--muted); font-weight:600; }
- .chart-panel .swipe-tip { margin-top:0; }
 .speed-switch-tab { border: 0; border-radius: 99px; padding: .65rem .8rem; background: transparent; color: var(--muted); font-weight: 700; cursor: pointer; }
 .speed-switch-tab.active, .speed-switch-tab[aria-selected="true"] { background: var(--primary); color: var(--on-primary); }
-.chart-panel { margin-top: .8rem; padding: 1rem; touch-action: pan-y; background:transparent; border-color:transparent; box-shadow:none; }
+.chart-panel { touch-action: pan-y; }
+.chart-card { margin-top: 1rem; }
 .chart-intro { margin-top: 0; }
 .chart-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin-top: .7rem; }
 .chart-stat { min-width: 0; border-radius: 1rem; padding: .7rem .8rem; border: 1px solid var(--line); border-left-width: 4px; }
@@ -281,12 +281,13 @@ button { font: inherit; color: inherit; }
         </div>
         <p class="tip" data-i18n="speedo.tip"></p>
       </div>
-      <div class="panel chart-panel" id="speedChartPanel" hidden>
+      <div class="chart-panel" id="speedChartPanel" hidden>
         <p class="tip swipe-tip" data-i18n="speedo.swipeRight"></p>
-        <p class="tip chart-intro" data-i18n="speedo.chartHint"></p>
-        
-        <svg id="speedChart" viewBox="0 0 340 210" role="img"></svg>
-        <div class="chart-foot"><span data-i18n="speedo.chartLow"></span><b id="chartPeak">0 km/h</b><span data-i18n="speedo.chartHigh"></span></div>
+        <div class="panel chart-card">
+          <p class="tip chart-intro" data-i18n="speedo.chartHint"></p>
+          <svg id="speedChart" viewBox="0 0 340 210" role="img"></svg>
+          <div class="chart-foot"><span data-i18n="speedo.chartLow"></span><b id="chartPeak">0 km/h</b><span data-i18n="speedo.chartHigh"></span></div>
+        </div>
         <div class="chart-stats">
           <div class="chart-stat stat-max"><span data-i18n="speedo.max"></span><b id="chartMax">0</b></div>
           <div class="chart-stat stat-avg"><span data-i18n="speedo.avg"></span><b id="chartAvg">0</b></div>
