@@ -166,6 +166,8 @@ button { font: inherit; color: inherit; }
 .tip { margin-top: .8rem; font-size: .75rem; color: var(--muted); line-height: 1.4; }
 .swipe-tip { text-align: center; margin-top: .55rem; }
 .speed-switch { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; padding: .25rem; margin: 0 0 .8rem; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); }
+.swipe-tip { text-align: center; font-size: .76rem; margin: .35rem 0 .55rem; }
+.chart-swipe-tip { text-align: center; font-size: .76rem; margin: .1rem 0 .55rem; }
 .speed-switch-tab { border: 0; border-radius: 99px; padding: .65rem .8rem; background: transparent; color: var(--muted); font-weight: 700; cursor: pointer; }
 .speed-switch-tab.active, .speed-switch-tab[aria-selected="true"] { background: var(--primary); color: var(--on-primary); }
 .chart-panel { margin-top: .8rem; padding: 1rem; touch-action: pan-y; }
@@ -252,6 +254,7 @@ button { font: inherit; color: inherit; }
         <button type="button" id="graphTab" class="speed-switch-tab" role="tab" aria-selected="false" data-i18n="speedo.tabGraph"></button>
       </div>
       <div id="speedoMain">
+        <p class="tip swipe-tip" data-i18n="speedo.swipeLeft"></p>
         <div class="panel gauge-wrap"><svg id="gauge" viewBox="0 0 300 250" role="img"></svg></div>
         <div class="stats">
           <div class="stat"><span data-i18n="speedo.max"></span><b id="stMax">0</b></div>
@@ -267,9 +270,9 @@ button { font: inherit; color: inherit; }
           <button class="btn" id="resetBtn" type="button" data-i18n="speedo.reset"></button>
         </div>
         <p class="tip" data-i18n="speedo.tip"></p>
-        <p class="tip swipe-tip" data-i18n="speedo.swipeLeft"></p>
       </div>
       <div class="panel chart-panel" id="speedChartPanel" hidden>
+        <p class="tip chart-swipe-tip" data-i18n="speedo.swipeRight"></p>
         <p class="tip chart-intro" data-i18n="speedo.chartHint"></p>
         <div class="chart-stats">
           <div class="chart-stat stat-max"><span data-i18n="speedo.max"></span><b id="chartMax">0</b></div>
