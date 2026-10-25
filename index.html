@@ -866,10 +866,10 @@ button { font: inherit; color: inherit; }
   }
   function showSpeedChart(show) {
     $('#speedoMain').hidden=!!show; $('#speedChartPanel').hidden=!show;
-    $('[data-speed-panel]').forEach(function (b) { var active = b.dataset.speedPanel === (show ? 'graph' : 'meter'); b.classList.toggle('active', active); b.setAttribute('aria-selected', active ? 'true' : 'false'); });
+    $$('[data-speed-panel]').forEach(function (b) { var active = b.dataset.speedPanel === (show ? 'graph' : 'meter'); b.classList.toggle('active', active); b.setAttribute('aria-selected', active ? 'true' : 'false'); });
     if (show) renderSpeedChart();
   }
-  $('[data-speed-panel]').forEach(function (b) { b.addEventListener('click', function () { showSpeedChart(b.dataset.speedPanel === 'graph'); }); });
+  $$('[data-speed-panel]').forEach(function (b) { b.addEventListener('click', function () { showSpeedChart(b.dataset.speedPanel === 'graph'); }); });
   (function(){
     var el=$('#view-speedo'), sx=0, sy=0;
     el.addEventListener('touchstart',function(e){if(e.touches&&e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY;}},{passive:true});
