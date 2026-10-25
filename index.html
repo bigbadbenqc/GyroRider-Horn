@@ -59,7 +59,7 @@ button { font: inherit; color: inherit; }
 }
 .brand { display: flex; align-items: center; gap: .55rem; flex: 1; min-width: 0;
   font: 700 1.25rem/1 var(--font-display); letter-spacing: -.01em; }
-.logo { width: 2.6rem; height: 2.6rem; border-radius: 50%; overflow: hidden; flex: none; display: block;
+.logo { width: 3.6rem; height: 3.6rem; border-radius: 50%; overflow: hidden; flex: none; display: block;
   background: #fbf3e6; box-shadow: 0 0 0 2px var(--line); }
 .logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .lang { border: 1px solid var(--line); background: var(--surface); border-radius: 99px;
@@ -82,9 +82,11 @@ button { font: inherit; color: inherit; }
 
 /* horn */
 .pad-card { border: 1px solid var(--line); background: var(--surface); border-radius: 2rem;
-  padding: 1.5rem 1rem 1.1rem; display: grid; justify-items: center; gap: 1.1rem; }
+  width: 100%; margin: .5rem auto 0; padding: 1.6rem 1rem 1.2rem; display: grid; justify-items: center; justify-content: center; gap: 1.1rem; }
+.pad-card .pad { justify-self: center; }
+@media (min-width: 560px) { .pad-card { padding-block: 2rem; } }
 .pad {
-  --s: min(64vw, 18rem); width: var(--s); height: var(--s); border-radius: 50%; border: 0; cursor: pointer;
+  --s: min(72vw, 21rem); width: var(--s); height: var(--s); border-radius: 50%; border: 0; cursor: pointer;
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   color: var(--on-primary); display: grid; place-content: center; justify-items: center; gap: .55rem; padding: 1rem;
   background: radial-gradient(circle at 34% 26%, color-mix(in srgb, var(--primary) 62%, #fff), var(--primary) 46%, color-mix(in srgb, var(--primary) 68%, #000) 100%);
@@ -160,10 +162,21 @@ button { font: inherit; color: inherit; }
 .seg button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); font-weight: 700; }
 .tip { margin-top: .8rem; font-size: .75rem; color: var(--muted); line-height: 1.4; }
 .swipe-tip { text-align: center; margin-top: .55rem; }
+.speed-switch { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; padding: .25rem; margin: 0 0 .8rem; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); }
+.speed-switch-tab { border: 0; border-radius: 99px; padding: .65rem .8rem; background: transparent; color: var(--muted); font-weight: 700; cursor: pointer; }
+.speed-switch-tab.active, .speed-switch-tab[aria-selected="true"] { background: var(--primary); color: var(--on-primary); }
 .chart-panel { margin-top: .8rem; padding: 1rem; touch-action: pan-y; }
-.chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: .8rem; }
-.chart-head h2 { font: 700 1.1rem var(--font-display); }
-.chart-head .tip { margin-top: .2rem; }
+.chart-intro { margin-top: 0; }
+.chart-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin-top: .7rem; }
+.chart-stat { min-width: 0; border-radius: 1rem; padding: .7rem .8rem; border: 1px solid var(--line); }
+.chart-stat span { display:block; font: 500 .65rem var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.chart-stat b { display:block; margin-top:.2rem; font:700 1.15rem/1.2 var(--font-display); font-variant-numeric:tabular-nums; }
+.stat-max { background:#e1efff; border-color:#a9cdf4; color:#174d83; }
+.stat-avg { background:#d4e8ff; border-color:#94bff0; color:#1b5f9e; }
+.stat-dist { background:#edf5ff; border-color:#c5dcf6; color:#315d89; }
+.stat-time { background:#c3e0ff; border-color:#87b7eb; color:#164876; }
+@media (prefers-color-scheme: dark) { .chart-stat { background:var(--surface-2); border-color:var(--line); color:var(--fg); } }
+:root[data-theme="dark"] .chart-stat { background:var(--surface-2); border-color:var(--line); color:var(--fg); }
 #speedChart { display: block; width: 100%; height: auto; margin-top: .8rem; overflow: visible; }
 .chart-grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 5; }
 .chart-line { fill: none; stroke: var(--primary-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
@@ -230,6 +243,10 @@ button { font: inherit; color: inherit; }
 
     <!-- SPEEDO -->
     <section class="view" id="view-speedo" hidden>
+      <div class="speed-switch" role="tablist" aria-label="Navigation du compteur">
+        <button type="button" id="speedTab" class="speed-switch-tab active" role="tab" aria-selected="true" data-i18n="speedo.tabMeter"></button>
+        <button type="button" id="graphTab" class="speed-switch-tab" role="tab" aria-selected="false" data-i18n="speedo.tabGraph"></button>
+      </div>
       <div id="speedoMain">
         <div class="panel gauge-wrap"><svg id="gauge" viewBox="0 0 300 250" role="img"></svg></div>
         <div class="stats">
@@ -244,17 +261,20 @@ button { font: inherit; color: inherit; }
             <button type="button" data-unit="mph" aria-pressed="false">mph</button>
           </div>
           <button class="btn" id="resetBtn" type="button" data-i18n="speedo.reset"></button>
-          <button class="btn" id="chartOpen" type="button" data-i18n="speedo.chart"></button>
         </div>
         <p class="tip" data-i18n="speedo.tip"></p>
         <p class="tip swipe-tip" data-i18n="speedo.swipeLeft"></p>
       </div>
       <div class="panel chart-panel" id="speedChartPanel" hidden>
-        <div class="chart-head"><div><h2 data-i18n="speedo.chart"></h2><p class="tip" data-i18n="speedo.chartHint"></p></div>
-          <button class="btn" id="chartBack" type="button" data-i18n="speedo.back"></button></div>
+        <p class="tip chart-intro" data-i18n="speedo.chartHint"></p>
+        <div class="chart-stats">
+          <div class="chart-stat stat-max"><span data-i18n="speedo.max"></span><b id="chartMax">0</b></div>
+          <div class="chart-stat stat-avg"><span data-i18n="speedo.avg"></span><b id="chartAvg">0</b></div>
+          <div class="chart-stat stat-dist"><span data-i18n="speedo.dist"></span><b id="chartDist">0</b></div>
+          <div class="chart-stat stat-time"><span data-i18n="speedo.time"></span><b id="chartTime">0:00</b></div>
+        </div>
         <svg id="speedChart" viewBox="0 0 340 210" role="img"></svg>
         <div class="chart-foot"><span data-i18n="speedo.chartLow"></span><b id="chartPeak">0 km/h</b><span data-i18n="speedo.chartHigh"></span></div>
-        <p class="tip swipe-tip" data-i18n="speedo.swipeRight"></p>
       </div>
     </section>
 
@@ -290,7 +310,7 @@ button { font: inherit; color: inherit; }
           <span class="switch"><input type="checkbox" id="optFlash"></span>
         </div>
         <div class="row">
-          <label for="optLock" data-i18n="set.locked"></label>
+          <div><label for="optLock" data-i18n="set.locked"></label><small data-i18n="set.locked.hint"></small></div>
           <span class="switch"><input type="checkbox" id="optLock"></span>
         </div>
         <div class="row">
@@ -375,11 +395,11 @@ button { font: inherit; color: inherit; }
       'set.volume': 'Volume', 'set.vibration': 'Vibration', 'set.flash': 'Flash d’écran',
       'set.shake': 'Secouer pour klaxonner', 'set.shake.hint': 'Secoue deux fois le téléphone. Le navigateur doit autoriser les capteurs de mouvement.',
       'set.wake': 'Garder l’écran allumé', 'set.wake.hint': 'Empêche la mise en veille lorsque le navigateur le permet.',
-      'speedo.chart': 'Graphique des vitesses', 'speedo.chartHint': 'Mesures de vitesse reçues pendant cette session.',
-      'speedo.back': 'Retour au compteur', 'speedo.swipeLeft': 'Glisse vers la gauche pour voir le graphique',
+      'speedo.chart': 'Graphique des vitesses', 'speedo.chartHint': 'Évolution de la vitesse et résumé des statistiques de cette session.',
+      'speedo.tabMeter': 'Compteur', 'speedo.tabGraph': 'Graphique', 'speedo.swipeLeft': 'Glisse vers la gauche pour voir le graphique',
       'speedo.swipeRight': 'Glisse vers la droite pour revenir au compteur',
       'speedo.chartLow': 'Départ', 'speedo.chartHigh': 'Vitesse maximale',
-      'set.flash.hint': 'L’écran clignote pendant le klaxon', 'set.locked': 'Bouton verrouillé',
+      'set.flash.hint': 'L’écran clignote pendant le klaxon', 'set.locked': 'Bouton verrouillé', 'set.locked.hint': 'Active le verrouillage pour éviter un klaxon accidentel : le grand bouton est désactivé jusqu’à ce que tu déverrouilles.',
       'set.remote': 'Télécommande Bluetooth',
       'set.remote.hint': 'Jumelle-la dans les réglages Bluetooth du téléphone, puis associe son bouton ici. Elle doit agir comme un clavier.',
       'set.pair': 'Associer', 'set.press': 'Appuie sur le bouton…', 'set.paired': 'Bouton associé : {k}', 'set.forget': 'Oublier',
@@ -412,11 +432,11 @@ button { font: inherit; color: inherit; }
       'set.volume': 'Volume', 'set.vibration': 'Vibration', 'set.flash': 'Screen flash',
       'set.shake': 'Shake to honk', 'set.shake.hint': 'Shake the phone twice. The browser must allow motion sensors.',
       'set.wake': 'Keep screen on', 'set.wake.hint': 'Prevents sleep when supported by the browser.',
-      'speedo.chart': 'Speed graph', 'speedo.chartHint': 'Speed readings collected during this session.',
-      'speedo.back': 'Back to speedometer', 'speedo.swipeLeft': 'Swipe left to view the graph',
+      'speedo.chart': 'Speed graph', 'speedo.chartHint': 'Speed trend and a summary of this session’s statistics.',
+      'speedo.tabMeter': 'Speedometer', 'speedo.tabGraph': 'Graph', 'speedo.swipeLeft': 'Swipe left to view the graph',
       'speedo.swipeRight': 'Swipe right to return to the speedometer',
       'speedo.chartLow': 'Start', 'speedo.chartHigh': 'Top speed',
-      'set.flash.hint': 'The screen blinks while you honk', 'set.locked': 'Button locked',
+      'set.flash.hint': 'The screen blinks while you honk', 'set.locked': 'Button locked', 'set.locked.hint': 'Lock the horn to prevent accidental honking. The large horn button stays disabled until you unlock it.',
       'set.remote': 'Bluetooth remote',
       'set.remote.hint': 'Pair it in your phone’s Bluetooth settings, then assign its button here. It must act like a keyboard.',
       'set.pair': 'Assign', 'set.press': 'Press the button…', 'set.paired': 'Button assigned: {k}', 'set.forget': 'Forget',
@@ -811,14 +831,22 @@ button { font: inherit; color: inherit; }
     var area=pts.length?path+' L'+pts[pts.length-1][0].toFixed(1)+' '+(top+plotH)+' L'+pts[0][0].toFixed(1)+' '+(top+plotH)+' Z':'';
     el.innerHTML=grid+labels+(pts.length?'<path class="chart-area" d="'+area+'"/><path class="chart-line" d="'+path+'"/>':'<text class="chart-label" x="170" y="105" text-anchor="middle">'+(lang==='fr'?'En attente des données GPS…':'Waiting for GPS data…')+'</text>');
     el.setAttribute('aria-label',lang==='fr'?'Graphique de vitesse':'Speed graph');
-    $('#chartPeak').textContent=conv(G.max).toFixed(1)+' '+(unit==='kmh'?'km/h':'mph');
+    var u=unit==='kmh'?'km/h':'mph', du=unit==='kmh'?'km':'mi';
+    var movingAvg=G.moving>0?G.dist/G.moving*3.6:0;
+    $('#chartMax').innerHTML=conv(G.max).toFixed(1)+' <i>'+u+'</i>';
+    $('#chartAvg').innerHTML=conv(movingAvg).toFixed(1)+' <i>'+u+'</i>';
+    $('#chartDist').innerHTML=(G.dist/1000*(unit==='kmh'?1:KMH_TO_MPH)).toFixed(2)+' <i>'+du+'</i>';
+    $('#chartTime').textContent=fmtTime(G.elapsed);
+    $('#chartPeak').textContent=conv(G.max).toFixed(1)+' '+u;
   }
   function showSpeedChart(show) {
     $('#speedoMain').hidden=!!show; $('#speedChartPanel').hidden=!show;
+    $('#speedTab').classList.toggle('active',!show); $('#graphTab').classList.toggle('active',!!show);
+    $('#speedTab').setAttribute('aria-selected',show?'false':'true'); $('#graphTab').setAttribute('aria-selected',show?'true':'false');
     if (show) renderSpeedChart();
   }
-  $('#chartOpen').addEventListener('click',function(){showSpeedChart(true);});
-  $('#chartBack').addEventListener('click',function(){showSpeedChart(false);});
+  $('#speedTab').addEventListener('click',function(){showSpeedChart(false);});
+  $('#graphTab').addEventListener('click',function(){showSpeedChart(true);});
   (function(){
     var el=$('#view-speedo'), sx=0, sy=0;
     el.addEventListener('touchstart',function(e){if(e.touches&&e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY;}},{passive:true});
