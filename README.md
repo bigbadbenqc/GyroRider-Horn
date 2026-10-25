@@ -10,7 +10,7 @@
   <a href="https://github.com/bigbadbenqc/unihorn/actions"><strong>Builds Android</strong></a>
 </p>
 
-> **État du projet :** version publique en préparation. Les téléchargements APK sont publiés dans l’onglet **Releases** lorsqu’une version est disponible. Les APK générés par les builds de test ne sont pas signés pour Google Play.
+> **État du projet :** préversion publique en préparation. Le workflow Android génère un APK de test et crée automatiquement une préversion GitHub lorsqu’un tag `v*` est poussé. Cet APK est signé avec une clé de développement et n’est pas destiné à Google Play.
 
 ## Fonctionnalités
 
@@ -30,7 +30,7 @@
 2. Si une version est publiée, télécharge le fichier APK joint à cette version.
 3. Ouvre le fichier sur ton téléphone Android et suis les indications du système pour installer l’application.
 
-**Aucune version publiée?** Consulte les [exécutions Android](https://github.com/bigbadbenqc/unihorn/actions) : ouvre une exécution réussie du workflow de construction et télécharge l’artefact APK disponible. Un artefact de test peut être temporaire et signé avec une clé de développement; il ne constitue pas un paquet prêt pour Google Play.
+**Aucune préversion publiée?** Consulte les [exécutions Android](https://github.com/bigbadbenqc/unihorn/actions) : ouvre une exécution réussie et télécharge l’artefact APK. Pour créer une préversion téléchargeable, pousse un tag de version, par exemple `v0.1.0`; le workflow construit l’APK et le joint automatiquement à une préversion GitHub. L’APK actuel est un paquet de test signé avec une clé de développement, pas un paquet prêt pour Google Play.
 
 ### Web — installation sur téléphone
 
