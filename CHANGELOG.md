@@ -1,0 +1,14 @@
+# Historique des versions
+
+Les changements notables de UniHorn sont consignés dans ce fichier.
+
+## En préparation — prochaine préversion
+
+- Harmonisation de l’interface en bleu pâle, sans accents verts.
+- Navigation du compteur au graphique par glissement horizontal et onglets en haut de la page.
+- Statistiques de graphique différenciées visuellement : vitesse maximale, moyenne en roulant, distance et durée.
+- Logo agrandi et bouton de klaxon mieux centré.
+- Explication de l’option « Bouton verrouillé » dans les préférences.
+- Présentation du projet, liens de téléchargement et création automatique d’une préversion Android à partir d’un tag de version.
+
+> Les modifications ci-dessus sont en préparation et n’ont pas encore été validées sur un appareil Android réel. Les APK générés par le workflow actuel sont des versions de test signées avec une clé de développement.
