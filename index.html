@@ -85,7 +85,7 @@ button { font: inherit; color: inherit; }
 
 /* horn */
 .pad-card { border: 1px solid var(--line); background: var(--surface); border-radius: 2rem;
-  width: 100%; margin: .5rem auto 0; padding: 1.6rem 1rem 1.2rem; display: grid; justify-items: center; justify-content: center; gap: 1.1rem; }
+  width: 100%; margin: .5rem auto 0; padding: 2.8rem 1rem 1.2rem; display: grid; justify-items: center; justify-content: center; gap: 1.1rem; }
 .pad-card .pad { justify-self: center; }
 @media (min-width: 560px) { .pad-card { padding-block: 2rem; } }
 .pad {
@@ -249,10 +249,6 @@ button { font: inherit; color: inherit; }
 
     <!-- SPEEDO -->
     <section class="view" id="view-speedo" hidden>
-      <div class="speed-switch" role="tablist" aria-label="Navigation du compteur">
-        <button type="button" id="speedTab" class="speed-switch-tab active" role="tab" aria-selected="true" data-i18n="speedo.tabMeter"></button>
-        <button type="button" id="graphTab" class="speed-switch-tab" role="tab" aria-selected="false" data-i18n="speedo.tabGraph"></button>
-      </div>
       <div id="speedoMain">
         <p class="tip swipe-tip" data-i18n="speedo.swipeLeft"></p>
         <div class="panel gauge-wrap"><svg id="gauge" viewBox="0 0 300 250" role="img"></svg></div>
@@ -848,12 +844,8 @@ button { font: inherit; color: inherit; }
   }
   function showSpeedChart(show) {
     $('#speedoMain').hidden=!!show; $('#speedChartPanel').hidden=!show;
-    $('#speedTab').classList.toggle('active',!show); $('#graphTab').classList.toggle('active',!!show);
-    $('#speedTab').setAttribute('aria-selected',show?'false':'true'); $('#graphTab').setAttribute('aria-selected',show?'true':'false');
     if (show) renderSpeedChart();
   }
-  $('#speedTab').addEventListener('click',function(){showSpeedChart(false);});
-  $('#graphTab').addEventListener('click',function(){showSpeedChart(true);});
   (function(){
     var el=$('#view-speedo'), sx=0, sy=0;
     el.addEventListener('touchstart',function(e){if(e.touches&&e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY;}},{passive:true});
