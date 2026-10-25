@@ -4,6 +4,8 @@ Les changements notables de UniHorn sont consignés dans ce fichier.
 
 ## En préparation — prochaine préversion
 
+- Son de klaxon de vélo inclus par défaut; le nom du son n’est plus affiché sur le grand bouton, seulement dans les réglages.
+- Grand bouton de klaxon toujours rond, quelle que soit la taille de l’écran.
 - Harmonisation de l’interface en bleu pâle, sans accents verts.
 - Navigation du compteur au graphique par glissement horizontal et onglets en haut de la page.
 - Statistiques de graphique différenciées visuellement : vitesse maximale, moyenne en roulant, distance et durée.

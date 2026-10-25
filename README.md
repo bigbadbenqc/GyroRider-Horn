@@ -14,7 +14,7 @@
 
 ## Fonctionnalités
 
-- **Klaxon personnalisable** — importe un fichier audio et maintiens le grand bouton pour jouer le son.
+- **Klaxon personnalisable** — un son de klaxon de vélo est fourni par défaut; importe un fichier audio pour le remplacer, ou rétablis le son par défaut dans les réglages. Maintiens le grand bouton pour jouer le son.
 - **Commandes pratiques** — compatibilité avec certaines télécommandes Bluetooth qui se comportent comme un clavier, verrouillage du klaxon, vibration, flash et déclenchement par secousse (optionnel).
 - **Compteur GPS** — vitesse en km/h ou mph, vitesse maximale, moyenne pendant le déplacement, distance et durée.
 - **Graphique de session** — fais glisser l’écran Compteur vers la gauche pour afficher l’évolution de la vitesse et les statistiques colorées; glisse vers la droite pour revenir.
@@ -43,7 +43,7 @@ Le compteur GPS nécessite généralement une connexion HTTPS et une autorisatio
 ## Utilisation
 
 1. Fixe solidement le téléphone dans un support adapté avant de rouler.
-2. Ouvre **Préférences** et importe ton son de klaxon.
+2. Ouvre **Réglages** et, si tu veux un autre son que le klaxon de vélo par défaut, importe le tien.
 3. Teste le son, le volume et le verrouillage à l’arrêt.
 4. Ouvre **Compteur** et accorde la permission de localisation pour démarrer les mesures.
 5. Fais glisser vers la gauche pour voir le graphique de la session; vers la droite pour revenir au compteur.
