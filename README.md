@@ -72,6 +72,7 @@ Le fichier principal de l’application est `index.html`. Le dossier Android et 
 
 - [Code source](https://github.com/bigbadbenqc/unihorn)
 - [Historique des changements](https://github.com/bigbadbenqc/unihorn/commits/main)
+- [Journal des versions (CHANGELOG)](https://github.com/bigbadbenqc/unihorn/blob/main/CHANGELOG.md)
 - [Signaler un problème](https://github.com/bigbadbenqc/unihorn/issues)
 - [Releases et notes de version](https://github.com/bigbadbenqc/unihorn/releases)
 - [Actions / builds](https://github.com/bigbadbenqc/unihorn/actions)
