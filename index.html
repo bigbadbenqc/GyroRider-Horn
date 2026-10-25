@@ -173,16 +173,24 @@ button { font: inherit; color: inherit; }
 .chart-panel { margin-top: .8rem; padding: 1rem; touch-action: pan-y; }
 .chart-intro { margin-top: 0; }
 .chart-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin-top: .7rem; }
-.chart-stat { min-width: 0; border-radius: 1rem; padding: .7rem .8rem; border: 1px solid var(--line); }
-.chart-stat span { display:block; font: 500 .65rem var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.chart-stat { min-width: 0; border-radius: 1rem; padding: .7rem .8rem; border: 1px solid var(--line); border-left-width: 4px; }
+.chart-stat span { display:block; font: 500 .65rem var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: inherit; opacity: .78; }
 .chart-stat b { display:block; margin-top:.2rem; font:700 1.15rem/1.2 var(--font-display); font-variant-numeric:tabular-nums; }
 .chart-stat i { font:500 .68rem var(--font-mono); font-style:normal; opacity:.82; }
 .stat-max { background:#e1efff; border-color:#a9cdf4; color:#174d83; }
 .stat-avg { background:#d4e8ff; border-color:#94bff0; color:#1b5f9e; }
 .stat-dist { background:#edf5ff; border-color:#c5dcf6; color:#315d89; }
 .stat-time { background:#c3e0ff; border-color:#87b7eb; color:#164876; }
-@media (prefers-color-scheme: dark) { .chart-stat { background:var(--surface-2); border-color:var(--line); color:var(--fg); } }
-:root[data-theme="dark"] .chart-stat { background:var(--surface-2); border-color:var(--line); color:var(--fg); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .stat-max { background:#183653; border-color:#5c9bd5; color:#d7ebff; }
+  :root:not([data-theme="light"]) .stat-avg { background:#173e4a; border-color:#54a7bc; color:#d5f5ff; }
+  :root:not([data-theme="light"]) .stat-dist { background:#3b304f; border-color:#a18bd1; color:#eee5ff; }
+  :root:not([data-theme="light"]) .stat-time { background:#4b352a; border-color:#d09a70; color:#fff0df; }
+}
+:root[data-theme="dark"] .stat-max { background:#183653; border-color:#5c9bd5; color:#d7ebff; }
+:root[data-theme="dark"] .stat-avg { background:#173e4a; border-color:#54a7bc; color:#d5f5ff; }
+:root[data-theme="dark"] .stat-dist { background:#3b304f; border-color:#a18bd1; color:#eee5ff; }
+:root[data-theme="dark"] .stat-time { background:#4b352a; border-color:#d09a70; color:#fff0df; }
 #speedChart { display: block; width: 100%; height: auto; margin-top: .8rem; overflow: visible; }
 .chart-grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 5; }
 .chart-line { fill: none; stroke: var(--primary-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
