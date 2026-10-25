@@ -266,10 +266,7 @@ button { font: inherit; color: inherit; }
 
     <!-- SPEEDO -->
     <section class="view" id="view-speedo" hidden>
-      <div class="speed-switch" role="group" aria-label="Compteur et graphique">
-          <button type="button" class="speed-switch-tab active" data-speed-panel="meter" aria-selected="true" data-i18n="speedo.viewMeter"></button>
-          <button type="button" class="speed-switch-tab" data-speed-panel="graph" aria-selected="false" data-i18n="speedo.viewGraph"></button>
-        </div>
+      
         <div id="speedoMain">
         <p class="tip swipe-tip" data-i18n="speedo.swipeLeft"></p>
         <div class="panel gauge-wrap"><svg id="gauge" viewBox="0 0 300 250" role="img"></svg></div>
@@ -289,8 +286,11 @@ button { font: inherit; color: inherit; }
         <p class="tip" data-i18n="speedo.tip"></p>
       </div>
       <div class="panel chart-panel" id="speedChartPanel" hidden>
-        <p class="tip chart-swipe-tip" data-i18n="speedo.swipeRight"></p>
+        <p class="tip swipe-tip" data-i18n="speedo.swipeRight"></p>
         <p class="tip chart-intro" data-i18n="speedo.chartHint"></p>
+        
+        <svg id="speedChart" viewBox="0 0 340 210" role="img"></svg>
+        <div class="chart-foot"><span data-i18n="speedo.chartLow"></span><b id="chartPeak">0 km/h</b><span data-i18n="speedo.chartHigh"></span></div>
         <div class="chart-stats">
           <div class="chart-stat stat-max"><span data-i18n="speedo.max"></span><b id="chartMax">0</b></div>
           <div class="chart-stat stat-avg"><span data-i18n="speedo.avg"></span><b id="chartAvg">0</b></div>
@@ -298,8 +298,6 @@ button { font: inherit; color: inherit; }
           <div class="chart-stat stat-time"><span data-i18n="speedo.time"></span><b id="chartTime">0:00</b></div>
         </div>
         <div class="chart-legend"><span class="chart-legend-title" data-i18n="speedo.chartLegend"></span><span><i class="legend-dot legend-max"></i><span data-i18n="speedo.max"></span></span><span><i class="legend-dot legend-avg"></i><span data-i18n="speedo.avg"></span></span><span><i class="legend-dot legend-dist"></i><span data-i18n="speedo.dist"></span></span><span><i class="legend-dot legend-time"></i><span data-i18n="speedo.time"></span></span></div>
-        <svg id="speedChart" viewBox="0 0 340 210" role="img"></svg>
-        <div class="chart-foot"><span data-i18n="speedo.chartLow"></span><b id="chartPeak">0 km/h</b><span data-i18n="speedo.chartHigh"></span></div>
       </div>
     </section>
 
