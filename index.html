@@ -9,6 +9,7 @@
    Horn = giant hold-to-honk pad. Speedo = 270 degree gauge + stats. Setup = step cards. */
 :root {
   --bg: #eaf3fb;
+  --ui-opacity: 92%;
   --surface: #ffffff;
   --surface-2: #dcebf8;
   --line: #c8dcee;
@@ -38,7 +39,7 @@
 
 * { box-sizing: border-box; }
 body {
-  background: var(--bg); color: var(--fg);
+  background-color: var(--bg); background-image: var(--custom-wallpaper, none); background-position:center; background-size:cover; background-attachment:fixed; color: var(--fg);
   font: 15px/1.5 var(--font-body);
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
@@ -79,31 +80,27 @@ button { font: inherit; color: inherit; }
 .kicker { font: 500 .6875rem var(--font-mono); text-transform: uppercase; letter-spacing: .2em; color: var(--primary-ink); }
 .view h1 { font-size: clamp(1.6rem, 6vw, 2rem); line-height: 1.1; margin-top: .15rem; }
 .sub { color: var(--muted); font-size: .8125rem; line-height: 1.4; margin-top: .3rem; max-width: 32rem; }
-.panel { border: 1px solid var(--line); background: var(--surface); border-radius: 1.75rem; padding: 1rem; }
+.panel { border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) var(--ui-opacity), transparent); border-radius: 1.75rem; padding: 1rem; }
 .btn { border: 1px solid var(--line); background: var(--surface-2); border-radius: 99px; padding: .5rem 1rem;
   font-weight: 700; font-size: .8125rem; cursor: pointer; }
 .btn.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 
 /* horn */
-.pad-card { border: 1px solid var(--line); background: var(--surface); border-radius: 2rem;
+.pad-card { border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) var(--ui-opacity), transparent); border-radius: 2rem;
   width: 100%; margin: .5rem auto 0; padding: 2.8rem 1rem 1.2rem; display: grid; justify-items: center; justify-content: center; gap: 1.1rem; }
 .pad-card .pad { justify-self: center; }
 @media (min-width: 560px) { .pad-card { padding-block: 2rem; } }
 .pad {
-  --s: min(72vw, 21rem); width: var(--s); height: var(--s); border-radius: 50%; border: 0; cursor: pointer;
+  --s: min(72vw, 21rem, 100%); width: var(--s); max-width:100%; height: var(--s); border-radius: 50%; border: 0; cursor: pointer;
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   color: var(--on-primary); display: grid; place-content: center; justify-items: center; gap: .55rem; padding: 1rem;
   background: radial-gradient(circle at 34% 26%, color-mix(in srgb, var(--primary) 62%, #fff), var(--primary) 46%, color-mix(in srgb, var(--primary) 68%, #000) 100%);
-  box-shadow: 0 0 0 9px color-mix(in srgb, var(--primary) 16%, transparent),
-              0 0 0 20px color-mix(in srgb, var(--primary) 8%, transparent),
-              0 28px 44px -28px rgba(0, 0, 0, .7);
+  box-shadow: 0 8px 20px -14px rgba(0,0,0,.35);
   transition: transform .09s ease, box-shadow .14s ease, filter .2s;
 }
 .pad.on {
   transform: scale(.965);
-  box-shadow: 0 0 0 13px color-mix(in srgb, var(--primary) 30%, transparent),
-              0 0 0 28px color-mix(in srgb, var(--primary) 14%, transparent),
-              0 20px 40px -28px rgba(0, 0, 0, .7);
+  box-shadow: 0 6px 16px -12px rgba(0,0,0,.35);
 }
 .pad.locked { filter: grayscale(.8); opacity: .6; cursor: not-allowed; }
 .pad svg { width: 28%; height: auto; }
@@ -111,7 +108,8 @@ button { font: inherit; color: inherit; }
 .pad-sound { font: 500 .6875rem var(--font-mono); letter-spacing: .12em; text-transform: uppercase; opacity: .75; text-align: center; }
 .lockbtn { display: inline-flex; align-items: center; gap: .45rem; }
 .lockbtn svg, .btn svg { width: 1rem; height: 1rem; }
-.block { margin-top: .9rem; }
+.block { margin-top:.9rem; }
+.appearance-select{width:100%;border:1px solid var(--line);border-radius:.8rem;padding:.65rem;background:var(--surface-2);color:var(--fg);font:inherit}.appearance-panel input[type=file]{width:100%;font-size:.8rem}.appearance-panel small{display:block;color:var(--muted);font-size:.72rem}
 .block h2 { font-size: 1.05rem; margin-bottom: .6rem; }
 .chips { display: flex; flex-wrap: wrap; gap: .45rem; }
 .sound { border: 1px solid var(--line); background: var(--surface-2); border-radius: 99px; padding: .5rem .95rem;
@@ -167,8 +165,7 @@ button { font: inherit; color: inherit; }
 .tip { margin-top: .8rem; font-size: .75rem; color: var(--muted); line-height: 1.4; }
 .swipe-tip { text-align: center; margin-top: .55rem; }
 .speed-switch { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; padding: .25rem; margin: 0 0 .8rem; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); }
-.swipe-tip { text-align: center; font-size: .76rem; margin: .35rem 0 .55rem; }
-.chart-swipe-tip { text-align: center; font-size: .76rem; margin: .1rem 0 .55rem; background: var(--primary); color: var(--on-primary); padding: .55rem .8rem; border-radius: 1rem; font-weight: 700; }
+.swipe-tip { text-align:center; font-size:.76rem; margin:.35rem 0 .55rem; padding:.65rem .85rem; border-radius:1rem; background:color-mix(in srgb,var(--primary) 22%,var(--surface)); border:1px solid color-mix(in srgb,var(--primary) 42%,var(--line)); color:var(--primary-ink); font-weight:600; }
 .speed-switch-tab { border: 0; border-radius: 99px; padding: .65rem .8rem; background: transparent; color: var(--muted); font-weight: 700; cursor: pointer; }
 .speed-switch-tab.active, .speed-switch-tab[aria-selected="true"] { background: var(--primary); color: var(--on-primary); }
 .chart-panel { margin-top: .8rem; padding: 1rem; touch-action: pan-y; }
@@ -352,6 +349,16 @@ button { font: inherit; color: inherit; }
           </div>
         </div>
       </div>
+      <div class="panel block appearance-panel">
+        <h2 data-i18n="set.appearanceTitle"></h2>
+        <div class="row stack"><label for="bgPreset" data-i18n="set.background"></label>
+          <select id="bgPreset" class="appearance-select">
+            <option value="default" data-i18n="set.bgDefault"></option><option value="pink" data-i18n="set.bgPink"></option><option value="mint" data-i18n="set.bgMint"></option><option value="lavender" data-i18n="set.bgLavender"></option><option value="peach" data-i18n="set.bgPeach"></option><option value="yellow" data-i18n="set.bgYellow"></option><option value="sky" data-i18n="set.bgSky"></option>
+          </select>
+        </div>
+        <div class="row stack"><label for="bgImage" data-i18n="set.bgUpload"></label><input type="file" id="bgImage" accept="image/*"><button class="btn" id="bgImageRemove" type="button" data-i18n="set.bgRemove"></button><small data-i18n="set.bgUploadHint"></small></div>
+        <div class="row stack"><label for="uiOpacity"><span data-i18n="set.transparency"></span> <b id="uiOpacityValue">92%</b></label><input type="range" id="uiOpacity" min="35" max="100" step="1" value="92"><small data-i18n="set.transparencyHint"></small></div>
+      </div>
 
     </section>
 
@@ -415,7 +422,7 @@ button { font: inherit; color: inherit; }
       'horn.hint': 'Maintiens pour klaxonner', 'horn.locked': 'Verrouillé', 'horn.noSound': 'Importe un son pour commencer',
       'horn.lock': 'Verrouiller le bouton', 'horn.unlock': 'Déverrouiller le bouton',
       'horn.sound': 'Son', 'horn.settings': 'Klaxon',
-      'set.volume': 'Volume', 'set.vibration': 'Vibration', 'set.flash': 'Flash d’écran',
+      'set.volume': 'Volume', 'set.vibration': 'Vibration', 'set.flash': 'Flash d’écran', 'set.appearanceTitle':'Apparence','set.background':'Arrière-plan','set.bgDefault':'Bleu doux (défaut)','set.bgPink':'Rose pastel','set.bgMint':'Vert menthe','set.bgLavender':'Lavande','set.bgPeach':'Pêche','set.bgYellow':'Jaune crème','set.bgSky':'Bleu ciel','set.bgUpload':'Utiliser ma propre image','set.bgRemove':'Retirer mon image','set.bgUploadHint':'Image de 3 Mo maximum.','set.transparency':'Transparence de l’interface','set.transparencyHint':'Réduis le pourcentage pour rendre les panneaux plus transparents.',
       'set.shake': 'Secouer pour klaxonner', 'set.shake.hint': 'Secoue deux fois le téléphone. Le navigateur doit autoriser les capteurs de mouvement.',
       'set.wake': 'Garder l’écran allumé', 'set.wake.hint': 'Empêche la mise en veille lorsque le navigateur le permet.',
       'speedo.chart': 'Graphique des vitesses', 'speedo.chartHint': 'Évolution de la vitesse et résumé des statistiques de cette session.', 'speedo.chartLegend': 'Couleurs des statistiques :',
@@ -452,7 +459,7 @@ button { font: inherit; color: inherit; }
       'horn.hint': 'Hold to honk', 'horn.locked': 'Locked', 'horn.noSound': 'Import a sound to get started',
       'horn.lock': 'Lock the button', 'horn.unlock': 'Unlock the button',
       'horn.sound': 'Sound', 'horn.settings': 'Horn',
-      'set.volume': 'Volume', 'set.vibration': 'Vibration', 'set.flash': 'Screen flash',
+      'set.volume': 'Volume', 'set.vibration': 'Vibration', 'set.flash': 'Screen flash', 'set.appearanceTitle':'Appearance','set.background':'Background','set.bgDefault':'Soft blue (default)','set.bgPink':'Pastel pink','set.bgMint':'Mint green','set.bgLavender':'Lavender','set.bgPeach':'Peach','set.bgYellow':'Cream yellow','set.bgSky':'Sky blue','set.bgUpload':'Use my own image','set.bgRemove':'Remove my image','set.bgUploadHint':'Image size limit: 3 MB.','set.transparency':'Interface transparency','set.transparencyHint':'Lower the percentage to make panels more transparent.',
       'set.shake': 'Shake to honk', 'set.shake.hint': 'Shake the phone twice. The browser must allow motion sensors.',
       'set.wake': 'Keep screen on', 'set.wake.hint': 'Prevents sleep when supported by the browser.',
       'speedo.chart': 'Speed graph', 'speedo.chartHint': 'Speed trend and a summary of this session’s statistics.', 'speedo.chartLegend': 'Statistic colors:',
@@ -926,6 +933,15 @@ button { font: inherit; color: inherit; }
     $$('[data-unit]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.unit === unit ? 'true' : 'false'); });
     renderSpeedChart();
   }
+
+  var BG_PRESETS={'default':['#eaf3fb','#ffffff','#dcebf8','#c8dcee','#10263b','#55708a','#8bbff0','#245b8f'],pink:['#fff0f5','#fffafd','#ffe5ee','#f1c9d8','#694255','#956b7e','#efb4cc','#8a4566'],mint:['#eaf8f1','#fbfffd','#ddf2e7','#bfe2d0','#2f5948','#5c8472','#9dd9bd','#2e7956'],lavender:['#f2efff','#fdfbff','#e9e3ff','#d4c9f3','#4d426e','#786c9a','#b9a9ed','#6650a5'],peach:['#fff2e8','#fffdfa','#ffe5d2','#f2cfb8','#704c39','#9a735b','#f1bd98','#9b5b31'],yellow:['#fff9df','#fffef7','#fff1b8','#eadfae','#66572d','#8c7b4b','#f1d77e','#80671b'],sky:['#e9f7ff','#fbfeff','#d9f0ff','#bddff2','#294f68','#5c8198','#9ed5f4','#276d99']};
+  var appearance=store.get('unihorn.appearance.v1',{preset:'default',opacity:92,image:''});
+  function applyAppearance(){var p=BG_PRESETS[appearance.preset]||BG_PRESETS['default'],r=document.documentElement,k=['--bg','--surface','--surface-2','--line','--fg','--muted','--primary'];k.forEach(function(v,i){r.style.setProperty(v,p[i]);});r.style.setProperty('--primary-ink',p[7]);r.style.setProperty('--ui-opacity',(Number(appearance.opacity)||92)+'%');if(appearance.image)r.style.setProperty('--custom-wallpaper','url("'+appearance.image+'")');else r.style.removeProperty('--custom-wallpaper');$('#bgPreset').value=appearance.preset||'default';$('#uiOpacity').value=appearance.opacity||92;$('#uiOpacityValue').textContent=(appearance.opacity||92)+'%';}
+  $('#bgPreset').addEventListener('change',function(){appearance.preset=this.value;appearance.image='';store.set('unihorn.appearance.v1',appearance);applyAppearance();});
+  $('#uiOpacity').addEventListener('input',function(){appearance.opacity=+this.value;store.set('unihorn.appearance.v1',appearance);applyAppearance();});
+  $('#bgImage').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;if(!f.type.startsWith('image/')||f.size>3*1024*1024){toast(lang==='fr'?'Image de 3 Mo maximum.':'Image size limit: 3 MB.');this.value='';return;}var rd=new FileReader();rd.onload=function(){appearance.image=rd.result;store.set('unihorn.appearance.v1',appearance);applyAppearance();};rd.readAsDataURL(f);});
+  $('#bgImageRemove').addEventListener('click',function(){appearance.image='';store.set('unihorn.appearance.v1',appearance);$('#bgImage').value='';applyAppearance();});
+  applyAppearance();
 
   /* ---------- language ---------- */
   function applyLang() {
