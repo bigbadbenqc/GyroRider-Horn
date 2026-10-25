@@ -218,24 +218,32 @@ button { font: inherit; color: inherit; }
 
     <!-- SPEEDO -->
     <section class="view" id="view-speedo" hidden>
-
-      <div class="panel gauge-wrap"><svg id="gauge" viewBox="0 0 300 250" role="img"></svg></div>
-
-      <div class="stats">
-        <div class="stat"><span data-i18n="speedo.max"></span><b id="stMax">0</b></div>
-        <div class="stat"><span data-i18n="speedo.avg"></span><b id="stAvg">0</b></div>
-        <div class="stat"><span data-i18n="speedo.dist"></span><b id="stDist">0</b></div>
-        <div class="stat"><span data-i18n="speedo.time"></span><b id="stTime">0:00</b></div>
-      </div>
-
-      <div class="panel status">
-        <div class="seg" role="group" aria-label="Unité">
-          <button type="button" data-unit="kmh" aria-pressed="true">km/h</button>
-          <button type="button" data-unit="mph" aria-pressed="false">mph</button>
+      <div id="speedoMain">
+        <div class="panel gauge-wrap"><svg id="gauge" viewBox="0 0 300 250" role="img"></svg></div>
+        <div class="stats">
+          <div class="stat"><span data-i18n="speedo.max"></span><b id="stMax">0</b></div>
+          <div class="stat"><span data-i18n="speedo.avg"></span><b id="stAvg">0</b></div>
+          <div class="stat"><span data-i18n="speedo.dist"></span><b id="stDist">0</b></div>
+          <div class="stat"><span data-i18n="speedo.time"></span><b id="stTime">0:00</b></div>
         </div>
-        <button class="btn" id="resetBtn" type="button" data-i18n="speedo.reset"></button>
+        <div class="panel status">
+          <div class="seg" role="group" aria-label="Unité">
+            <button type="button" data-unit="kmh" aria-pressed="true">km/h</button>
+            <button type="button" data-unit="mph" aria-pressed="false">mph</button>
+          </div>
+          <button class="btn" id="resetBtn" type="button" data-i18n="speedo.reset"></button>
+          <button class="btn" id="chartOpen" type="button" data-i18n="speedo.chart"></button>
+        </div>
+        <p class="tip" data-i18n="speedo.tip"></p>
+        <p class="tip swipe-tip" data-i18n="speedo.swipeLeft"></p>
       </div>
-      <p class="tip" data-i18n="speedo.tip"></p>
+      <div class="panel chart-panel" id="speedChartPanel" hidden>
+        <div class="chart-head"><div><h2 data-i18n="speedo.chart"></h2><p class="tip" data-i18n="speedo.chartHint"></p></div>
+          <button class="btn" id="chartBack" type="button" data-i18n="speedo.back"></button></div>
+        <svg id="speedChart" viewBox="0 0 340 210" role="img"></svg>
+        <div class="chart-foot"><span data-i18n="speedo.chartLow"></span><b id="chartPeak">0 km/h</b><span data-i18n="speedo.chartHigh"></span></div>
+        <p class="tip swipe-tip" data-i18n="speedo.swipeRight"></p>
+      </div>
     </section>
 
     <!-- SETTINGS -->
@@ -272,6 +280,14 @@ button { font: inherit; color: inherit; }
         <div class="row">
           <label for="optLock" data-i18n="set.locked"></label>
           <span class="switch"><input type="checkbox" id="optLock"></span>
+        </div>
+        <div class="row">
+          <div><label for="optShake" data-i18n="set.shake"></label><small data-i18n="set.shake.hint"></small></div>
+          <span class="switch"><input type="checkbox" id="optShake"></span>
+        </div>
+        <div class="row">
+          <div><label for="optWake" data-i18n="set.wake"></label><small data-i18n="set.wake.hint"></small></div>
+          <span class="switch"><input type="checkbox" id="optWake"></span>
         </div>
         <div class="row stack">
           <div><span data-i18n="set.remote"></span><small data-i18n="set.remote.hint"></small></div>
