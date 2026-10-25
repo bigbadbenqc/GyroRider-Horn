@@ -635,17 +635,24 @@ button { font: inherit; color: inherit; }
   /* ---------- wake lock ---------- */
   var wl = null;
   function lockWake() {
+    if (!S.keepAwake || document.hidden || !navigator.wakeLock || wl) return;
     try {
-      if (navigator.wakeLock && !wl) {
-        navigator.wakeLock.request('screen').then(function (l) {
-          wl = l;
-          l.addEventListener('release', function () { wl = null; });
-        }).catch(function () {});
-      }
+      navigator.wakeLock.request('screen').then(function (l) {
+        wl = l;
+        l.addEventListener('release', function () { if (wl === l) wl = null; });
+      }).catch(function () {
+        if (S.keepAwake) toast(lang === 'fr' ? 'Écran toujours allumé indisponible' : 'Screen wake lock unavailable');
+      });
     } catch (e) {}
   }
-  function unlockWake() { if (wl) { try { wl.release(); } catch (e) {} wl = null; } }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && view === 'speedo') lockWake(); });
+  function unlockWake() {
+    if (wl) { var old = wl; wl = null; try { old.release(); } catch (e) {} }
+  }
+  function updateWakeLock() { if (S.keepAwake) lockWake(); else unlockWake(); }
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && S.keepAwake) lockWake();
+    if (document.hidden) unlockWake();
+  });
 
   /* ---------- speedo ---------- */
   var unit = store.get('unihorn.speedUnit.v1', 'kmh');
