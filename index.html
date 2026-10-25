@@ -167,7 +167,7 @@ button { font: inherit; color: inherit; }
 .swipe-tip { text-align: center; margin-top: .55rem; }
 .speed-switch { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; padding: .25rem; margin: 0 0 .8rem; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); }
 .swipe-tip { text-align: center; font-size: .76rem; margin: .35rem 0 .55rem; }
-.chart-swipe-tip { text-align: center; font-size: .76rem; margin: .1rem 0 .55rem; }
+.chart-swipe-tip { text-align: center; font-size: .76rem; margin: .1rem 0 .55rem; background: var(--primary); color: var(--on-primary); padding: .55rem .8rem; border-radius: 1rem; font-weight: 700; }
 .speed-switch-tab { border: 0; border-radius: 99px; padding: .65rem .8rem; background: transparent; color: var(--muted); font-weight: 700; cursor: pointer; }
 .speed-switch-tab.active, .speed-switch-tab[aria-selected="true"] { background: var(--primary); color: var(--on-primary); }
 .chart-panel { margin-top: .8rem; padding: 1rem; touch-action: pan-y; }
@@ -191,6 +191,14 @@ button { font: inherit; color: inherit; }
 :root[data-theme="dark"] .stat-avg { background:#173e4a; border-color:#54a7bc; color:#d5f5ff; }
 :root[data-theme="dark"] .stat-dist { background:#3b304f; border-color:#a18bd1; color:#eee5ff; }
 :root[data-theme="dark"] .stat-time { background:#4b352a; border-color:#d09a70; color:#fff0df; }
+.chart-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .75rem; margin-top: .75rem; font-size: .72rem; color: var(--muted); }
+.chart-legend > span:not(.chart-legend-title) { display: inline-flex; align-items: center; gap: .3rem; }
+.chart-legend-title { width: 100%; font-weight: 700; color: var(--text); }
+.legend-dot { display: inline-block; width: .65rem; height: .65rem; border-radius: 50%; flex: none; }
+.legend-max { background: #5c9bd5; }
+.legend-avg { background: #54a7bc; }
+.legend-dist { background: #a18bd1; }
+.legend-time { background: #d09a70; }
 #speedChart { display: block; width: 100%; height: auto; margin-top: .8rem; overflow: visible; }
 .chart-grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 5; }
 .chart-line { fill: none; stroke: var(--primary-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
@@ -284,6 +292,7 @@ button { font: inherit; color: inherit; }
           <div class="chart-stat stat-dist"><span data-i18n="speedo.dist"></span><b id="chartDist">0</b></div>
           <div class="chart-stat stat-time"><span data-i18n="speedo.time"></span><b id="chartTime">0:00</b></div>
         </div>
+        <div class="chart-legend"><span class="chart-legend-title" data-i18n="speedo.chartLegend"></span><span><i class="legend-dot legend-max"></i><span data-i18n="speedo.max"></span></span><span><i class="legend-dot legend-avg"></i><span data-i18n="speedo.avg"></span></span><span><i class="legend-dot legend-dist"></i><span data-i18n="speedo.dist"></span></span><span><i class="legend-dot legend-time"></i><span data-i18n="speedo.time"></span></span></div>
         <svg id="speedChart" viewBox="0 0 340 210" role="img"></svg>
         <div class="chart-foot"><span data-i18n="speedo.chartLow"></span><b id="chartPeak">0 km/h</b><span data-i18n="speedo.chartHigh"></span></div>
       </div>
@@ -406,7 +415,7 @@ button { font: inherit; color: inherit; }
       'set.volume': 'Volume', 'set.vibration': 'Vibration', 'set.flash': 'Flash d’écran',
       'set.shake': 'Secouer pour klaxonner', 'set.shake.hint': 'Secoue deux fois le téléphone. Le navigateur doit autoriser les capteurs de mouvement.',
       'set.wake': 'Garder l’écran allumé', 'set.wake.hint': 'Empêche la mise en veille lorsque le navigateur le permet.',
-      'speedo.chart': 'Graphique des vitesses', 'speedo.chartHint': 'Évolution de la vitesse et résumé des statistiques de cette session.',
+      'speedo.chart': 'Graphique des vitesses', 'speedo.chartHint': 'Évolution de la vitesse et résumé des statistiques de cette session.', 'speedo.chartLegend': 'Couleurs des statistiques :',
       'speedo.tabMeter': 'Compteur', 'speedo.tabGraph': 'Graphique', 'speedo.swipeLeft': 'Glisse vers la gauche pour voir le graphique',
       'speedo.swipeRight': 'Glisse vers la droite pour revenir au compteur',
       'speedo.chartLow': 'Départ', 'speedo.chartHigh': 'Vitesse maximale',
@@ -443,7 +452,7 @@ button { font: inherit; color: inherit; }
       'set.volume': 'Volume', 'set.vibration': 'Vibration', 'set.flash': 'Screen flash',
       'set.shake': 'Shake to honk', 'set.shake.hint': 'Shake the phone twice. The browser must allow motion sensors.',
       'set.wake': 'Keep screen on', 'set.wake.hint': 'Prevents sleep when supported by the browser.',
-      'speedo.chart': 'Speed graph', 'speedo.chartHint': 'Speed trend and a summary of this session’s statistics.',
+      'speedo.chart': 'Speed graph', 'speedo.chartHint': 'Speed trend and a summary of this session’s statistics.', 'speedo.chartLegend': 'Statistic colors:'
       'speedo.tabMeter': 'Speedometer', 'speedo.tabGraph': 'Graph', 'speedo.swipeLeft': 'Swipe left to view the graph',
       'speedo.swipeRight': 'Swipe right to return to the speedometer',
       'speedo.chartLow': 'Start', 'speedo.chartHigh': 'Top speed',
