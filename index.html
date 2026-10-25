@@ -448,7 +448,7 @@ button { font: inherit; color: inherit; }
 
   /* ---------- settings ---------- */
   var SKEY = 'unihorn.settings.v2';
-  var S = Object.assign({ volume: 0.8, vibration: true, flash: false, locked: false, keyCode: null }, store.get(SKEY, {}));
+  var S = Object.assign({ volume: 0.8, vibration: true, flash: false, locked: false, shake: false, keepAwake: false, keyCode: null }, store.get(SKEY, {}));
   function saveS() { store.set(SKEY, S); }
   var custom = null; // { name, buffer }: the one imported sound
 
@@ -664,6 +664,8 @@ button { font: inherit; color: inherit; }
     $('#optVib').checked = !!S.vibration;
     $('#optFlash').checked = !!S.flash;
     $('#optLock').checked = !!S.locked;
+    $('#optShake').checked = !!S.shake;
+    $('#optWake').checked = !!S.keepAwake;
   }
   $('#vol').addEventListener('input', function (e) { S.volume = parseFloat(e.target.value); setVolume(S.volume); $('#volOut').textContent = Math.round(S.volume * 100) + '%'; saveS(); });
   $('#optVib').addEventListener('change', function (e) { S.vibration = e.target.checked; saveS(); });
@@ -671,6 +673,15 @@ button { font: inherit; color: inherit; }
   function setLocked(v) { S.locked = v; if (v) stopHorn(); saveS(); syncSettings(); renderPad(); }
   $('#optLock').addEventListener('change', function (e) { setLocked(e.target.checked); });
   $('#lockBtn').addEventListener('click', function () { setLocked(!S.locked); });
+  $('#optShake').addEventListener('change', function (e) {
+    S.shake = e.target.checked; saveS();
+    if (S.shake) enableShake(); else disableShake();
+  });
+  $('#optWake').addEventListener('change', function (e) {
+    S.keepAwake = e.target.checked; saveS();
+    if (S.keepAwake && !navigator.wakeLock) toast(lang === 'fr' ? 'Écran toujours allumé non pris en charge' : 'Keep-awake is not supported');
+    updateWakeLock();
+  });
 
   /* ---------- wake lock ---------- */
   var wl = null;
@@ -698,7 +709,7 @@ button { font: inherit; color: inherit; }
   var unit = store.get('unihorn.speedUnit.v1', 'kmh');
   if (unit !== 'kmh' && unit !== 'mph') unit = 'kmh';
   var G = { speed: 0, max: 0, dist: 0, moving: 0, elapsed: 0, acc: null, status: 'idle',
-            watch: null, last: null, tick: null, lastFix: 0, gaugeKey: '' };
+            watch: null, last: null, tick: null, lastFix: 0, gaugeKey: '', history: [] };
   var KMH_TO_MPH = 0.621371;
   function conv(kmh) { return unit === 'kmh' ? kmh : kmh * KMH_TO_MPH; }
 
@@ -717,6 +728,8 @@ button { font: inherit; color: inherit; }
     G.acc = acc;
     G.status = acc > 40 ? 'weak' : 'active';
     G.lastFix = Date.now();
+    G.history.push({ t: Date.now(), speed: G.speed });
+    if (G.history.length > 120) G.history.shift();
     renderSpeedo();
   }
   function onPos(p) {
@@ -754,7 +767,7 @@ button { font: inherit; color: inherit; }
     if (G.watch != null) { try { navigator.geolocation.clearWatch(G.watch); } catch (e) {} G.watch = null; }
   }
   function stopGps() { stopWatch(); stopTick(); G.speed = 0; if (G.status !== 'denied' && G.status !== 'unsupported') G.status = 'idle'; }
-  function resetStats() { G.max = 0; G.dist = 0; G.moving = 0; G.elapsed = 0; G.speed = 0; G.last = null; renderSpeedo(); }
+  function resetStats() { G.max = 0; G.dist = 0; G.moving = 0; G.elapsed = 0; G.speed = 0; G.last = null; G.history = []; renderSpeedo(); }
   $('#resetBtn').addEventListener('click', resetStats);
   $$('[data-unit]').forEach(function (b) {
     b.addEventListener('click', function () { unit = b.dataset.unit; store.set('unihorn.speedUnit.v1', unit); renderSpeedo(); });
