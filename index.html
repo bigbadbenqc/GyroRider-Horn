@@ -159,6 +159,18 @@ button { font: inherit; color: inherit; }
 .seg button { border: 0; background: transparent; padding: .35rem .8rem; border-radius: 99px; font: 500 .75rem var(--font-mono); cursor: pointer; color: var(--muted); }
 .seg button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); font-weight: 700; }
 .tip { margin-top: .8rem; font-size: .75rem; color: var(--muted); line-height: 1.4; }
+.swipe-tip { text-align: center; margin-top: .55rem; }
+.chart-panel { margin-top: .8rem; padding: 1rem; touch-action: pan-y; }
+.chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: .8rem; }
+.chart-head h2 { font: 700 1.1rem var(--font-display); }
+.chart-head .tip { margin-top: .2rem; }
+#speedChart { display: block; width: 100%; height: auto; margin-top: .8rem; overflow: visible; }
+.chart-grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 5; }
+.chart-line { fill: none; stroke: var(--primary-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.chart-area { fill: var(--primary); opacity: .18; }
+.chart-label { fill: var(--muted); font: 11px var(--font-mono); }
+.chart-foot { display: flex; justify-content: space-between; gap: .5rem; color: var(--muted); font-size: .7rem; flex-wrap: wrap; }
+.chart-foot b { color: var(--primary-ink); font: 700 .8rem var(--font-mono); }
 
 /* setup */
 .steps { display: grid; gap: .65rem; margin-top: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
