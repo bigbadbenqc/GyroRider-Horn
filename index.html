@@ -67,11 +67,12 @@ button { font: inherit; color: inherit; }
 .logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .lang { border: 1px solid var(--line); background: var(--surface); border-radius: 99px;
   padding: .3rem .8rem; font: 500 .75rem var(--font-mono); letter-spacing: .08em; cursor: pointer; }
-.tabs { order: 3; width: 100%; display: grid; grid-template-columns: 1fr 1fr 3.4rem 3.4rem; gap: .25rem;
+.tabs { order: 3; width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .25rem;
   padding: .25rem; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); }
-.tab { border: 0; background: transparent; border-radius: 99px; padding: .55rem .4rem; cursor: pointer;
-  font-weight: 700; font-size: .875rem; color: var(--muted); transition: background .15s, color .15s; }
-.tab svg { width: 1.2rem; height: 1.2rem; display: block; margin: 0 auto; }
+.tab { border: 0; background: transparent; border-radius: .9rem; padding: .55rem .2rem; cursor: pointer;
+  font-weight: 700; font-size: clamp(.65rem, 2.6vw, .875rem); color: var(--muted); transition: background .15s, color .15s; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; min-width: 0; white-space: nowrap; }
+.tab svg { width: 1.15rem; height: 1.15rem; display: block; flex: none; }
+.tab-label { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .tab[aria-selected="true"] { background: var(--primary); color: var(--on-primary); }
 
 .view { padding-top: .9rem; }
@@ -241,8 +242,8 @@ button { font: inherit; color: inherit; }
     <nav class="tabs" role="tablist">
       <button class="tab" role="tab" type="button" data-view="horn" data-i18n="nav.horn"></button>
       <button class="tab" role="tab" type="button" data-view="speedo" data-i18n="nav.speedo"></button>
-      <button class="tab" role="tab" type="button" data-view="settings" data-i18n-aria="nav.settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
-      <button class="tab" role="tab" type="button" data-view="info" data-i18n-aria="nav.info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
+      <button class="tab" role="tab" type="button" data-view="settings" data-i18n-aria="nav.settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span class="tab-label" data-i18n="nav.settings"></span></button>
+      <button class="tab" role="tab" type="button" data-view="info" data-i18n-aria="nav.info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span class="tab-label" data-i18n="nav.info"></span></button>
     </nav>
   </header>
 
@@ -265,7 +266,11 @@ button { font: inherit; color: inherit; }
 
     <!-- SPEEDO -->
     <section class="view" id="view-speedo" hidden>
-      <div id="speedoMain">
+      <div class="speed-switch" role="group" aria-label="Compteur et graphique">
+          <button type="button" class="speed-switch-tab active" data-speed-panel="meter" aria-selected="true" data-i18n="speedo.viewMeter"></button>
+          <button type="button" class="speed-switch-tab" data-speed-panel="graph" aria-selected="false" data-i18n="speedo.viewGraph"></button>
+        </div>
+        <div id="speedoMain">
         <p class="tip swipe-tip" data-i18n="speedo.swipeLeft"></p>
         <div class="panel gauge-wrap"><svg id="gauge" viewBox="0 0 300 250" role="img"></svg></div>
         <div class="stats">
@@ -408,7 +413,7 @@ button { font: inherit; color: inherit; }
   /* ---------- i18n ---------- */
   var DICT = {
     fr: {
-      'nav.horn': 'Klaxon', 'nav.speedo': 'Compteur', 'nav.settings': 'Réglages', 'nav.info': 'Infos', 'settings.title': 'Réglages',
+      'nav.horn': 'Klaxon', 'nav.speedo': 'Compteur', 'nav.settings': 'Réglages', 'nav.info': 'Infos', 'settings.title': 'Réglages', 'speedo.viewMeter': 'Compteur', 'speedo.viewGraph': 'Graphique',
       'horn.hint': 'Maintiens pour klaxonner', 'horn.locked': 'Verrouillé', 'horn.noSound': 'Importe un son pour commencer',
       'horn.lock': 'Verrouiller le bouton', 'horn.unlock': 'Déverrouiller le bouton',
       'horn.sound': 'Son', 'horn.settings': 'Klaxon',
@@ -445,14 +450,14 @@ button { font: inherit; color: inherit; }
       'setup.back': 'Retour au klaxon'
     },
     en: {
-      'nav.horn': 'Horn', 'nav.speedo': 'Speedo', 'nav.settings': 'Settings', 'nav.info': 'Info', 'settings.title': 'Settings',
+      'nav.horn': 'Horn', 'nav.speedo': 'Speedometer', 'nav.settings': 'Settings', 'nav.info': 'Info', 'settings.title': 'Settings', 'speedo.viewMeter': 'Speedometer', 'speedo.viewGraph': 'Graph',
       'horn.hint': 'Hold to honk', 'horn.locked': 'Locked', 'horn.noSound': 'Import a sound to get started',
       'horn.lock': 'Lock the button', 'horn.unlock': 'Unlock the button',
       'horn.sound': 'Sound', 'horn.settings': 'Horn',
       'set.volume': 'Volume', 'set.vibration': 'Vibration', 'set.flash': 'Screen flash',
       'set.shake': 'Shake to honk', 'set.shake.hint': 'Shake the phone twice. The browser must allow motion sensors.',
       'set.wake': 'Keep screen on', 'set.wake.hint': 'Prevents sleep when supported by the browser.',
-      'speedo.chart': 'Speed graph', 'speedo.chartHint': 'Speed trend and a summary of this session’s statistics.', 'speedo.chartLegend': 'Statistic colors:'
+      'speedo.chart': 'Speed graph', 'speedo.chartHint': 'Speed trend and a summary of this session’s statistics.', 'speedo.chartLegend': 'Statistic colors:',
       'speedo.tabMeter': 'Speedometer', 'speedo.tabGraph': 'Graph', 'speedo.swipeLeft': 'Swipe left to view the graph',
       'speedo.swipeRight': 'Swipe right to return to the speedometer',
       'speedo.chartLow': 'Start', 'speedo.chartHigh': 'Top speed',
@@ -861,8 +866,10 @@ button { font: inherit; color: inherit; }
   }
   function showSpeedChart(show) {
     $('#speedoMain').hidden=!!show; $('#speedChartPanel').hidden=!show;
+    $('[data-speed-panel]').forEach(function (b) { var active = b.dataset.speedPanel === (show ? 'graph' : 'meter'); b.classList.toggle('active', active); b.setAttribute('aria-selected', active ? 'true' : 'false'); });
     if (show) renderSpeedChart();
   }
+  $('[data-speed-panel]').forEach(function (b) { b.addEventListener('click', function () { showSpeedChart(b.dataset.speedPanel === 'graph'); }); });
   (function(){
     var el=$('#view-speedo'), sx=0, sy=0;
     el.addEventListener('touchstart',function(e){if(e.touches&&e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY;}},{passive:true});
