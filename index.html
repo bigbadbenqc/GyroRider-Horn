@@ -476,11 +476,11 @@ button { font: inherit; color: inherit; }
   function showView(name) {
     if (VIEWS.indexOf(name) < 0) return;
     if (view === 'horn' && name !== 'horn') stopHorn();
-    if (view === 'speedo' && name !== 'speedo') { stopGps(); unlockWake(); }
+    if (view === 'speedo' && name !== 'speedo') { stopGps(); if (!S.keepAwake) unlockWake(); }
     view = name;
     VIEWS.forEach(function (v) { $('#view-' + v).hidden = v !== name; });
     $$('.tab').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.view === name ? 'true' : 'false'); });
-    if (name === 'speedo') { lockWake(); startGps(); renderSpeedo(); }
+    if (name === 'speedo') { if (S.keepAwake) lockWake(); startGps(); renderSpeedo(); }
     window.scrollTo(0, 0);
   }
   $$('[data-view]').forEach(function (b) { b.addEventListener('click', function () { showView(b.dataset.view); }); });
@@ -734,6 +734,70 @@ button { font: inherit; color: inherit; }
     var mm = h ? ('0' + m).slice(-2) : String(m);
     return (h ? h + ':' : '') + mm + ':' + ('0' + x).slice(-2);
   }
+  function renderSpeedChart() {
+    var el = $('#speedChart'); if (!el) return;
+    var w = 340, h = 210, left = 30, right = 12, top = 12, bottom = 28;
+    var plotW = w-left-right, plotH = h-top-bottom, data = G.history.slice(-120);
+    var vals = data.map(function (p) { return conv(p.speed); });
+    var maxSpeed = Math.max(10, 10 * Math.ceil(Math.max.apply(null, vals.concat([10])) / 10));
+    var grid = '', labels = '';
+    for (var i=0;i<=4;i++) {
+      var y=top+plotH*i/4, val=maxSpeed*(4-i)/4;
+      grid += '<line class="chart-grid" x1="'+left+'" y1="'+y+'" x2="'+(w-right)+'" y2="'+y+'"/>';
+      labels += '<text class="chart-label" x="'+(left-6)+'" y="'+(y+4)+'" text-anchor="end">'+Math.round(val)+'</text>';
+    }
+    var pts=data.map(function(p,i){return [left+(data.length<2?plotW/2:plotW*i/(data.length-1)),top+plotH*(1-conv(p.speed)/maxSpeed)];});
+    var path=pts.map(function(p,i){return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' ');
+    var area=pts.length?path+' L'+pts[pts.length-1][0].toFixed(1)+' '+(top+plotH)+' L'+pts[0][0].toFixed(1)+' '+(top+plotH)+' Z':'';
+    el.innerHTML=grid+labels+(pts.length?'<path class="chart-area" d="'+area+'"/><path class="chart-line" d="'+path+'"/>':'<text class="chart-label" x="170" y="105" text-anchor="middle">'+(lang==='fr'?'En attente des données GPS…':'Waiting for GPS data…')+'</text>');
+    el.setAttribute('aria-label',lang==='fr'?'Graphique de vitesse':'Speed graph');
+    $('#chartPeak').textContent=conv(G.max).toFixed(1)+' '+(unit==='kmh'?'km/h':'mph');
+  }
+  function showSpeedChart(show) {
+    $('#speedoMain').hidden=!!show; $('#speedChartPanel').hidden=!show;
+    if (show) renderSpeedChart();
+  }
+  $('#chartOpen').addEventListener('click',function(){showSpeedChart(true);});
+  $('#chartBack').addEventListener('click',function(){showSpeedChart(false);});
+  (function(){
+    var el=$('#view-speedo'), sx=0, sy=0;
+    el.addEventListener('touchstart',function(e){if(e.touches&&e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY;}},{passive:true});
+    el.addEventListener('touchend',function(e){
+      if(!e.changedTouches||!e.changedTouches.length)return;
+      var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+      if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25)return;
+      showSpeedChart(dx<0);
+    },{passive:true});
+  })();
+
+  var motionListening=false, motionLast=null, motionHits=0, motionLastHit=0, motionLastTrigger=0;
+  function onMotion(e) {
+    if(!S.shake||view!=='horn'||S.locked||!hornSound())return;
+    var a=e.accelerationIncludingGravity||e.acceleration;
+    if(!a||a.x==null||a.y==null||a.z==null)return;
+    var now=Date.now(),cur={x:a.x,y:a.y,z:a.z};
+    if(motionLast){
+      var delta=Math.sqrt(Math.pow(cur.x-motionLast.x,2)+Math.pow(cur.y-motionLast.y,2)+Math.pow(cur.z-motionLast.z,2));
+      if(delta>17&&now-motionLastHit>180){motionHits++;motionLastHit=now;
+        if(motionHits>=2&&now-motionLastTrigger>1500){motionLastTrigger=now;motionHits=0;startHorn();stopHorn(450);}
+      }
+    }
+    motionLast=cur;if(now-motionLastHit>900)motionHits=0;
+  }
+  function enableShake() {
+    if(motionListening)return;
+    if(!window.isSecureContext){S.shake=false;saveS();syncSettings();toast(lang==='fr'?'Le secouement exige HTTPS':'Shake requires HTTPS');return;}
+    var dm=window.DeviceMotionEvent;
+    if(!dm){S.shake=false;saveS();syncSettings();toast(lang==='fr'?'Capteur de mouvement indisponible':'Motion sensor unavailable');return;}
+    var req=typeof dm.requestPermission==='function'?dm.requestPermission():Promise.resolve('granted');
+    Promise.resolve(req).then(function(permission){
+      if(permission!=='granted')throw new Error('permission');
+      window.addEventListener('devicemotion',onMotion,{passive:true});motionListening=true;
+      toast(lang==='fr'?'Secouer pour klaxonner activé':'Shake to honk enabled');
+    }).catch(function(){S.shake=false;saveS();syncSettings();toast(lang==='fr'?'Autorisation capteur refusée ou indisponible':'Motion sensor permission denied or unavailable');});
+  }
+  function disableShake(){if(motionListening)window.removeEventListener('devicemotion',onMotion);motionListening=false;motionLast=null;motionHits=0;}
+
   function renderSpeedo() {
     var v = conv(G.speed), base = unit === 'kmh' ? 60 : 40;
     var max = Math.max(base, Math.ceil(v / 20) * 20);
@@ -751,6 +815,7 @@ button { font: inherit; color: inherit; }
     $('#stDist').innerHTML = (conv(G.dist / 1000)).toFixed(2) + '<i>' + du + '</i>';
     $('#stTime').textContent = fmtTime(G.elapsed);
     $$('[data-unit]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.unit === unit ? 'true' : 'false'); });
+    renderSpeedChart();
   }
 
   /* ---------- language ---------- */
@@ -769,6 +834,8 @@ button { font: inherit; color: inherit; }
   syncSettings();
   dbLoad();
   applyLang();
+  if (S.shake) enableShake();
+  if (S.keepAwake) updateWakeLock();
   var h = (location.hash || '').replace('#', '');
   showView(VIEWS.indexOf(h) >= 0 ? h : 'horn');
 })();
