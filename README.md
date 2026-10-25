@@ -1,30 +1,85 @@
 # UniHorn
 
-Klaxon pour monoroue électrique, avec compteur GPS et guide d'installation.
+**Un klaxon personnalisable et un compteur GPS pour monoroue électrique.** UniHorn est une application web légère, pensée pour fonctionner sur téléphone et installable sur l’écran d’accueil.
 
-- **Klaxon** : tu importes ton propre son, puis tu maintiens le gros bouton pour klaxonner. Le klaxon peut aussi être déclenché par une télécommande Bluetooth qui agit comme un clavier (jumelle-la dans les réglages du téléphone, puis associe son bouton dans l'application).
-- **Compteur** : vitesse, vitesse max, moyenne en roulant, distance et durée, mesurées par le GPS du téléphone. Un mode simulation permet de l'essayer sans GPS.
-- **Installation** : guide en quatre étapes.
+<p align="center">
+  <a href="https://bigbadbenqc.github.io/unihorn/"><strong>Ouvrir UniHorn</strong></a>
+  ·
+  <a href="https://github.com/bigbadbenqc/unihorn/releases/latest"><strong>Télécharger la dernière version</strong></a>
+  ·
+  <a href="https://github.com/bigbadbenqc/unihorn/actions"><strong>Builds Android</strong></a>
+</p>
 
-L'application est un seul fichier, `index.html`, sans dépendance à installer. Aucune donnée n'est envoyée : la position GPS et le son importé restent sur le téléphone.
+> **État du projet :** version publique en préparation. Les téléchargements APK sont publiés dans l’onglet **Releases** lorsqu’une version est disponible. Les APK générés par les builds de test ne sont pas signés pour Google Play.
 
-## Essayer sur un téléphone
+## Fonctionnalités
 
-1. Dans ce dépôt, ouvre **Settings > Pages** et publie la branche `main`.
-2. Ouvre l'adresse HTTPS obtenue sur ton téléphone (le GPS exige HTTPS).
-3. Ajoute la page à l'écran d'accueil.
+- **Klaxon personnalisable** — importe un fichier audio et maintiens le grand bouton pour jouer le son.
+- **Commandes pratiques** — compatibilité avec certaines télécommandes Bluetooth qui se comportent comme un clavier, verrouillage du klaxon, vibration, flash et déclenchement par secousse (optionnel).
+- **Compteur GPS** — vitesse en km/h ou mph, vitesse maximale, moyenne pendant le déplacement, distance et durée.
+- **Graphique de session** — fais glisser l’écran Compteur vers la gauche pour afficher l’évolution de la vitesse et les statistiques colorées; glisse vers la droite pour revenir.
+- **Écran allumé** — option pour demander au navigateur de garder l’écran actif lorsque l’appareil le prend en charge.
+- **Interface bilingue** — français et anglais.
+- **Installation simple** — application web en un seul fichier principal, sans compte à créer.
 
-## Construire l'APK (Android)
+## Télécharger et démarrer
 
-GitHub construit l'APK tout seul, sans rien installer sur ton ordinateur.
+### Android — APK
 
-1. Dans le dépôt, ouvre l'onglet **Actions**, puis **Construire l'APK**.
-2. Clique sur **Run workflow** (le build se lance aussi à chaque changement sur `main`).
-3. Attends quelques minutes, ouvre l'exécution terminée et télécharge **UniHorn-apk** en bas de la page (c'est un .zip qui contient `UniHorn.apk`).
-4. Sur le téléphone, ouvre `UniHorn.apk` et autorise l'installation depuis cette source si Android le demande.
+1. Ouvre la page [Releases / Téléchargements](https://github.com/bigbadbenqc/unihorn/releases/latest).
+2. Si une version est publiée, télécharge le fichier APK joint à cette version.
+3. Ouvre le fichier sur ton téléphone Android et suis les indications du système pour installer l’application.
 
-L'APK est signé avec une clé de test : il convient pour essayer l'application, pas pour la publier sur Google Play.
+**Aucune version publiée?** Consulte les [exécutions Android](https://github.com/bigbadbenqc/unihorn/actions) : ouvre une exécution réussie du workflow de construction et télécharge l’artefact APK disponible. Un artefact de test peut être temporaire et signé avec une clé de développement; il ne constitue pas un paquet prêt pour Google Play.
 
-Le dossier `android/` n'est pas dans le dépôt : il est recréé à chaque build par Capacitor (`capacitor.config.json`), puis `scripts/android_setup.py` ajoute les permissions (GPS, vibration, écran allumé) et l'icône.
+### Web — installation sur téléphone
 
-L'icône (`icon.png`) vient du logo fourni par le propriétaire du projet.
+1. Ouvre [UniHorn Web](https://bigbadbenqc.github.io/unihorn/) dans un navigateur récent.
+2. Autorise l’accès à la localisation lorsque tu veux utiliser le compteur GPS.
+3. Dans le menu du navigateur, choisis **Ajouter à l’écran d’accueil**.
+
+Le compteur GPS nécessite généralement une connexion HTTPS et une autorisation de localisation. Les fonctions de mouvement et d’écran toujours allumé dépendent du navigateur et du modèle de téléphone.
+
+## Utilisation
+
+1. Fixe solidement le téléphone dans un support adapté avant de rouler.
+2. Ouvre **Préférences** et importe ton son de klaxon.
+3. Teste le son, le volume et le verrouillage à l’arrêt.
+4. Ouvre **Compteur** et accorde la permission de localisation pour démarrer les mesures.
+5. Fais glisser vers la gauche pour voir le graphique de la session; vers la droite pour revenir au compteur.
+
+## Confidentialité
+
+- Le GPS est utilisé localement pour calculer les mesures de la session.
+- Le son importé et les préférences sont conservés sur l’appareil via les mécanismes de stockage du navigateur.
+- Le projet ne nécessite pas de compte utilisateur ni de serveur applicatif pour les fonctions principales.
+
+Les permissions de localisation, de mouvement et de maintien de l’écran actif sont contrôlées par le navigateur ou Android. Leur disponibilité varie selon l’appareil.
+
+## Sécurité
+
+- Configure et teste UniHorn **à l’arrêt**, avant de partir.
+- Ne tiens pas le téléphone et ne manipule pas l’écran pendant que tu roules.
+- Utilise un support solide et garde la route sous surveillance.
+- Le déclenchement par secousse peut produire des activations involontaires; laisse cette option désactivée si elle ne convient pas à ton usage.
+- Les mesures GPS sont indicatives et peuvent être imprécises à l’intérieur, dans les rues encaissées ou lorsque le signal est faible.
+
+UniHorn est un outil complémentaire et ne remplace pas les commandes, l’équipement de sécurité ni les règles de circulation applicables.
+
+## Développement
+
+Le fichier principal de l’application est `index.html`. Le dossier Android et les scripts de construction sont utilisés pour produire le paquet mobile.
+
+- [Code source](https://github.com/bigbadbenqc/unihorn)
+- [Historique des changements](https://github.com/bigbadbenqc/unihorn/commits/main)
+- [Signaler un problème](https://github.com/bigbadbenqc/unihorn/issues)
+- [Releases et notes de version](https://github.com/bigbadbenqc/unihorn/releases)
+- [Actions / builds](https://github.com/bigbadbenqc/unihorn/actions)
+
+## Licence
+
+Aucune licence open source n’est indiquée pour le moment. Le code est consultable sur GitHub, mais cela ne signifie pas automatiquement qu’il est autorisé de le redistribuer ou de le réutiliser. Une licence doit être choisie par le propriétaire du projet avant d’annoncer une réutilisation libre.
+
+---
+
+*UniHorn — un klaxon personnel et des statistiques de trajet, dans une interface simple conçue pour téléphone.*
