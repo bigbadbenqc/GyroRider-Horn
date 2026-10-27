@@ -1,6 +1,8 @@
 # UniHorn
 
-**Un klaxon personnalisable et un compteur GPS pour monoroue électrique.** UniHorn est une application web légère, pensée pour fonctionner sur téléphone et installable sur l’écran d’accueil.
+**Un klaxon personnalisable pour monoroue électrique.** UniHorn est une application web légère, pensée pour fonctionner sur téléphone et installable sur l’écran d’accueil.
+
+> **Besoin d’un compteur de vitesse GPS ?** Il vit maintenant dans sa propre application : [**GyroRider**](https://github.com/bigbadbenqc/gyrorider). UniHorn se concentre sur le klaxon.
 
 <p align="center">
   <a href="https://bigbadbenqc.github.io/unihorn/"><strong>Ouvrir UniHorn</strong></a>
@@ -16,8 +18,7 @@
 
 - **Klaxon personnalisable** — un son de klaxon de vélo est fourni par défaut; importe un fichier audio pour le remplacer, ou rétablis le son par défaut dans les réglages. Maintiens le grand bouton pour jouer le son.
 - **Commandes pratiques** — compatibilité avec certaines télécommandes Bluetooth qui se comportent comme un clavier, verrouillage du klaxon, vibration, flash et déclenchement par secousse (optionnel).
-- **Compteur GPS** — vitesse en km/h ou mph, vitesse maximale, moyenne pendant le déplacement, distance et durée.
-- **Graphique de session** — fais glisser l’écran Compteur vers la gauche pour afficher l’évolution de la vitesse et les statistiques colorées; glisse vers la droite pour revenir.
+- **Apparence personnalisable** — choisis une couleur d’arrière-plan, ajoute ta propre image et règle la transparence de l’interface.
 - **Écran allumé** — option pour demander au navigateur de garder l’écran actif lorsque l’appareil le prend en charge.
 - **Interface bilingue** — français et anglais.
 - **Installation simple** — application web en un seul fichier principal, sans compte à créer.
@@ -35,26 +36,24 @@
 ### Web — installation sur téléphone
 
 1. Ouvre [UniHorn Web](https://bigbadbenqc.github.io/unihorn/) dans un navigateur récent.
-2. Autorise l’accès à la localisation lorsque tu veux utiliser le compteur GPS.
-3. Dans le menu du navigateur, choisis **Ajouter à l’écran d’accueil**.
+2. Dans le menu du navigateur, choisis **Ajouter à l’écran d’accueil**.
 
-Le compteur GPS nécessite généralement une connexion HTTPS et une autorisation de localisation. Les fonctions de mouvement et d’écran toujours allumé dépendent du navigateur et du modèle de téléphone.
+Le déclenchement par secousse et l’écran toujours allumé nécessitent généralement une connexion HTTPS et dépendent du navigateur et du modèle de téléphone.
 
 ## Utilisation
 
 1. Fixe solidement le téléphone dans un support adapté avant de rouler.
 2. Ouvre **Réglages** et, si tu veux un autre son que le klaxon de vélo par défaut, importe le tien.
 3. Teste le son, le volume et le verrouillage à l’arrêt.
-4. Ouvre **Compteur** et accorde la permission de localisation pour démarrer les mesures.
-5. Fais glisser vers la gauche pour voir le graphique de la session; vers la droite pour revenir au compteur.
+4. Jumelle une télécommande Bluetooth dans les réglages du téléphone, puis associe son bouton dans **Réglages**.
+5. Active **Bouton verrouillé** pour éviter un klaxon accidentel pendant que tu roules.
 
 ## Confidentialité
 
-- Le GPS est utilisé localement pour calculer les mesures de la session.
 - Le son importé et les préférences sont conservés sur l’appareil via les mécanismes de stockage du navigateur.
 - Le projet ne nécessite pas de compte utilisateur ni de serveur applicatif pour les fonctions principales.
 
-Les permissions de localisation, de mouvement et de maintien de l’écran actif sont contrôlées par le navigateur ou Android. Leur disponibilité varie selon l’appareil.
+Les permissions de mouvement et de maintien de l’écran actif sont contrôlées par le navigateur ou Android. Leur disponibilité varie selon l’appareil. UniHorn ne demande pas l’accès à ta position.
 
 ## Sécurité
 
@@ -62,7 +61,6 @@ Les permissions de localisation, de mouvement et de maintien de l’écran actif
 - Ne tiens pas le téléphone et ne manipule pas l’écran pendant que tu roules.
 - Utilise un support solide et garde la route sous surveillance.
 - Le déclenchement par secousse peut produire des activations involontaires; laisse cette option désactivée si elle ne convient pas à ton usage.
-- Les mesures GPS sont indicatives et peuvent être imprécises à l’intérieur, dans les rues encaissées ou lorsque le signal est faible.
 
 UniHorn est un outil complémentaire et ne remplace pas les commandes, l’équipement de sécurité ni les règles de circulation applicables.
 
@@ -83,4 +81,4 @@ Aucune licence open source n’est indiquée pour le moment. Le code est consult
 
 ---
 
-*UniHorn — un klaxon personnel et des statistiques de trajet, dans une interface simple conçue pour téléphone.*
+*UniHorn — un klaxon personnel, dans une interface simple conçue pour téléphone.*

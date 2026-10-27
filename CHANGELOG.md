@@ -4,11 +4,12 @@ Les changements notables de UniHorn sont consignés dans ce fichier.
 
 ## En préparation — prochaine préversion
 
+- **Séparation des projets :** le compteur GPS et le graphique de session ont été retirés de UniHorn et vivent désormais dans l’application GyroRider. UniHorn se concentre sur le klaxon (onglets Klaxon, Réglages et Infos).
+- UniHorn ne demande plus l’autorisation de localisation, ni sur le Web ni dans l’APK Android.
+- Ajout d’une icône à l’onglet Klaxon.
 - Son de klaxon de vélo inclus par défaut; le nom du son n’est plus affiché sur le grand bouton, seulement dans les réglages.
 - Grand bouton de klaxon toujours rond, quelle que soit la taille de l’écran.
 - Harmonisation de l’interface en bleu pâle, sans accents verts.
-- Navigation du compteur au graphique par glissement horizontal et onglets en haut de la page.
-- Statistiques de graphique différenciées visuellement : vitesse maximale, moyenne en roulant, distance et durée.
 - Logo agrandi et bouton de klaxon mieux centré.
 - Explication de l’option « Bouton verrouillé » dans les préférences.
 - Présentation du projet, liens de téléchargement et création automatique d’une préversion Android à partir d’un tag de version.

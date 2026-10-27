@@ -1,6 +1,6 @@
 """Prépare le projet Android généré par Capacitor.
 
-Ajoute les permissions dont UniHorn a besoin (GPS, vibration, écran allumé)
+Ajoute les permissions dont UniHorn a besoin (vibration, écran allumé)
 et remplace l'icône de lancement par icon.png.
 Lancé depuis la racine du dépôt, après `npx cap add android`.
 """
@@ -14,8 +14,6 @@ RES = os.path.join(MAIN, "res")
 
 # Permissions
 PERMISSIONS = [
-    "ACCESS_FINE_LOCATION",
-    "ACCESS_COARSE_LOCATION",
     "VIBRATE",
     "WAKE_LOCK",
 ]
