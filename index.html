@@ -38,6 +38,9 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
+/* Keep the interface in portrait layout when device rotation is accidental. */
+@media (orientation: landscape) { body { max-width: 100vw; } }
 body {
   background-color: var(--bg); background-image: var(--custom-wallpaper, none); background-position:center; background-size:cover; background-attachment:fixed; color: var(--fg);
   font: 15px/1.5 var(--font-body);
@@ -442,6 +445,20 @@ button { font: inherit; color: inherit; }
   };
   function hornSound() { return custom || defaultSound; }
   function soundName(s) { return s ? (s.isDefault ? t('sound.default') : s.name) : t('set.none'); }
+
+  /* ---------- orientation / navigation ---------- */
+  function requestPortrait() {
+    try {
+      if (screen.orientation && typeof screen.orientation.lock === 'function') {
+        var p = screen.orientation.lock('portrait');
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      }
+    } catch (_) {}
+  }
+  requestPortrait();
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('[data-view]')) requestPortrait();
+  }, true);
 
   /* ---------- views ---------- */
   var view = 'horn';
