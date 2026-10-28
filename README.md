@@ -1,11 +1,11 @@
-# UniHorn
+# GyroRider Horn
 
-**Un klaxon personnalisable pour monoroue électrique.** UniHorn est une application web légère, pensée pour fonctionner sur téléphone et installable sur l’écran d’accueil.
+**Un klaxon personnalisable pour monoroue électrique.** GyroRider Horn est une application web légère, pensée pour fonctionner sur téléphone et installable sur l’écran d’accueil.
 
-> **Besoin d’un compteur de vitesse GPS ?** Il vit maintenant dans sa propre application : [**GyroRider**](https://github.com/bigbadbenqc/gyrorider). UniHorn se concentre sur le klaxon.
+> **Besoin d’un compteur de vitesse GPS ?** Il vit maintenant dans sa propre application : [**GyroRider Speed**](https://github.com/bigbadbenqc/gyrorider). GyroRider Horn se concentre sur le klaxon.
 
 <p align="center">
-  <a href="https://bigbadbenqc.github.io/unihorn/"><strong>Ouvrir UniHorn</strong></a>
+  <a href="https://bigbadbenqc.github.io/unihorn/"><strong>Ouvrir GyroRider Horn</strong></a>
   ·
   <a href="https://github.com/bigbadbenqc/unihorn/releases/latest"><strong>Télécharger la dernière version</strong></a>
   ·
@@ -35,7 +35,7 @@
 
 ### Web — installation sur téléphone
 
-1. Ouvre [UniHorn Web](https://bigbadbenqc.github.io/unihorn/) dans un navigateur récent.
+1. Ouvre [GyroRider Horn Web](https://bigbadbenqc.github.io/unihorn/) dans un navigateur récent.
 2. Dans le menu du navigateur, choisis **Ajouter à l’écran d’accueil**.
 
 Le déclenchement par secousse et l’écran toujours allumé nécessitent généralement une connexion HTTPS et dépendent du navigateur et du modèle de téléphone.
@@ -53,16 +53,16 @@ Le déclenchement par secousse et l’écran toujours allumé nécessitent gén�
 - Le son importé et les préférences sont conservés sur l’appareil via les mécanismes de stockage du navigateur.
 - Le projet ne nécessite pas de compte utilisateur ni de serveur applicatif pour les fonctions principales.
 
-Les permissions de mouvement et de maintien de l’écran actif sont contrôlées par le navigateur ou Android. Leur disponibilité varie selon l’appareil. UniHorn ne demande pas l’accès à ta position.
+Les permissions de mouvement et de maintien de l’écran actif sont contrôlées par le navigateur ou Android. Leur disponibilité varie selon l’appareil. GyroRider Horn ne demande pas l’accès à ta position.
 
 ## Sécurité
 
-- Configure et teste UniHorn **à l’arrêt**, avant de partir.
+- Configure et teste GyroRider Horn **à l’arrêt**, avant de partir.
 - Ne tiens pas le téléphone et ne manipule pas l’écran pendant que tu roules.
 - Utilise un support solide et garde la route sous surveillance.
 - Le déclenchement par secousse peut produire des activations involontaires; laisse cette option désactivée si elle ne convient pas à ton usage.
 
-UniHorn est un outil complémentaire et ne remplace pas les commandes, l’équipement de sécurité ni les règles de circulation applicables.
+GyroRider Horn est un outil complémentaire et ne remplace pas les commandes, l’équipement de sécurité ni les règles de circulation applicables.
 
 ## Développement
 
@@ -81,4 +81,4 @@ Aucune licence open source n’est indiquée pour le moment. Le code est consult
 
 ---
 
-*UniHorn — un klaxon personnel, dans une interface simple conçue pour téléphone.*
+*GyroRider Horn — un klaxon personnel, dans une interface simple conçue pour téléphone.*
