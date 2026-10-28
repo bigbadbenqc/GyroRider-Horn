@@ -1,7 +1,7 @@
 """Prépare le projet Android généré par Capacitor.
 
-Ajoute les permissions dont UniHorn a besoin (vibration, écran allumé)
-et remplace l'icône de lancement par icon.png.
+Ajoute les permissions dont GyroRider Horn a besoin (vibration, écran allumé),
+verrouille l'orientation en portrait et remplace l'icône de lancement par icon.png.
 Lancé depuis la racine du dépôt, après `npx cap add android`.
 """
 import glob
@@ -33,6 +33,17 @@ manifest = manifest.replace(marker, marker + extra)
 with open(MANIFEST, "w", encoding="utf-8") as f:
     f.write(manifest)
 print("Permissions ajoutées :", ", ".join(PERMISSIONS))
+
+# Orientation : portrait uniquement, jamais en paysage
+with open(MANIFEST, encoding="utf-8") as f:
+    manifest = f.read()
+if "android:screenOrientation" not in manifest:
+    if "<activity" not in manifest:
+        raise SystemExit("Balise <activity> introuvable dans AndroidManifest.xml")
+    manifest = manifest.replace("<activity", '<activity\n            android:screenOrientation="portrait"', 1)
+    with open(MANIFEST, "w", encoding="utf-8") as f:
+        f.write(manifest)
+print("Orientation verrouillée en portrait")
 
 # Icône : on retire l'icône adaptative du modèle et on utilise les PNG classiques
 shutil.rmtree(os.path.join(RES, "mipmap-anydpi-v26"), ignore_errors=True)
