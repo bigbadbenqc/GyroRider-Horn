@@ -1,0 +1,56 @@
+name: Build and publish GyroRider Horn Android APK
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Prepare web assets and Android project
+        run: |
+          npm install
+          mkdir -p www
+          cp index.html www/index.html
+          npx cap add android
+          npx cap sync android
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+      - name: Upload build artifact
+        if: startsWith(github.ref, 'refs/heads/')
+        uses: actions/upload-artifact@v4
+        with:
+          name: GyroRider-Horn-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+      - name: Publish latest test APK
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: GyroRider Horn ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          make_latest: true
+          files: android/app/build/outputs/apk/debug/app-debug.apk
+          body: |
+            Automatically built Android debug APK for testing.
+            Signed with a debug key; not intended for Google Play.
