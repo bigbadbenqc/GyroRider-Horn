@@ -2,14 +2,14 @@
 
 **Un klaxon personnalisable pour monoroue électrique.** GyroRider Horn est une application web légère, pensée pour fonctionner sur téléphone et installable sur l’écran d’accueil.
 
-> **Besoin d’un compteur de vitesse GPS ?** Il vit maintenant dans sa propre application : [**GyroRider Speed**](https://github.com/bigbadbenqc/gyrorider). GyroRider Horn se concentre sur le klaxon.
+> **Besoin d’un compteur de vitesse GPS ?** Il vit maintenant dans sa propre application : [**GyroRider Speed**](https://github.com/bigbadbenqc/GyroRider-Speed). GyroRider Horn se concentre sur le klaxon.
 
 <p align="center">
-  <a href="https://bigbadbenqc.github.io/unihorn/"><strong>Ouvrir GyroRider Horn</strong></a>
+  <a href="https://bigbadbenqc.github.io/GyroRider-Horn/"><strong>Ouvrir GyroRider Horn</strong></a>
   ·
-  <a href="https://github.com/bigbadbenqc/unihorn/releases/latest"><strong>Télécharger la dernière version</strong></a>
+  <a href="https://github.com/bigbadbenqc/GyroRider-Horn/releases/latest"><strong>Télécharger la dernière version</strong></a>
   ·
-  <a href="https://github.com/bigbadbenqc/unihorn/actions"><strong>Builds Android</strong></a>
+  <a href="https://github.com/bigbadbenqc/GyroRider-Horn/actions"><strong>Builds Android</strong></a>
 </p>
 
 > **État du projet :** préversion publique en préparation. Le workflow Android génère un APK de test et crée automatiquement une préversion GitHub lorsqu’un tag `v*` est poussé. Cet APK est signé avec une clé de développement et n’est pas destiné à Google Play.
@@ -27,15 +27,15 @@
 
 ### Android — APK
 
-1. Ouvre la page [Releases / Téléchargements](https://github.com/bigbadbenqc/unihorn/releases/latest).
+1. Ouvre la page [Releases / Téléchargements](https://github.com/bigbadbenqc/GyroRider-Horn/releases/latest).
 2. Si une version est publiée, télécharge le fichier APK joint à cette version.
 3. Ouvre le fichier sur ton téléphone Android et suis les indications du système pour installer l’application.
 
-**Aucune préversion publiée?** Consulte les [exécutions Android](https://github.com/bigbadbenqc/unihorn/actions) : ouvre une exécution réussie et télécharge l’artefact APK. Pour créer une préversion téléchargeable, pousse un tag de version, par exemple `v0.1.0`; le workflow construit l’APK et le joint automatiquement à une préversion GitHub. L’APK actuel est un paquet de test signé avec une clé de développement, pas un paquet prêt pour Google Play.
+**Aucune préversion publiée?** Consulte les [exécutions Android](https://github.com/bigbadbenqc/GyroRider-Horn/actions) : ouvre une exécution réussie et télécharge l’artefact APK. Pour créer une préversion téléchargeable, pousse un tag de version, par exemple `v0.1.0`; le workflow construit l’APK et le joint automatiquement à une préversion GitHub. L’APK actuel est un paquet de test signé avec une clé de développement, pas un paquet prêt pour Google Play.
 
 ### Web — installation sur téléphone
 
-1. Ouvre [GyroRider Horn Web](https://bigbadbenqc.github.io/unihorn/) dans un navigateur récent.
+1. Ouvre [GyroRider Horn Web](https://bigbadbenqc.github.io/GyroRider-Horn/) dans un navigateur récent.
 2. Dans le menu du navigateur, choisis **Ajouter à l’écran d’accueil**.
 
 Le déclenchement par secousse et l’écran toujours allumé nécessitent généralement une connexion HTTPS et dépendent du navigateur et du modèle de téléphone.
@@ -68,12 +68,12 @@ GyroRider Horn est un outil complémentaire et ne remplace pas les commandes, l�
 
 Le fichier principal de l’application est `index.html`. Le dossier Android et les scripts de construction sont utilisés pour produire le paquet mobile.
 
-- [Code source](https://github.com/bigbadbenqc/unihorn)
-- [Historique des changements](https://github.com/bigbadbenqc/unihorn/commits/main)
-- [Journal des versions (CHANGELOG)](https://github.com/bigbadbenqc/unihorn/blob/main/CHANGELOG.md)
-- [Signaler un problème](https://github.com/bigbadbenqc/unihorn/issues)
-- [Releases et notes de version](https://github.com/bigbadbenqc/unihorn/releases)
-- [Actions / builds](https://github.com/bigbadbenqc/unihorn/actions)
+- [Code source](https://github.com/bigbadbenqc/GyroRider-Horn)
+- [Historique des changements](https://github.com/bigbadbenqc/GyroRider-Horn/commits/main)
+- [Journal des versions (CHANGELOG)](https://github.com/bigbadbenqc/GyroRider-Horn/blob/main/CHANGELOG.md)
+- [Signaler un problème](https://github.com/bigbadbenqc/GyroRider-Horn/issues)
+- [Releases et notes de version](https://github.com/bigbadbenqc/GyroRider-Horn/releases)
+- [Actions / builds](https://github.com/bigbadbenqc/GyroRider-Horn/actions)
 
 ## Licence
 
