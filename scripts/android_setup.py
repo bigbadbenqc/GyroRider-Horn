@@ -51,3 +51,62 @@ for folder in glob.glob(os.path.join(RES, "mipmap-*dpi")):
     for name in ("ic_launcher.png", "ic_launcher_round.png"):
         shutil.copyfile("icon.png", os.path.join(folder, name))
 print("Icône remplacée par icon.png")
+
+# Écran de démarrage : logo actuel sur fond bleu doux (le modèle Capacitor affiche sinon son image par défaut)
+import re as _re
+drawable = os.path.join(RES, "drawable")
+os.makedirs(drawable, exist_ok=True)
+shutil.copyfile(os.path.join("scripts", "splash_icon.png"), os.path.join(drawable, "splash_icon.png"))
+styles_path = os.path.join(RES, "values", "styles.xml")
+with open(styles_path, encoding="utf-8") as f:
+    styles = f.read()
+launch = '''<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#eaf3fb</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>'''
+styles, n = _re.subn(r'<style name="AppTheme\.NoActionBarLaunch"[^>]*>.*?</style>', launch, styles, flags=_re.S)
+if n != 1:
+    raise SystemExit("Style AppTheme.NoActionBarLaunch introuvable dans styles.xml")
+with open(styles_path, "w", encoding="utf-8") as f:
+    f.write(styles)
+print("Écran de démarrage remplacé par le logo actuel")
+
+# Signature de production (optionnelle) : la clé vient uniquement de l'environnement (secrets GitHub Actions).
+# Sans clé, l'APK reste signé avec la clé debug et le workflow l'indique clairement comme APK de TEST.
+gradle_path = os.path.join("android", "app", "build.gradle")
+with open(gradle_path, encoding="utf-8") as f:
+    gradle = f.read()
+if os.environ.get("KEYSTORE_FILE") and "signingConfigs.release" not in gradle:
+    signing = '''    signingConfigs {
+        release {
+            storeFile file(System.getenv("KEYSTORE_FILE"))
+            storePassword System.getenv("KEYSTORE_PASSWORD")
+            keyAlias System.getenv("KEY_ALIAS")
+            keyPassword System.getenv("KEY_PASSWORD")
+        }
+    }
+    buildTypes {'''
+    if "    buildTypes {" not in gradle or "        release {" not in gradle:
+        raise SystemExit("Bloc buildTypes/release introuvable dans build.gradle")
+    gradle = gradle.replace("    buildTypes {", signing, 1)
+    gradle = gradle.replace("        release {", "        release {\n            signingConfig signingConfigs.release", 1)
+    with open(gradle_path, "w", encoding="utf-8") as f:
+        f.write(gradle)
+    print("Signature de production configurée")
+# Sécurité : pas de sauvegarde automatique Android ni de trafic HTTP en clair
+with open(MANIFEST, encoding="utf-8") as f:
+    manifest = f.read()
+if 'android:allowBackup="true"' in manifest:
+    manifest = manifest.replace('android:allowBackup="true"', 'android:allowBackup="false"\n        android:usesCleartextTraffic="false"', 1)
+    with open(MANIFEST, "w", encoding="utf-8") as f:
+        f.write(manifest)
+    print("Sauvegarde automatique et trafic en clair désactivés")
+# Version de l'application : 1.0
+if os.path.exists(gradle_path):
+    with open(gradle_path, encoding="utf-8") as f:
+        gradle = f.read()
+    gradle = __import__("re").sub(r'versionName\s+"[^"]*"', 'versionName "1.0"', gradle, count=1)
+    with open(gradle_path, "w", encoding="utf-8") as f:
+        f.write(gradle)
+    print("versionName = 1.0")

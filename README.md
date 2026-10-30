@@ -20,7 +20,7 @@
 - **Commandes pratiques** — compatibilité avec certaines télécommandes Bluetooth qui se comportent comme un clavier, verrouillage du klaxon, vibration, flash et déclenchement par secousse (optionnel).
 - **Apparence personnalisable** — choisis une couleur d’arrière-plan, ajoute ta propre image et règle la transparence de l’interface.
 - **Écran allumé** — option pour demander au navigateur de garder l’écran actif lorsque l’appareil le prend en charge.
-- **Interface bilingue** — français et anglais.
+- **Interface trilingue** — français, anglais et espagnol.
 - **Installation simple** — application web en un seul fichier principal, sans compte à créer.
 
 ## Télécharger et démarrer
@@ -74,6 +74,15 @@ Le fichier principal de l’application est `index.html`. Le dossier Android et 
 - [Signaler un problème](https://github.com/bigbadbenqc/GyroRider-Horn/issues)
 - [Releases et notes de version](https://github.com/bigbadbenqc/GyroRider-Horn/releases)
 - [Actions / builds](https://github.com/bigbadbenqc/GyroRider-Horn/actions)
+
+## Sécurité, légal et téléchargement
+
+- **Version actuelle : 1.0** (affichée en bas de l’application, sur tous les onglets).
+- **APK prêts à télécharger :** [dernière version](https://github.com/bigbadbenqc/GyroRider-Horn/releases/latest) — `GyroRider-Horn.apk`, empreinte `.sha256` et certificat de signature joints à chaque version.
+- **Vérifier un APK :** [SECURITY.md](SECURITY.md) (SHA-256, `apksigner`, attestation de provenance GitHub).
+- **Publier sur un site web / signer en production :** [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md).
+- **Mentions légales et conditions d’utilisation :** [docs/LEGAL.md](docs/LEGAL.md).
+- **Confidentialité (français, English, español) :** [docs/privacy-policy.html](docs/privacy-policy.html).
 
 ## Licence
 

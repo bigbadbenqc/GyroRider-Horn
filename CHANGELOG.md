@@ -2,7 +2,16 @@
 
 Les changements notables de GyroRider Horn sont consignés dans ce fichier.
 
-## En préparation — prochaine préversion
+## 1.0
+
+- Interface en **français, anglais et espagnol** (sélecteur de langue dans l’en-tête).
+- Navigation fixe en bas de l’écran et en-tête compact : plus de contenu coupé en haut de l’écran.
+- **Version 1.0 affichée en bas de l’application**, sur tous les onglets.
+- Écran de démarrage Android avec le logo actuel.
+- APK : sauvegarde automatique et trafic HTTP en clair désactivés ; signature de production possible via secrets GitHub, empreinte SHA-256 et attestation de provenance jointes aux versions.
+- Nouveaux documents : SECURITY.md, docs/DISTRIBUTION.md, docs/LEGAL.md, politique de confidentialité trilingue.
+
+## Avant 1.0 — préversions
 
 - **Nouveau nom :** l’application s’appelle désormais GyroRider Horn (et le compteur GPS, GyroRider Speed).
 
