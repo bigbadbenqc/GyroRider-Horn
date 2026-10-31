@@ -44,6 +44,8 @@ public class HornService extends Service {
     private boolean held = false;
     private boolean playing = false;
     private long startedAt = 0;
+    private String baseTitle = "GyroRider Horn";
+    private String baseText = "";
 
     @Override
     public IBinder onBind(Intent intent) {
@@ -70,6 +72,8 @@ public class HornService extends Service {
     }
 
     private void goForeground(String title, String text) {
+        baseTitle = title == null ? "GyroRider Horn" : title;
+        baseText = text == null ? "" : text;
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26) {
             nm.createNotificationChannel(new NotificationChannel(CHANNEL, "GyroRider Horn", NotificationManager.IMPORTANCE_LOW));
@@ -118,7 +122,9 @@ public class HornService extends Service {
                 @Override
                 public boolean onMediaButtonEvent(Intent intent) {
                     KeyEvent e = intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
-                    if (e == null || !matches(e.getKeyCode())) return true;
+                    if (e == null) return true;
+                    if (e.getAction() == KeyEvent.ACTION_DOWN) showKey(KeyEvent.keyCodeToString(e.getKeyCode()));
+                    if (!matches(e.getKeyCode())) return true;
                     if (e.getAction() == KeyEvent.ACTION_DOWN) {
                         if (e.getRepeatCount() == 0) honkStart();
                     } else if (e.getAction() == KeyEvent.ACTION_UP) {
@@ -134,6 +140,7 @@ public class HornService extends Service {
             VolumeProvider vp = new VolumeProvider(VolumeProvider.VOLUME_CONTROL_RELATIVE, 100, 50) {
                 @Override
                 public void onAdjustVolume(int direction) {
+                    showKey(direction > 0 ? "VOLUME_UP" : "VOLUME_DOWN");
                     if (direction == 0 || (direction > 0) != up) return;
                     honkStart();
                     handler.removeCallbacks(releaseRunnable);
@@ -182,6 +189,14 @@ public class HornService extends Service {
         }
     }
 
+    /** Aide au diagnostic : la notification indique la dernière touche reçue. */
+    private void showKey(String what) {
+        try {
+            goForeground(baseTitle, baseText + " · " + what);
+        } catch (Exception ignored) {
+        }
+    }
+
     private void honkStart() {
         handler.removeCallbacks(releaseRunnable);
         held = true;
@@ -191,7 +206,8 @@ public class HornService extends Service {
         try {
             if (player != null) player.release();
             player = new MediaPlayer();
-            player.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
+            // Flux « alarme » : audible même si le volume média du téléphone est à zéro.
+            player.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
             player.setDataSource(f.getAbsolutePath());
             player.setVolume(volume, volume);
