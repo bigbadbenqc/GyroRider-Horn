@@ -2,6 +2,12 @@
 
 Les changements notables de GyroRider Horn sont consignés dans ce fichier.
 
+## 1.0 (suite)
+- Menu de navigation remis en haut ; bouton de langue en un clic (FR → EN → ES).
+- Son importé joué en entier (il se relance tant que le bouton est tenu, puis se termine).
+- Bouton klaxon flottant sur toutes les pages ; touche associée active sur toutes les pages.
+- Option « Klaxon écran éteint (Bluetooth) » : service Android + session média (boutons média/volume de la télécommande).
+
 ## 1.0
 
 - Interface en **français, anglais et espagnol** (sélecteur de langue dans l’en-tête).

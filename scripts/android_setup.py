@@ -110,3 +110,44 @@ if os.path.exists(gradle_path):
     with open(gradle_path, "w", encoding="utf-8") as f:
         f.write(gradle)
     print("versionName = 1.0")
+
+# Klaxon en arrière-plan (Bluetooth, écran éteint) : plugin Capacitor + service média
+java_dir = os.path.join(MAIN, "java", "com", "unihorn", "app")
+for name in ("HornBridgePlugin.java", "HornService.java"):
+    shutil.copyfile(os.path.join("scripts", "android", name), os.path.join(java_dir, name))
+act_path = os.path.join(java_dir, "MainActivity.java")
+with open(act_path, encoding="utf-8") as f:
+    act = f.read()
+if "HornBridgePlugin" not in act:
+    if "super.onCreate" not in act:
+        # MainActivity vide du modèle Capacitor : on la remplace
+        act = """package com.unihorn.app;
+
+import android.os.Bundle;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(HornBridgePlugin.class);
+        super.onCreate(savedInstanceState);
+    }
+}
+"""
+    else:
+        act = act.replace("super.onCreate", "registerPlugin(HornBridgePlugin.class);\n        super.onCreate", 1)
+    with open(act_path, "w", encoding="utf-8") as f:
+        f.write(act)
+with open(MANIFEST, encoding="utf-8") as f:
+    manifest = f.read()
+for perm in ("FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "POST_NOTIFICATIONS"):
+    tag = '<uses-permission android:name="android.permission.%s" />' % perm
+    if tag not in manifest:
+        manifest = manifest.replace("</manifest>", "    " + tag + "\n</manifest>", 1)
+if "HornService" not in manifest:
+    manifest = manifest.replace(
+        "</application>",
+        '    <service android:name=".HornService" android:exported="false" android:foregroundServiceType="mediaPlayback" />\n    </application>', 1)
+with open(MANIFEST, "w", encoding="utf-8") as f:
+    f.write(manifest)
+print("Service klaxon en arrière-plan ajouté")
