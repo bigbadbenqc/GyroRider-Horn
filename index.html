@@ -75,12 +75,6 @@ button { font: inherit; color: inherit; }
 .lang { border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 99px;
   padding: .4rem .8rem; font: 700 .75rem var(--font-mono); letter-spacing: .08em; cursor: pointer; min-width: 3rem; }
 .lang:active { background: var(--surface-2); }
-.fab { position: fixed; z-index: 45; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(2.6rem + var(--sab));
-  width: 4.2rem; height: 4.2rem; border-radius: 50%; border: 0; background: var(--primary); color: var(--on-primary);
-  box-shadow: 0 6px 22px rgba(16,38,59,.3); display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; }
-.fab svg { width: 1.9rem; height: 1.9rem; }
-.fab.on { transform: scale(.92); filter: brightness(.9); }
-.fab[hidden] { display: none; }
 .tabs { order: 3; flex: 0 0 100%; position: static; min-width:0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem;
   padding: .25rem; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); overflow:hidden; box-sizing:border-box; }
 .tab { min-width:0; overflow:hidden; border: 0; background: transparent; border-radius: 99px; padding: .45rem .2rem; cursor: pointer;
@@ -312,7 +306,6 @@ button { font: inherit; color: inherit; }
       </div>
     </section>
   </main>
-  <button class="fab" id="fab" type="button" hidden data-i18n-aria="horn.fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></button>
   <footer class="app-foot"><span data-i18n="setup.version"></span> <span id="appVersion">1.0</span></footer>
 </div>
 
@@ -441,7 +434,7 @@ button { font: inherit; color: inherit; }
 
   /* ---------- settings ---------- */
   var SKEY = 'unihorn.settings.v2';
-  var S = Object.assign({ background: false, volume: 0.8, vibration: true, flash: false, locked: false, shake: false, keepAwake: false, keyCode: null }, store.get(SKEY, {}));
+  var S = Object.assign({ background: true, volume: 0.8, vibration: true, flash: false, locked: false, shake: false, keepAwake: false, keyCode: null }, store.get(SKEY, {}));
   function saveS() { store.set(SKEY, S); }
   var custom = null; // { name, buffer }: the sound imported by the user
   var defaultSound = null; // { isDefault, buffer }: the bundled bicycle horn, decoded at start
@@ -545,7 +538,6 @@ button { font: inherit; color: inherit; }
     view = name;
     VIEWS.forEach(function (v) { $('#view-' + v).hidden = v !== name; });
     $$('.tab').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.view === name ? 'true' : 'false'); });
-    $('#fab').hidden = name === 'horn';
     window.scrollTo(0, 0);
   }
   $$('[data-view]').forEach(function (b) { b.addEventListener('click', function () { showView(b.dataset.view); }); });
@@ -568,7 +560,6 @@ button { font: inherit; color: inherit; }
     pad.setAttribute('aria-label', label);
     $('#lockTxt').textContent = S.locked ? t('horn.unlock') : t('horn.lock');
     $('#flash').classList.toggle('on', honking && !!S.flash);
-    $('#fab').classList.toggle('on', honking);
   }
   function startHorn() {
     if (S.locked) return;
@@ -595,7 +586,7 @@ button { font: inherit; color: inherit; }
     renderPad();
   }
   var pad = $('#pad');
-  [pad, $('#fab')].forEach(function (btn) {
+  [pad].forEach(function (btn) {
     btn.addEventListener('pointerdown', function (e) {
       e.preventDefault();
       try { btn.setPointerCapture(e.pointerId); } catch (err) {}
@@ -828,7 +819,7 @@ button { font: inherit; color: inherit; }
 
   /* ---------- init ---------- */
   syncSettings();
-  if (S.background) setTimeout(syncNative, 600);
+  if (S.background && nativeHorn()) setTimeout(syncNative, 600);
   loadDefaultSound();
   dbLoad();
   applyLang();
