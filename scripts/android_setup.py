@@ -114,7 +114,7 @@ if os.path.exists(gradle_path):
 # Klaxon en arrière-plan (Bluetooth, écran éteint) : plugin Capacitor + service média
 java_dir = os.path.join(MAIN, "java", "com", "unihorn", "app")
 for name in ("HornBridgePlugin.java", "HornService.java"):
-    shutil.copyfile(os.path.join("scripts", "android", name), os.path.join(java_dir, name))
+    shutil.copyfile(os.path.join("scripts", "native", name), os.path.join(java_dir, name))
 act_path = os.path.join(java_dir, "MainActivity.java")
 with open(act_path, encoding="utf-8") as f:
     act = f.read()
