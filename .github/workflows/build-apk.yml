@@ -83,6 +83,7 @@ jobs:
 
       - name: Attestation de provenance
         if: github.event_name != 'pull_request'
+        continue-on-error: true   # indisponible sur certains dépôts privés ; l'APK et son SHA-256 sont produits quand même
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: GyroRider-Horn.apk
