@@ -120,4 +120,4 @@ jobs:
             GyroRider-Horn.apk
             GyroRider-Horn.apk.sha256
             GyroRider-Horn.apk.certificat.txt
-          retention-days: 30
+          retention-days: 5
