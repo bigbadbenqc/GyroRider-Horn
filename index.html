@@ -255,6 +255,7 @@ button { font: inherit; color: inherit; }
             <button class="btn keybtn" id="keyBtn" type="button"></button>
             <button class="btn" id="keyClear" type="button" data-i18n="set.forget" hidden></button>
           </div>
+          <small><span data-i18n="set.signal"></span> <b id="lastSignal">—</b></small>
         </div>
       </div>
       <div class="panel block appearance-panel">
@@ -336,7 +337,7 @@ button { font: inherit; color: inherit; }
       'set.remote': 'Télécommande Bluetooth',
       'set.remote.hint': 'Jumelle-la dans les réglages Bluetooth du téléphone, puis associe son bouton ici. Elle doit agir comme un clavier.',
       'set.bg': 'Klaxon écran éteint (Bluetooth)', 'set.bg.hint': 'Garde le klaxon actif en arrière-plan et écran fermé, via une notification. Fonctionne avec les boutons média et volume d\'une télécommande Bluetooth (application Android).', 'bg.title': 'Klaxon actif en arrière-plan', 'bg.text': 'Touche la télécommande pour klaxonner', 'bg.denied': 'Autorise les notifications pour activer ce mode.', 'bg.nonative': 'Disponible dans l\'application Android seulement.', 'horn.fab': 'Klaxonner',
-      'set.pair': 'Associer', 'set.press': 'Appuie sur le bouton…', 'set.paired': 'Bouton associé : {k}', 'set.forget': 'Oublier',
+      'set.pair': 'Associer', 'set.press': 'Appuie sur le bouton…', 'set.signal': 'Dernier signal reçu :',  'set.paired': 'Bouton associé : {k}', 'set.forget': 'Oublier',
       'set.import': 'Importer un son', 'set.import.err': 'Fichier audio illisible', 'set.remove': 'Rétablir le son par défaut', 'sound.default': 'Klaxon de vélo (par défaut)',
       'set.none': 'Aucun son importé', 'key.space': 'Espace', 'key.enter': 'Entrée',
       'setup.kicker': 'Installation', 'setup.title': 'Prêt à rouler en quatre étapes',
@@ -367,7 +368,7 @@ button { font: inherit; color: inherit; }
       'set.remote': 'Bluetooth remote',
       'set.remote.hint': 'Pair it in your phone’s Bluetooth settings, then assign its button here. It must act like a keyboard.',
       'set.bg': 'Horn with screen off (Bluetooth)', 'set.bg.hint': 'Keeps the horn active in the background with the screen off, through a notification. Works with the media and volume buttons of a Bluetooth remote (Android app).', 'bg.title': 'Horn active in the background', 'bg.text': 'Press the remote to honk', 'bg.denied': 'Allow notifications to enable this mode.', 'bg.nonative': 'Available in the Android app only.', 'horn.fab': 'Honk',
-      'set.pair': 'Assign', 'set.press': 'Press the button…', 'set.paired': 'Button assigned: {k}', 'set.forget': 'Forget',
+      'set.pair': 'Assign', 'set.press': 'Press the button…', 'set.signal': 'Last signal received:',  'set.paired': 'Button assigned: {k}', 'set.forget': 'Forget',
       'set.import': 'Import a sound', 'set.import.err': 'Unreadable audio file', 'set.remove': 'Restore the default sound', 'sound.default': 'Bicycle horn (default)',
       'set.none': 'No sound imported', 'key.space': 'Space', 'key.enter': 'Enter',
       'setup.kicker': 'Setup', 'setup.title': 'Ready to ride in four steps',
@@ -398,7 +399,7 @@ button { font: inherit; color: inherit; }
       'set.remote': 'Mando Bluetooth',
       'set.remote.hint': 'Empárejalo en los ajustes Bluetooth del teléfono y asocia aquí su botón. Debe funcionar como un teclado.',
       'set.bg': 'Claxon con pantalla apagada (Bluetooth)', 'set.bg.hint': 'Mantiene el claxon activo en segundo plano con la pantalla apagada, mediante una notificación. Funciona con los botones multimedia y de volumen de un mando Bluetooth (app Android).', 'bg.title': 'Claxon activo en segundo plano', 'bg.text': 'Pulsa el mando para tocar el claxon', 'bg.denied': 'Permite las notificaciones para activar este modo.', 'bg.nonative': 'Solo disponible en la app Android.', 'horn.fab': 'Tocar el claxon',
-      'set.pair': 'Asociar', 'set.press': 'Pulsa el botón…', 'set.paired': 'Botón asociado: {k}', 'set.forget': 'Olvidar',
+      'set.pair': 'Asociar', 'set.press': 'Pulsa el botón…', 'set.signal': 'Última señal recibida:',  'set.paired': 'Botón asociado: {k}', 'set.forget': 'Olvidar',
       'set.import': 'Importar un sonido', 'set.import.err': 'Archivo de audio ilegible', 'set.remove': 'Restablecer el sonido predeterminado', 'sound.default': 'Timbre de bicicleta (predeterminado)',
       'set.none': 'Ningún sonido importado', 'key.space': 'Espacio', 'key.enter': 'Intro',
       'setup.kicker': 'Instalación', 'setup.title': 'Listo para rodar en cuatro pasos',
@@ -604,7 +605,8 @@ button { font: inherit; color: inherit; }
   }
   var KEYNAMES = { Space: 'key.space', Enter: 'key.enter', NumpadEnter: 'key.enter' };
   var KEYSYM = { AudioVolumeUp: 'Volume +', AudioVolumeDown: 'Volume −', MediaPlayPause: 'Play / Pause',
-                 MediaTrackNext: 'Next', MediaTrackPrevious: 'Prev', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' };
+                 MediaTrackNext: 'Next', MediaTrackPrevious: 'Prev', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
+                 Mouse0: 'Clic', Mouse1: 'Clic molette', Mouse2: 'Clic droit', WheelUp: 'Molette ↑', WheelDown: 'Molette ↓' };
   function keyLabel(id) {
     if (KEYNAMES[id]) return t(KEYNAMES[id]);
     return KEYSYM[id] || String(id).replace(/^Key/, '').replace(/^Digit/, '');
@@ -616,20 +618,44 @@ button { font: inherit; color: inherit; }
     b.classList.toggle('wait', capturing);
     $('#keyClear').hidden = !S.keyCode || capturing;
   }
+  // Moniteur : montre ce que la manette envoie (touche, clic de souris, molette, geste tactile).
+  var sigEl = $('#lastSignal');
+  function signal(txt) { if (sigEl) sigEl.textContent = txt; }
+  function setPaired(id) { S.keyCode = id; saveS(); toast(t('set.paired').replace('{k}', keyLabel(S.keyCode))); syncNative(); capturing = false; justCaptured = true; renderKey(); }
   window.addEventListener('keydown', function (e) {
+    signal('key ' + (e.key || '?') + ' · ' + (e.code || '?') + ' · #' + e.keyCode);
     if (capturing) {
       e.preventDefault();
-      if (e.key !== 'Escape') { S.keyCode = evId(e); saveS(); toast(t('set.paired').replace('{k}', keyLabel(S.keyCode))); syncNative(); }
-      capturing = false; justCaptured = true; renderKey(); return;
+      if (e.key !== 'Escape') { setPaired(evId(e)); } else { capturing = false; justCaptured = true; renderKey(); }
+      return;
     }
     if (e.repeat || e.defaultPrevented || isField(e.target) || !S.keyCode) return;
     if (nativeOn && /^(AudioVolume|Media)/.test(S.keyCode)) return;
     if (evId(e) === S.keyCode) { e.preventDefault(); startHorn(); }
-  });
+  }, true);
   window.addEventListener('keyup', function (e) {
     if (justCaptured) { justCaptured = false; e.preventDefault(); return; }
     if (S.keyCode && evId(e) === S.keyCode) { e.preventDefault(); stopHorn(350); }
   });
+  // Manettes qui se comportent comme une souris Bluetooth (clic ou molette) : on peut aussi les associer.
+  window.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse') signal('mouse ' + e.button);
+    else if (e.pointerType === 'pen') signal('pen');
+    else signal('touch');
+    if (e.pointerType !== 'mouse') return;
+    var id = 'Mouse' + e.button;
+    if (capturing) { e.preventDefault(); setPaired(id); return; }
+    if (S.keyCode === id && !(e.target.closest && e.target.closest('button,a,input,label,select'))) { e.preventDefault(); startHorn(); }
+  }, true);
+  window.addEventListener('pointerup', function (e) {
+    if (e.pointerType === 'mouse' && S.keyCode === 'Mouse' + e.button) stopHorn(350);
+  }, true);
+  window.addEventListener('wheel', function (e) {
+    var id = e.deltaY < 0 ? 'WheelUp' : 'WheelDown';
+    signal('wheel ' + (e.deltaY < 0 ? '↑' : '↓'));
+    if (capturing) { e.preventDefault(); setPaired(id); return; }
+    if (S.keyCode === id) { e.preventDefault(); startHorn(); stopHorn(350); }
+  }, { capture: true, passive: false });
   $('#keyBtn').addEventListener('click', function () { capturing = !capturing; renderKey(); });
   $('#keyClear').addEventListener('click', function () { S.keyCode = null; saveS(); renderKey(); syncNative(); });
 
