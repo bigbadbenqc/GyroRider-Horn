@@ -482,14 +482,14 @@ button { font: inherit; color: inherit; }
   // Un son importé est joué en entier : il se relance tant que le bouton est tenu, et se termine
   // naturellement au relâchement (sauf s'il dépasse 12 s : il est alors coupé).
   var FULL_MAX = 12;
-  function bufferVoice(buf, full) {
+  function bufferVoice(buf, full, once) {
     var c = A.ctx, g = env(0.9, 0.005);
     if (!full) {
       var s = c.createBufferSource();
       s.buffer = buf; s.loop = true; s.connect(g); s.start();
       return { stop: function () { release(g, [s]); }, kill: function () { release(g, [s]); } };
     }
-    var cur = null, held = true, dead = false;
+    var cur = null, held = !once, dead = false;
     function go() {
       var n = c.createBufferSource();
       n.buffer = buf; n.connect(g); cur = n;
@@ -503,11 +503,11 @@ button { font: inherit; color: inherit; }
     };
   }
   var player = {
-    start: function (sound, ch) {
+    start: function (sound, ch, once) {
       unlockAudio();
       if (!A.ctx) return;
       this.stop(ch, true);
-      try { A.voices[ch] = bufferVoice(sound.buffer, !sound.isDefault); } catch (e) {}
+      try { A.voices[ch] = bufferVoice(sound.buffer, !sound.isDefault, once); } catch (e) {}
     },
     stop: function (ch, hard) {
       var v = A.voices[ch];
@@ -586,6 +586,21 @@ button { font: inherit; color: inherit; }
     player.stop('horn');
     renderPad();
   }
+  // Télécommande / bague : un seul appui joue le son EN ENTIER (pas besoin de maintenir le bouton).
+  var onceTimer = null;
+  function remoteHorn() {
+    if (S.locked || honking) return;
+    var snd = hornSound();
+    if (!snd) { toast(t('horn.noSound')); return; }
+    unlockAudio();
+    honking = true; honkAt = Date.now();
+    player.start(snd, 'horn', true);
+    if (S.vibration && navigator.vibrate) { try { navigator.vibrate(25); } catch (e) {} }
+    renderPad();
+    var secs = snd.isDefault ? 1.8 : Math.min(snd.buffer.duration, FULL_MAX);
+    clearTimeout(onceTimer);
+    onceTimer = setTimeout(function () { onceTimer = null; honking = false; player.stop('horn'); renderPad(); }, secs * 1000 + 200);
+  }
   var pad = $('#pad');
   [pad].forEach(function (btn) {
     btn.addEventListener('pointerdown', function (e) {
@@ -631,11 +646,11 @@ button { font: inherit; color: inherit; }
     }
     if (e.repeat || e.defaultPrevented || isField(e.target) || !S.keyCode) return;
     if (nativeOn && /^(AudioVolume|Media)/.test(S.keyCode)) return;
-    if (evId(e) === S.keyCode) { e.preventDefault(); startHorn(); }
+    if (evId(e) === S.keyCode) { e.preventDefault(); remoteHorn(); }
   }, true);
   window.addEventListener('keyup', function (e) {
     if (justCaptured) { justCaptured = false; e.preventDefault(); return; }
-    if (S.keyCode && evId(e) === S.keyCode) { e.preventDefault(); stopHorn(350); }
+    if (S.keyCode && evId(e) === S.keyCode) { e.preventDefault(); }
   });
   // Manettes qui se comportent comme une souris Bluetooth (clic ou molette) : on peut aussi les associer.
   window.addEventListener('pointerdown', function (e) {
@@ -645,16 +660,16 @@ button { font: inherit; color: inherit; }
     if (e.pointerType !== 'mouse') return;
     var id = 'Mouse' + e.button;
     if (capturing) { e.preventDefault(); setPaired(id); return; }
-    if (S.keyCode === id && !(e.target.closest && e.target.closest('button,a,input,label,select'))) { e.preventDefault(); startHorn(); }
+    if (S.keyCode === id && !(e.target.closest && e.target.closest('button,a,input,label,select'))) { e.preventDefault(); remoteHorn(); }
   }, true);
   window.addEventListener('pointerup', function (e) {
-    if (e.pointerType === 'mouse' && S.keyCode === 'Mouse' + e.button) stopHorn(350);
+    /* le son se termine tout seul */
   }, true);
   window.addEventListener('wheel', function (e) {
     var id = e.deltaY < 0 ? 'WheelUp' : 'WheelDown';
     signal('wheel ' + (e.deltaY < 0 ? '↑' : '↓'));
     if (capturing) { e.preventDefault(); setPaired(id); return; }
-    if (S.keyCode === id) { e.preventDefault(); startHorn(); stopHorn(350); }
+    if (S.keyCode === id) { e.preventDefault(); remoteHorn(); }
   }, { capture: true, passive: false });
   $('#keyBtn').addEventListener('click', function () { capturing = !capturing; renderKey(); });
   $('#keyClear').addEventListener('click', function () { S.keyCode = null; saveS(); renderKey(); syncNative(); });
