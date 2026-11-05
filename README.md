@@ -14,6 +14,15 @@
 
 > **État du projet :** préversion publique en préparation. Le workflow Android génère un APK de test et crée automatiquement une préversion GitHub lorsqu’un tag `v*` est poussé. Cet APK est signé avec une clé de développement et n’est pas destiné à Google Play.
 
+## Captures d’écran
+
+<table>
+<tr><td align="center"><img src="docs/screenshots/01-klaxon.png" width="200" alt="Gros bouton klaxon"><br><sub>Gros bouton klaxon</sub></td><td align="center"><img src="docs/screenshots/02-reglages.png" width="200" alt="Réglages"><br><sub>Réglages</sub></td><td align="center"><img src="docs/screenshots/03-apparence-rose.png" width="200" alt="Apparence : rose"><br><sub>Apparence : rose</sub></td></tr>
+<tr><td align="center"><img src="docs/screenshots/04-klaxon-menthe.png" width="200" alt="Apparence : menthe"><br><sub>Apparence : menthe</sub></td><td align="center"><img src="docs/screenshots/05-installation.png" width="200" alt="Installation"><br><sub>Installation</sub></td><td align="center"><img src="docs/screenshots/06-espanol.png" width="200" alt="En espagnol"><br><sub>En espagnol</sub></td></tr>
+</table>
+
+<sub>Captures prises avec des données de démonstration.</sub>
+
 ## Fonctionnalités
 
 - **Klaxon personnalisable** — un son de klaxon de vélo est fourni par défaut; importe un fichier audio pour le remplacer, ou rétablis le son par défaut dans les réglages. Maintiens le grand bouton pour jouer le son.
