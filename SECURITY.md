@@ -6,7 +6,7 @@ Merci de **ne pas** ouvrir de ticket public pour une faille de sécurité.
 
 1. Utilise le signalement privé de GitHub : onglet **Security → Report a vulnerability** du dépôt
    <https://github.com/bigbadbenqc/GyroRider-Horn/security/advisories/new>.
-2. Ou écris à **bigbadbenqc@gmail.com** avec l’objet « Sécurité GyroRider Horn », la version concernée et les étapes pour reproduire.
+2. Indique la version concernée et les étapes pour reproduire la faille dans ton signalement.
 
 Tu recevras un accusé de réception sous 7 jours. Les correctifs sont publiés dans une nouvelle version et mentionnés dans les notes de version. Il n’y a pas de programme de prime.
 
