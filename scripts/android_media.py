@@ -4,7 +4,9 @@ La touche Play d'une télécommande Bluetooth déclenche alors le klaxon natif,
 même écran éteint. Lancé depuis la racine du dépôt, après `npx cap add android`
 et après scripts/android_setup.py.
 """
+import base64
 import os
+import re
 import shutil
 
 BASE = os.path.join("android", "app", "src", "main")
@@ -13,7 +15,7 @@ RAW_DIR = os.path.join(BASE, "res", "raw")
 MANIFEST = os.path.join(BASE, "AndroidManifest.xml")
 GRADLE = os.path.join("android", "app", "build.gradle")
 NATIVE = os.path.join("scripts", "native")
-SOUND = os.path.join("sounds", "horn2-klaxon-electrique.wav")
+HTML = "index.html"  # contient le klaxon de vélo par défaut (DEFAULT_SOUND_B64)
 
 os.makedirs(JAVA_DIR, exist_ok=True)
 os.makedirs(RAW_DIR, exist_ok=True)
@@ -23,8 +25,14 @@ shutil.copy(os.path.join(NATIVE, "HornMediaService.java"), JAVA_DIR)
 shutil.copy(os.path.join(NATIVE, "MainActivity.java"), JAVA_DIR)
 print("Fichiers Java copiés")
 
-# Son natif (ressource brute, nom sans majuscules)
-shutil.copy(SOUND, os.path.join(RAW_DIR, "horn_native.wav"))
+# Son natif : le klaxon de vélo par défaut, extrait de index.html (ressource brute)
+with open(HTML, encoding="utf-8") as f:
+    html = f.read()
+m = re.search(r"DEFAULT_SOUND_B64 = '([A-Za-z0-9+/=]+)'", html)
+if not m:
+    raise SystemExit("Klaxon par défaut introuvable dans index.html")
+with open(os.path.join(RAW_DIR, "horn_default.mp3"), "wb") as f:
+    f.write(base64.b64decode(m.group(1)))
 print("Son natif copié")
 
 # Permissions et service dans le manifeste

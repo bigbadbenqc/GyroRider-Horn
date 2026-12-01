@@ -71,7 +71,7 @@ public class HornMediaService extends Service {
 
     private void honk() {
         stopHonk();
-        player = MediaPlayer.create(this, R.raw.horn_native);
+        player = MediaPlayer.create(this, R.raw.horn_default);
         if (player == null) return;
         final MediaPlayer current = player;
         current.setOnCompletionListener(mp -> {
