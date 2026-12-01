@@ -38,6 +38,9 @@ jobs:
       - name: Permissions et icône
         run: python3 scripts/android_setup.py
 
+      - name: Service de télécommande (lecture média)
+        run: python3 scripts/android_media.py
+
       - name: Synchroniser
         run: npx cap sync android
 
