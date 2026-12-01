@@ -40,16 +40,11 @@ public class HornMediaService extends Service {
             }
 
             @Override
-            public void onPlayPause() {
-                honk();
-            }
-
-            @Override
             public void onStop() {
                 stopHonk();
             }
         });
-        // L'état reste « en pause » : la touche Play reste une commande Play à chaque appui.
+        // L'état reste « en pause » : Play et Play/Pause envoient alors onPlay à chaque appui.
         setState(PlaybackStateCompat.STATE_PAUSED);
         session.setActive(true);
     }
