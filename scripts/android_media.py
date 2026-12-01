@@ -34,6 +34,10 @@ if not m:
 with open(os.path.join(RAW_DIR, "horn_default.mp3"), "wb") as f:
     f.write(base64.b64decode(m.group(1)))
 print("Son natif copié")
+# Deux autres sons natifs, pour les boutons de volume
+shutil.copy(os.path.join("sounds", "horn2-klaxon-electrique.wav"), os.path.join(RAW_DIR, "horn_electric.wav"))
+shutil.copy(os.path.join("sounds", "horn3-cloche.wav"), os.path.join(RAW_DIR, "horn_bell.wav"))
+print("Sons supplémentaires copiés")
 
 # Permissions et service dans le manifeste
 with open(MANIFEST, encoding="utf-8") as f:
