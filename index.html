@@ -62,7 +62,7 @@ button { font: inherit; color: inherit; }
 
 /* top bar */
 .top {
-  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: transparent;
+  position: relative; z-index: 20; background: transparent;
   display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .8rem 0 .6rem;
 }
 .brand { display: flex; align-items: center; gap: .55rem; flex: 1; min-width: 0;
@@ -926,7 +926,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
   function applyAppearance(){var p=BG_PRESETS[appearance.preset]||BG_PRESETS['default'],r=document.documentElement,k=['--bg','--surface','--surface-2','--line','--fg','--muted','--primary'];k.forEach(function(v,i){r.style.setProperty(v,p[i]);});r.style.setProperty('--primary-ink',p[7]);r.style.setProperty('--ui-opacity',(Number(appearance.opacity)||92)+'%');if(appearance.image)r.style.setProperty('--custom-wallpaper','url("'+appearance.image+'")');else r.style.removeProperty('--custom-wallpaper');markSwatch(appearance.preset||'default');$('#uiOpacity').value=appearance.opacity||92;$('#uiOpacityValue').textContent=(appearance.opacity||92)+'%';}
   
   $('#uiOpacity').addEventListener('input',function(){appearance.opacity=+this.value;store.set('unihorn.appearance.v1',appearance);applyAppearance();});
-  $('#bgImage').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;if(!f.type.startsWith('image/')){toast(lang==='fr'?'Choisis un fichier image valide.':'Choose a valid image file.');this.value='';return;}var rd=new FileReader();rd.onload=function(){appearance.image=rd.result;store.set('unihorn.appearance.v1',appearance);applyAppearance();};rd.readAsDataURL(f);});
+  $('#bgImage').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;if(!f.type.startsWith('image/')){toast(lang==='fr'?'Choisis un fichier image valide.':'Choose a valid image file.');this.value='';return;}var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var m=1280,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);appearance.image=c.toDataURL('image/jpeg',0.85);store.set('unihorn.appearance.v1',appearance);applyAppearance();};im.onerror=function(){toast(lang==='fr'?'Image illisible.':'Unreadable image.');};im.src=rd.result;};rd.readAsDataURL(f);});
   $('#bgImageRemove').addEventListener('click',function(){appearance.image='';store.set('unihorn.appearance.v1',appearance);$('#bgImage').value='';applyAppearance();});
   applyAppearance();
 
