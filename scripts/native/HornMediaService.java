@@ -9,6 +9,7 @@ import android.content.pm.ServiceInfo;
 import android.media.MediaPlayer;
 import android.os.Build;
 import android.os.IBinder;
+import android.view.KeyEvent;
 import androidx.media.VolumeProviderCompat;
 import android.support.v4.media.session.MediaSessionCompat;
 import android.support.v4.media.session.PlaybackStateCompat;
@@ -37,6 +38,26 @@ public class HornMediaService extends Service {
         session.setFlags(MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS
                 | MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS);
         session.setCallback(new MediaSessionCompat.Callback() {
+            // Réagit à l'appui (DOWN) sur la touche Play, court ou long : l'appui long
+            // répète la touche, on ignore ces répétitions pour ne klaxonner qu'une fois.
+            @Override
+            public boolean onMediaButtonEvent(Intent mediaButtonIntent) {
+                KeyEvent ev = mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
+                if (ev == null) return super.onMediaButtonEvent(mediaButtonIntent);
+                switch (ev.getKeyCode()) {
+                    case KeyEvent.KEYCODE_MEDIA_PLAY:
+                    case KeyEvent.KEYCODE_MEDIA_PAUSE:
+                    case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
+                    case KeyEvent.KEYCODE_HEADSETHOOK:
+                        if (ev.getAction() == KeyEvent.ACTION_DOWN && ev.getRepeatCount() == 0) {
+                            honk(0);
+                        }
+                        return true; // empêche les rappels onPlay/onPause en double
+                    default:
+                        return super.onMediaButtonEvent(mediaButtonIntent);
+                }
+            }
+
             @Override
             public void onPlay() {
                 honk(0);
