@@ -4,27 +4,32 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Service;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.media.MediaPlayer;
 import android.os.Build;
 import android.os.IBinder;
-import android.view.KeyEvent;
-import androidx.media.VolumeProviderCompat;
 import android.support.v4.media.session.MediaSessionCompat;
 import android.support.v4.media.session.PlaybackStateCompat;
+import android.view.KeyEvent;
 
 import androidx.core.app.NotificationCompat;
 
 /**
  * Service de premier plan qui garde une session média active.
- * Play (télécommande Bluetooth) joue le klaxon de vélo ; Volume + et Volume −
- * jouent les deux autres sons. Fonctionne écran éteint.
+ *
+ * Pourquoi ça marche écran éteint : Android envoie les touches média (Play) de la
+ * télécommande Bluetooth à la dernière session média active. Le service en
+ * premier plan garde cette session ouverte, même quand l'écran est éteint.
+ *
+ * Pourquoi les boutons de volume ne sont pas utilisés : Android les réserve pour
+ * régler le volume du téléphone. Les intercepter bloquerait ce réglage.
  */
 public class HornMediaService extends Service {
     private static final String CHANNEL = "horn_media";
     private static final int NOTIF_ID = 42;
-    // 0 = Play (klaxon de vélo), 1 = Volume + (électrique), 2 = Volume − (cloche)
+    // Index du son choisi dans les réglages (0 = klaxon de vélo, 1 = aigu, 2 = grave)
     private static final int[] SOUNDS = {R.raw.horn_default, R.raw.horn_aigu, R.raw.horn_grave};
 
     private MediaSessionCompat session;
@@ -38,8 +43,8 @@ public class HornMediaService extends Service {
         session.setFlags(MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS
                 | MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS);
         session.setCallback(new MediaSessionCompat.Callback() {
-            // Réagit à l'appui (DOWN) sur la touche Play, court ou long : l'appui long
-            // répète la touche, on ignore ces répétitions pour ne klaxonner qu'une fois.
+            // Appui sur Play : réagit dès l'appui (DOWN). L'appui long répète la touche,
+            // ces répétitions sont ignorées pour ne klaxonner qu'une fois.
             @Override
             public boolean onMediaButtonEvent(Intent mediaButtonIntent) {
                 KeyEvent ev = mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
@@ -50,9 +55,9 @@ public class HornMediaService extends Service {
                     case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
                     case KeyEvent.KEYCODE_HEADSETHOOK:
                         if (ev.getAction() == KeyEvent.ACTION_DOWN && ev.getRepeatCount() == 0) {
-                            honk(0);
+                            honk();
                         }
-                        return true; // empêche les rappels onPlay/onPause en double
+                        return true; // évite les rappels onPlay/onPause en double
                     default:
                         return super.onMediaButtonEvent(mediaButtonIntent);
                 }
@@ -60,12 +65,12 @@ public class HornMediaService extends Service {
 
             @Override
             public void onPlay() {
-                honk(0);
+                honk();
             }
 
             @Override
             public void onPause() {
-                honk(0);
+                honk();
             }
 
             @Override
@@ -73,17 +78,9 @@ public class HornMediaService extends Service {
                 stopHonk();
             }
         });
-        // Les boutons de volume passent par cette session tant qu'elle est active.
-        session.setPlaybackToRemote(new VolumeProviderCompat(
-                VolumeProviderCompat.VOLUME_CONTROL_RELATIVE, 100, 50) {
-            @Override
-            public void onAdjustVolume(int direction) {
-                if (direction > 0) honk(1);
-                else if (direction < 0) honk(2);
-            }
-        });
-        // État « en lecture » : Play/Play-Pause et les boutons de volume arrivent à la session.
-        setState(PlaybackStateCompat.STATE_PLAYING);
+        // État « en pause » : Play arrive comme commande Play, et les boutons de volume
+        // restent au système (pas de capture du volume).
+        setState(PlaybackStateCompat.STATE_PAUSED);
         session.setActive(true);
     }
 
@@ -108,9 +105,11 @@ public class HornMediaService extends Service {
                 .build());
     }
 
-    private void honk(int slot) {
+    private void honk() {
         stopHonk();
-        player = MediaPlayer.create(this, SOUNDS[slot]);
+        int index = getSharedPreferences("horn", Context.MODE_PRIVATE).getInt("sound", 0);
+        if (index < 0 || index >= SOUNDS.length) index = 0;
+        player = MediaPlayer.create(this, SOUNDS[index]);
         if (player == null) return;
         final MediaPlayer current = player;
         current.setOnCompletionListener(mp -> {
@@ -139,7 +138,7 @@ public class HornMediaService extends Service {
         return new NotificationCompat.Builder(this, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_media_play)
                 .setContentTitle("GyroRider Horn")
-                .setContentText("Télécommande active : Play et volume klaxonnent")
+                .setContentText("Télécommande active : Play klaxonne")
                 .setOngoing(true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .build();

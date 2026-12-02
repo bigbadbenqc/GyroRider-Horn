@@ -21,8 +21,8 @@ os.makedirs(JAVA_DIR, exist_ok=True)
 os.makedirs(RAW_DIR, exist_ok=True)
 
 # Code Java
-shutil.copy(os.path.join(NATIVE, "HornMediaService.java"), JAVA_DIR)
-shutil.copy(os.path.join(NATIVE, "MainActivity.java"), JAVA_DIR)
+for name in ("HornMediaService.java", "HornNativeBridge.java", "MainActivity.java"):
+    shutil.copy(os.path.join(NATIVE, name), JAVA_DIR)
 print("Fichiers Java copiés")
 
 # Son natif : le klaxon de vélo par défaut, extrait de index.html (ressource brute)

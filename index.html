@@ -331,7 +331,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
       'set.wake': 'Garder l’écran allumé', 'set.wake.hint': 'Empêche la mise en veille lorsque le navigateur le permet.',
       'set.flash.hint': 'L’écran clignote pendant le klaxon', 'pad.n': 'Bouton {n}', 'sound.2': 'Klaxon aigu', 'sound.3': 'Klaxon grave', 'set.loop': 'Jouer en boucle', 'set.loop.hint': 'Le son se répète tant que le bouton est maintenu. Désactivé par défaut.','set.locked': 'Bouton verrouillé', 'set.locked.hint': 'Active le verrouillage pour éviter un klaxon accidentel : le grand bouton est désactivé jusqu’à ce que tu déverrouilles.',
       'set.remote': 'Télécommande Bluetooth',
-      'set.remote.hint': 'Jumelle-la dans les réglages Bluetooth du téléphone, puis associe son bouton ici. Elle doit agir comme un clavier.',
+      'set.remote.hint': 'Jumelle-la dans les réglages Bluetooth du téléphone, puis associe son bouton ici (écran allumé). Le bouton Play klaxonne aussi écran éteint, avec le son du bouton 1. Les boutons de volume ne sont pas utilisés : Android les garde pour régler le volume du téléphone.',
       'set.pair': 'Associer', 'set.press': 'Appuie sur le bouton…', 'set.paired': 'Bouton associé : {k}', 'set.forget': 'Oublier',
       'set.import': 'Importer un son', 'set.import.err': 'Fichier audio illisible', 'set.remove': 'Rétablir le son par défaut', 'sound.default': 'Klaxon de vélo (par défaut)',
       'set.none': 'Aucun son importé', 'key.space': 'Espace', 'key.enter': 'Entrée',
@@ -361,7 +361,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
       'set.wake': 'Keep screen on', 'set.wake.hint': 'Prevents sleep when supported by the browser.',
       'set.flash.hint': 'The screen blinks while you honk', 'pad.n': 'Button {n}', 'sound.2': 'High horn', 'sound.3': 'Low horn', 'set.loop': 'Loop sound', 'set.loop.hint': 'The sound repeats while the button is held. Off by default.','set.locked': 'Button locked', 'set.locked.hint': 'Lock the horn to prevent accidental honking. The large horn button stays disabled until you unlock it.',
       'set.remote': 'Bluetooth remote',
-      'set.remote.hint': 'Pair it in your phone’s Bluetooth settings, then assign its button here. It must act like a keyboard.',
+      'set.remote.hint': 'Pair it in your phone’s Bluetooth settings, then assign its button here (screen on). The Play button also honks with the screen off, using the sound of button 1. Volume buttons are not used: Android keeps them to control the phone’s volume.',
       'set.pair': 'Assign', 'set.press': 'Press the button…', 'set.paired': 'Button assigned: {k}', 'set.forget': 'Forget',
       'set.import': 'Import a sound', 'set.import.err': 'Unreadable audio file', 'set.remove': 'Restore the default sound', 'sound.default': 'Bicycle horn (default)',
       'set.none': 'No sound imported', 'key.space': 'Space', 'key.enter': 'Enter',
@@ -593,7 +593,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
       pick.setAttribute('aria-label', num);
       ['sound.default', 'sound.2', 'sound.3'].forEach(function (k, v) { pick.appendChild(new Option(t(k), v)); });
       pick.value = String(S.picks[i]);
-      pick.addEventListener('change', function () { S.picks[i] = Number(pick.value); saveS(); renderAll(); });
+      pick.addEventListener('change', function () { S.picks[i] = Number(pick.value); saveS(); if (i === 0) syncNative(); renderAll(); });
       meta.appendChild(pick);
       var chips = el('div', 'chips');
       var imp = el('button', 'btn lockbtn', t('set.import')); imp.type = 'button';
@@ -674,6 +674,10 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
     for (var i = 0; i < SLOTS; i++) loadSlot(i);
   }
   var importSlot = 0;
+  // Envoie au service natif le son du bouton 1 (utilisé par Play écran éteint)
+  function syncNative() {
+    try { if (window.HornNative) window.HornNative.setSound(S.picks[0]); } catch (e) {}
+  }
   function loadSound(i, name, ab, persist) {
     if (!ensureCtx()) { toast(t('set.import.err')); return; }
     var copy = persist ? ab.slice(0) : null; // decodeAudioData detaches the buffer it is given
@@ -800,6 +804,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
   syncSettings();
   loadStocks();
   dbLoad();
+  syncNative();
   buildPads();
   applyLang();
   if (S.shake) enableShake();
