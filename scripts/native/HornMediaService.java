@@ -4,7 +4,6 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Service;
-import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.media.MediaPlayer;
@@ -25,12 +24,12 @@ import androidx.core.app.NotificationCompat;
  *
  * Pourquoi les boutons de volume ne sont pas utilisés : Android les réserve pour
  * régler le volume du téléphone. Les intercepter bloquerait ce réglage.
+ *
+ * Le son joué est le klaxon de vélo par défaut.
  */
 public class HornMediaService extends Service {
     private static final String CHANNEL = "horn_media";
     private static final int NOTIF_ID = 42;
-    // Index du son choisi dans les réglages (0 = klaxon de vélo, 1 = aigu, 2 = grave)
-    private static final int[] SOUNDS = {R.raw.horn_default, R.raw.horn_aigu, R.raw.horn_grave};
 
     private MediaSessionCompat session;
     private MediaPlayer player;
@@ -79,7 +78,7 @@ public class HornMediaService extends Service {
             }
         });
         // État « en pause » : Play arrive comme commande Play, et les boutons de volume
-        // restent au système (pas de capture du volume).
+        // restent au système.
         setState(PlaybackStateCompat.STATE_PAUSED);
         session.setActive(true);
     }
@@ -107,9 +106,7 @@ public class HornMediaService extends Service {
 
     private void honk() {
         stopHonk();
-        int index = getSharedPreferences("horn", Context.MODE_PRIVATE).getInt("sound", 0);
-        if (index < 0 || index >= SOUNDS.length) index = 0;
-        player = MediaPlayer.create(this, SOUNDS[index]);
+        player = MediaPlayer.create(this, R.raw.horn_default);
         if (player == null) return;
         final MediaPlayer current = player;
         current.setOnCompletionListener(mp -> {
