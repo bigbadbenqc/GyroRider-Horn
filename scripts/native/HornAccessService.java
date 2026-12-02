@@ -92,9 +92,8 @@ public class HornAccessService extends AccessibilityService {
         int learned = learnedKey(this);
         if (learned < 0 || code != learned) return false;
 
-        // App visible : la page web gère la touche, on ne touche à rien.
-        if (HornMediaService.appVisible) return false;
-
+        // Toujours klaxonner ici (la page web n'est pas associée à ce bouton par défaut).
+        // Sinon la touche part vers la musique.
         if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
             HornMediaService.log("accessibilité : " + KeyEvent.keyCodeToString(code) + " -> klaxon");
             HornMediaService.requestHonk(this);
