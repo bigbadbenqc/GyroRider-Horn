@@ -4,11 +4,15 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Service;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.media.MediaPlayer;
+import android.net.Uri;
 import android.os.Build;
 import android.os.IBinder;
+
+import java.io.File;
 import android.support.v4.media.session.MediaSessionCompat;
 import android.support.v4.media.session.PlaybackStateCompat;
 import android.view.KeyEvent;
@@ -127,10 +131,15 @@ public class HornMediaService extends Service {
                 .build());
     }
 
+    /** Fichier du son importé par l'utilisateur (écrit par le pont). */
+    static File customFile(Context c) {
+        return new File(c.getFilesDir(), "horn_custom");
+    }
+
     private void honk() {
         log("honk");
         stopHonk();
-        player = MediaPlayer.create(this, R.raw.horn_default);
+        player = createPlayer();
         if (player == null) return;
         final MediaPlayer current = player;
         current.setOnCompletionListener(mp -> {
@@ -138,6 +147,22 @@ public class HornMediaService extends Service {
             if (player == current) player = null;
         });
         current.start();
+    }
+
+    /** Son importé s'il existe, sinon le klaxon par défaut. */
+    private MediaPlayer createPlayer() {
+        File f = customFile(this);
+        if (f.exists()) {
+            try {
+                MediaPlayer mp = new MediaPlayer();
+                mp.setDataSource(this, Uri.fromFile(f));
+                mp.prepare();
+                return mp;
+            } catch (Exception e) {
+                log("son importé illisible, défaut utilisé : " + e.getMessage());
+            }
+        }
+        return MediaPlayer.create(this, R.raw.horn_default);
     }
 
     private void stopHonk() {

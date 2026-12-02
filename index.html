@@ -589,7 +589,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
       var imp = el('button', 'btn lockbtn', t('set.import')); imp.type = 'button';
       imp.addEventListener('click', function () { importSlot = i; $('#importFile').click(); });
       var rm = el('button', 'btn', t('set.remove')); rm.type = 'button';
-      rm.addEventListener('click', function () { customs[i] = null; dbDel(i); renderAll(); });
+      rm.addEventListener('click', function () { customs[i] = null; dbDel(i); pushNative(null); renderAll(); });
       chips.appendChild(imp); chips.appendChild(rm);
       row.appendChild(meta); row.appendChild(chips);
       sBox.appendChild(row);
@@ -663,13 +663,26 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
     for (var i = 0; i < SLOTS; i++) loadSlot(i);
   }
   var importSlot = 0;
+  // Envoie le son importé au service natif (écran éteint) ; null = retour au défaut
+  function pushNative(ab) {
+    try {
+      if (!window.HornNative || !window.HornNative.setCustomSound) return;
+      if (!ab) { HornNative.setCustomSound(''); return; }
+      var bytes = new Uint8Array(ab), bin = '', chunk = 0x8000;
+      for (var k = 0; k < bytes.length; k += chunk) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(k, k + chunk));
+      }
+      HornNative.setCustomSound(btoa(bin));
+    } catch (e) {}
+  }
   function loadSound(i, name, ab, persist) {
     if (!ensureCtx()) { toast(t('set.import.err')); return; }
-    var copy = persist ? ab.slice(0) : null; // decodeAudioData detaches the buffer it is given
+    var copy = ab.slice(0); // decodeAudioData détache le buffer qu'on lui donne
     try {
       A.ctx.decodeAudioData(ab, function (buf) {
         customs[i] = { name: name, buffer: buf };
         if (persist) dbPut(i, { name: name, data: copy });
+        if (i === 0) pushNative(copy);
         renderAll();
       }, function () { toast(t('set.import.err')); });
     } catch (err) { toast(t('set.import.err')); }

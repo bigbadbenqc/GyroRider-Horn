@@ -12,7 +12,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (getBridge() != null) {
-            getBridge().getWebView().addJavascriptInterface(new HornNativeBridge(), "HornNative");
+            getBridge().getWebView().addJavascriptInterface(new HornNativeBridge(this), "HornNative");
         }
         Intent service = new Intent(this, HornMediaService.class);
         if (Build.VERSION.SDK_INT >= 26) {
