@@ -93,6 +93,14 @@ public class HornMediaService extends Service {
                 KeyEvent ev = mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
                 if (ev == null) return super.onMediaButtonEvent(mediaButtonIntent);
                 log("media " + KeyEvent.keyCodeToString(ev.getKeyCode()) + " action=" + ev.getAction() + " rep=" + ev.getRepeatCount());
+                // Toute touche apprise (Play, Next, Previous...) klaxonne, écran éteint.
+                int learned = HornAccessService.slotForKey(HornMediaService.this, ev.getKeyCode());
+                if (learned >= 0) {
+                    if (ev.getAction() == KeyEvent.ACTION_DOWN && ev.getRepeatCount() == 0) {
+                        press(learned);
+                    }
+                    return true;
+                }
                 switch (ev.getKeyCode()) {
                     case KeyEvent.KEYCODE_MEDIA_PLAY:
                     case KeyEvent.KEYCODE_MEDIA_PAUSE:
