@@ -152,7 +152,8 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
   border-radius: 50%; background: var(--muted); transition: left .15s, background .15s; }
 .switch input:checked { background: var(--primary); border-color: var(--primary); }
 .switch input:checked::after { left: calc(100% - 1.2rem - 2px); background: var(--on-primary); }
-.keybtn { font-family: var(--font-mono); min-width: 6rem; }
+.keybtn { font-family: var(--font-body); white-space: nowrap; min-width: 8.5rem; }
+.keyctl .btn { white-space: nowrap; min-width: 8.5rem; text-align: center; }
 .row.stack { flex-wrap: wrap; }
 .row.stack > div:first-child { flex: 1 1 15rem; }
 .row.stack .keyctl { justify-content: flex-start; }
@@ -284,12 +285,6 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
                 <button class="btn" id="accOpen" type="button" data-i18n="acc.open"></button>
                 </div>
             </div>
-            <div class="row">
-              <div><label for="optDiag">Mode diagnostic (test)</label><small>Affiche les touches reçues, en direct.</small></div>
-              <span class="switch"><input type="checkbox" id="optDiag"></span>
-            </div>
-            <pre id="diagLog" class="diaglog" hidden></pre>
-            <button class="btn" id="diagClear" type="button" hidden>Effacer le journal</button>
           </div>
         </div>
       </div>
@@ -833,9 +828,6 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
     $('#optVib').checked = !!S.vibration;
     $('#optFlash').checked = !!S.flash;
     $('#optLoop').checked = !!S.loop;
-    $('#optDiag').checked = !!S.diag;
-    $('#diagLog').hidden = !S.diag;
-    $('#diagClear').hidden = !S.diag;
     $('#optLock').checked = !!S.locked;
     $('#optShake').checked = !!S.shake;
     $('#optWake').checked = !!S.keepAwake;
@@ -845,17 +837,6 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
   $('#optVib').addEventListener('change', function (e) { S.vibration = e.target.checked; saveS(); });
   $('#optFlash').addEventListener('change', function (e) { S.flash = e.target.checked; saveS(); renderPad(); });
   $('#optLoop').addEventListener('change', function (e) { S.loop = e.target.checked; saveS(); nativeCall(function (hn) { hn.setLoop(!!S.loop); }); });
-  $('#optDiag').addEventListener('change', function (e) { S.diag = e.target.checked; saveS(); syncSettings(); });
-  $('#diagClear').addEventListener('click', function () { try { if (window.HornNative) HornNative.clearLog(); } catch (err) {} });
-  // Mise à jour du journal en direct (touches reçues par le service et par la page)
-  setInterval(function () {
-    if (!S.diag) return;
-    var txt = 'Pont natif indisponible (lance l\'APK installée, pas le navigateur).';
-    try { if (window.HornNative) txt = HornNative.getLog() || '(aucune touche reçue pour l\'instant)'; } catch (err) {}
-    var box = $('#diagLog');
-    box.textContent = txt;
-    box.scrollTop = box.scrollHeight;
-  }, 500);
   function setLocked(v) { S.locked = v; if (v) stopHorn(); saveS(); syncSettings(); renderPad(); }
   $('#optLock').addEventListener('change', function (e) { setLocked(e.target.checked); });
   $('#lockBtn').addEventListener('click', function () { setLocked(!S.locked); });
