@@ -163,6 +163,14 @@ public class HornMediaService extends Service {
         if (now - lastHonk < 250) return;
         lastHonk = now;
         log("honk");
+        // Prend le focus média : notre session devient la plus récente à réagir à Play,
+        // pour que la musique ne reçoive pas la touche quand l'écran est ouvert.
+        try {
+            session.setActive(true);
+            setState(PlaybackStateCompat.STATE_PLAYING);
+        } catch (Exception e) {
+            log("focus média impossible : " + e.getMessage());
+        }
         stopHonk();
         player = createPlayer();
         if (player == null) return;
