@@ -547,22 +547,25 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
   // Réglages : liste principale, puis une sous-page à la fois
   var settingsSub = '';
   function applyNav(v, sub) { showView(v); if (v === 'settings') showSettings(sub); }
-  // Pile de navigation dans la page : le bouton Retour d'Android passe par ici
-  var navStack = [];
-  function pushNav(v, sub) { navStack.push({ v: v, sub: sub || '' }); applyNav(v, sub || ''); }
+  // Retour : structure fixe, pas d'historique.
+  // Infos -> Réglages ; sous-page -> Réglages ; Réglages -> Klaxon ; Klaxon -> sortie de l'app (Android).
   function goBack() {
-    if (navStack.length > 1) { navStack.pop(); var s = navStack[navStack.length - 1]; applyNav(s.v, s.sub); return true; }
+    if (view === 'info') { applyNav('settings', ''); return true; }
+    if (view === 'settings') {
+      if (settingsSub) showSettings(''); else applyNav('horn', '');
+      return true;
+    }
     return false;
   }
   window.__backHandled = function () { return goBack(); };
-  $$('[data-view]').forEach(function (b) { b.addEventListener('click', function () { pushNav(b.dataset.view, ''); }); });
+  $$('[data-view]').forEach(function (b) { b.addEventListener('click', function () { applyNav(b.dataset.view, ''); }); });
   $$('[data-back]').forEach(function (b) { b.addEventListener('click', function () { goBack(); }); });
   function showSettings(sub) {
     settingsSub = sub || '';
     $$('#view-settings [data-sub]').forEach(function (p) { p.hidden = p.dataset.sub !== settingsSub; });
     $('#settingsHub').hidden = !!settingsSub;
   }
-  $$('[data-sub-open]').forEach(function (b) { b.addEventListener('click', function () { pushNav('settings', b.dataset.subOpen); }); });
+  $$('[data-sub-open]').forEach(function (b) { b.addEventListener('click', function () { applyNav('settings', b.dataset.subOpen); }); });
 
   /* ---------- toast ---------- */
   var toastTimer;
@@ -938,7 +941,6 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
   if (S.keepAwake) updateWakeLock();
   var h = (location.hash || '').replace('#', '');
   var startView = VIEWS.indexOf(h) >= 0 ? h : 'horn';
-  navStack = [{ v: startView, sub: '' }];
   nativeCall(function (hn) { hn.setLoop(!!S.loop); });
   applyNav(startView, '');
 })();
