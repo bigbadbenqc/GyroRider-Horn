@@ -31,6 +31,7 @@ jobs:
         run: |
           mkdir -p www
           cp index.html www/index.html
+          cp -r sounds www/sounds
 
       - name: Créer le projet Android
         run: npx cap add android
