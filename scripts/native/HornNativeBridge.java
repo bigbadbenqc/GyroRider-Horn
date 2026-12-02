@@ -34,6 +34,12 @@ public class HornNativeBridge {
         HornMediaService.clearLog();
     }
 
+    /** Heure (ms) du dernier klaxon natif, ou 0. */
+    @JavascriptInterface
+    public long lastHonk() {
+        return HornMediaService.lastHonkMs;
+    }
+
     /** Le service d'accessibilité est-il activé dans les réglages Android ? */
     @JavascriptInterface
     public boolean accessibilityEnabled() {

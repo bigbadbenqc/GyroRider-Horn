@@ -62,7 +62,7 @@ button { font: inherit; color: inherit; }
 
 /* top bar */
 .top {
-  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg);
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--bg) var(--ui-opacity), transparent);
   display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .8rem 0 .6rem;
 }
 .brand { display: flex; align-items: center; gap: .55rem; flex: 1; min-width: 0;
@@ -72,6 +72,8 @@ button { font: inherit; color: inherit; }
 .logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .lang { border: 1px solid var(--line); background: var(--surface); border-radius: 99px;
   padding: .3rem .8rem; font: 500 .75rem var(--font-mono); letter-spacing: .08em; cursor: pointer; }
+.gear { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border: 1px solid var(--line); background: var(--surface); border-radius: 99px; cursor: pointer; }
+.gear svg { width: 1.2rem; height: 1.2rem; }
 .tabs { order: 3; width: 100%; min-width:0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem;
   padding: .25rem; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); overflow:hidden; box-sizing:border-box; }
 .tab { min-width:0; overflow:hidden; border: 0; background: transparent; border-radius: 99px; padding: .55rem .2rem; cursor: pointer;
@@ -194,11 +196,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
       <span>GyroRider Horn</span>
     </div>
     <button class="lang" id="lang" type="button" aria-label="Langue / Language">EN</button>
-    <nav class="tabs" role="tablist">
-      <button class="tab" role="tab" type="button" data-view="horn" data-i18n-aria="nav.horn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg><span class="tab-label" data-i18n="nav.horn"></span></button>
-      <button class="tab" role="tab" type="button" data-view="settings" data-i18n-aria="nav.settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span class="tab-label" data-i18n="nav.settings"></span></button>
-      <button class="tab" role="tab" type="button" data-view="info" data-i18n-aria="nav.info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span class="tab-label" data-i18n="nav.info"></span></button>
-    </nav>
+    <button class="gear" id="gear" type="button" data-view="settings" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </header>
 
   <main>
@@ -222,6 +220,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
         <button class="hubrow" type="button" data-sub-open="sound"><span data-i18n="hub.sound"></span><small data-i18n="hub.sound.hint"></small></button>
         <button class="hubrow" type="button" data-sub-open="horn"><span data-i18n="hub.horn"></span><small data-i18n="hub.horn.hint"></small></button>
         <button class="hubrow" type="button" data-sub-open="remote"><span data-i18n="hub.remote"></span><small data-i18n="hub.remote.hint"></small></button>
+        <button class="hubrow" type="button" data-view="info"><span data-i18n="hub.info"></span><small data-i18n="hub.info.hint"></small></button>
         <button class="hubrow" type="button" data-sub-open="appearance"><span data-i18n="hub.appearance"></span><small data-i18n="hub.appearance.hint"></small></button>
       </div>
 
@@ -342,7 +341,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
         <div class="note">
           <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary-ink)"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><span data-i18n="setup.free.title"></span></h2>
           <p data-i18n="setup.free.body"></p>
-          <button class="btn primary" type="button" data-view="horn" data-i18n="setup.back"></button>
+          <button class="btn primary" type="button" data-back data-i18n="setup.back"></button>
         </div>
       </div>
     </section>
@@ -375,6 +374,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
       'set.flash.hint': 'L’écran clignote pendant le klaxon', 'pad.n': 'Bouton {n}', 'sound.2': 'Klaxon aigu', 'sound.3': 'Klaxon grave', 'set.loop': 'Jouer en boucle', 'set.loop.hint': 'Le son se répète tant que le bouton est maintenu. Désactivé par défaut.','set.locked': 'Bouton verrouillé', 'set.locked.hint': 'Active le verrouillage pour éviter un klaxon accidentel : le grand bouton est désactivé jusqu’à ce que tu déverrouilles.',
       'set.back': 'Retour', 'hub.sound': 'Son', 'hub.sound.hint': 'Sons du bouton, import, volume',
       'hub.horn': 'Klaxon', 'hub.horn.hint': 'Vibration, flash, boucle, verrouillage',
+      'hub.info': 'Infos', 'hub.info.hint': 'Version et aide',
       'hub.remote': 'Télécommande Bluetooth', 'hub.remote.hint': 'Association et klaxon écran éteint',
       'hub.appearance': 'Apparence', 'hub.appearance.hint': 'Fond, couleurs, transparence',
       'set.remote': 'Télécommande Bluetooth',
@@ -411,6 +411,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
       'set.flash.hint': 'The screen blinks while you honk', 'pad.n': 'Button {n}', 'sound.2': 'High horn', 'sound.3': 'Low horn', 'set.loop': 'Loop sound', 'set.loop.hint': 'The sound repeats while the button is held. Off by default.','set.locked': 'Button locked', 'set.locked.hint': 'Lock the horn to prevent accidental honking. The large horn button stays disabled until you unlock it.',
       'set.back': 'Back', 'hub.sound': 'Sound', 'hub.sound.hint': 'Button sounds, import, volume',
       'hub.horn': 'Horn', 'hub.horn.hint': 'Vibration, flash, loop, lock',
+      'hub.info': 'Info', 'hub.info.hint': 'Version and help',
       'hub.remote': 'Bluetooth remote', 'hub.remote.hint': 'Pairing and screen-off horn',
       'hub.appearance': 'Appearance', 'hub.appearance.hint': 'Background, colors, transparency',
       'set.remote': 'Bluetooth remote',
@@ -539,21 +540,23 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
     if (VIEWS.indexOf(name) < 0) return;
     if (view === 'horn' && name !== 'horn') stopHorn();
     view = name;
-    if (name === 'settings') showSettings('');
     VIEWS.forEach(function (v) { $('#view-' + v).hidden = v !== name; });
     $$('.tab').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.view === name ? 'true' : 'false'); });
     window.scrollTo(0, 0);
   }
-  $$('[data-view]').forEach(function (b) { b.addEventListener('click', function () { showView(b.dataset.view); }); });
   // Réglages : liste principale, puis une sous-page à la fois
   var settingsSub = '';
+  function applyNav(v, sub) { showView(v); if (v === 'settings') showSettings(sub); }
+  function pushNav(v, sub) { history.pushState({ v: v, sub: sub || '' }, ''); applyNav(v, sub || ''); }
+  window.addEventListener('popstate', function (e) { var s = e.state || { v: 'horn', sub: '' }; applyNav(s.v, s.sub); });
+  $$('[data-view]').forEach(function (b) { b.addEventListener('click', function () { pushNav(b.dataset.view, ''); }); });
+  $$('[data-back]').forEach(function (b) { b.addEventListener('click', function () { history.back(); }); });
   function showSettings(sub) {
     settingsSub = sub || '';
     $$('#view-settings [data-sub]').forEach(function (p) { p.hidden = p.dataset.sub !== settingsSub; });
     $('#settingsHub').hidden = !!settingsSub;
   }
-  $$('[data-sub-open]').forEach(function (b) { b.addEventListener('click', function () { showSettings(b.dataset.subOpen); }); });
-  $$('[data-back]').forEach(function (b) { b.addEventListener('click', function () { showSettings(''); }); });
+  $$('[data-sub-open]').forEach(function (b) { b.addEventListener('click', function () { pushNav('settings', b.dataset.subOpen); }); });
 
   /* ---------- toast ---------- */
   var toastTimer;
@@ -620,6 +623,13 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
     player.stop('horn');
     renderPad();
   }
+  var flashTimer = null, lastNativeHonk = 0;
+  function flashPulse() { var f = $('#flash'); f.classList.add('on'); clearTimeout(flashTimer); flashTimer = setTimeout(function () { if (!honking) f.classList.remove('on'); }, 450); }
+  lastNativeHonk = nativeCall(function (hn) { return hn.lastHonk(); }, 0);
+  setInterval(function () {
+    var v = nativeCall(function (hn) { return hn.lastHonk(); }, 0);
+    if (v && v !== lastNativeHonk) { lastNativeHonk = v; if (S.flash && view === 'horn') flashPulse(); }
+  }, 120);
   window.addEventListener('blur', function () { stopHorn(); });
   document.addEventListener('visibilitychange', function () { if (document.hidden) stopHorn(); });
   window.addEventListener('pointerdown', unlockAudio, { once: true });
@@ -865,7 +875,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
     if(motionLast){
       var delta=Math.sqrt(Math.pow(cur.x-motionLast.x,2)+Math.pow(cur.y-motionLast.y,2)+Math.pow(cur.z-motionLast.z,2));
       if(delta>17&&now-motionLastHit>180){motionHits++;motionLastHit=now;
-        if(motionHits>=2&&now-motionLastTrigger>1500){motionLastTrigger=now;motionHits=0;startHorn(0);stopHorn(450);}
+        if(motionHits>=2&&now-motionLastTrigger>1500){motionLastTrigger=now;motionHits=0;startHorn(0);var _b=curSound(0);stopHorn(S.loop?3000:Math.round(((_b&&_b.buffer)?_b.buffer.duration:1)*1000)+60);}
       }
     }
     motionLast=cur;if(now-motionLastHit>900)motionHits=0;
@@ -916,7 +926,9 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
   if (S.shake) enableShake();
   if (S.keepAwake) updateWakeLock();
   var h = (location.hash || '').replace('#', '');
-  showView(VIEWS.indexOf(h) >= 0 ? h : 'horn');
+  var startView = VIEWS.indexOf(h) >= 0 ? h : 'horn';
+  history.replaceState({ v: startView, sub: '' }, '');
+  applyNav(startView, '');
 })();
 </script>
 </body></html>

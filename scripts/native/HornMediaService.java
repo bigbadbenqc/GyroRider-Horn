@@ -42,6 +42,9 @@ public class HornMediaService extends Service {
     /** Vrai quand l'app est au premier plan (la page web gère alors les touches). */
     static volatile boolean appVisible = false;
 
+    /** Heure du dernier klaxon natif (pour le flash de l'écran dans la page). */
+    static volatile long lastHonkMs = 0;
+
     private MediaSessionCompat session;
     private MediaPlayer player;
     private long lastHonk = 0;
@@ -162,6 +165,7 @@ public class HornMediaService extends Service {
         long now = SystemClock.elapsedRealtime();
         if (now - lastHonk < 250) return;
         lastHonk = now;
+        lastHonkMs = System.currentTimeMillis();
         log("honk");
         // Prend le focus média : notre session devient la plus récente à réagir à Play,
         // pour que la musique ne reçoive pas la touche quand l'écran est ouvert.
