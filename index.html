@@ -69,7 +69,7 @@ button { font: inherit; color: inherit; }
   font: 700 1.25rem/1 var(--font-display); letter-spacing: -.01em; }
 .logo { width: 3.6rem; height: 3.6rem; border-radius: 50%; overflow: hidden; flex: none; display: block;
   background: #e1efff; box-shadow: 0 0 0 2px var(--line); }
-.logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.logo img { width: 100%; height: 100%; display: block; object-fit: cover; transform: scale(1.18); }
 .lang { border: 1px solid var(--line); background: var(--surface); border-radius: 99px;
   padding: .3rem .8rem; font: 500 .75rem var(--font-mono); letter-spacing: .08em; cursor: pointer; }
 .gear { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border: 1px solid var(--line); background: var(--surface); border-radius: 99px; cursor: pointer; }
@@ -379,7 +379,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
       'hub.remote': 'Télécommande Bluetooth', 'hub.remote.hint': 'Association et klaxon écran éteint',
       'hub.appearance': 'Apparence', 'hub.appearance.hint': 'Fond, couleurs, transparence',
       'set.remote': 'Télécommande Bluetooth',
-      'set.remote.hint': 'Jumelle la télécommande dans les réglages Bluetooth du téléphone. Pour klaxonner écran éteint, active le service de télécommande, puis apprends le bouton. Les boutons de volume ne sont pas utilisables : Android les garde pour le volume du téléphone.',
+      'set.remote.hint': '1. Jumelle la télécommande dans le Bluetooth du téléphone. 2. Pour klaxonner écran éteint, active le service, puis apprends chaque bouton. Les boutons de volume ne marchent pas : Android les garde.',
       'acc.title': 'Klaxon écran éteint', 'acc.open': 'Réglages d’accessibilité', 'acc.learn': 'Apprendre le bouton', 'acc.relearn': 'Changer de bouton',
       'acc.on': 'Service activé', 'acc.off': 'Service désactivé : active-le dans les réglages d’accessibilité', 'acc.bound': 'Bouton : {k}', 'acc.none': 'Aucun bouton appris', 'acc.done': 'Bouton enregistré',
       'set.pair': 'Associer', 'set.press': 'Appuie sur le bouton…', 'set.paired': 'Bouton associé : {k}', 'set.forget': 'Oublier',
@@ -417,7 +417,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
       'hub.remote': 'Bluetooth remote', 'hub.remote.hint': 'Pairing and screen-off horn',
       'hub.appearance': 'Appearance', 'hub.appearance.hint': 'Background, colors, transparency',
       'set.remote': 'Bluetooth remote',
-      'set.remote.hint': 'Pair the remote in your phone’s Bluetooth settings. To honk with the screen off, turn on the remote service, then learn the button. Volume buttons cannot be used: Android keeps them for the phone’s volume.',
+      'set.remote.hint': '1. Pair the remote in Bluetooth settings. 2. To honk with the screen off, turn on the service, then learn each button. Volume buttons cannot be used: Android keeps them.',
       'acc.title': 'Horn with screen off', 'acc.open': 'Accessibility settings', 'acc.learn': 'Learn the button', 'acc.relearn': 'Change button',
       'acc.on': 'Service on', 'acc.off': 'Service off: turn it on in accessibility settings', 'acc.bound': 'Button: {k}', 'acc.none': 'No button learned', 'acc.done': 'Button saved',
       'set.pair': 'Assign', 'set.press': 'Press the button…', 'set.paired': 'Button assigned: {k}', 'set.forget': 'Forget',
