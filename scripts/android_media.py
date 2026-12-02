@@ -21,7 +21,7 @@ os.makedirs(JAVA_DIR, exist_ok=True)
 os.makedirs(RAW_DIR, exist_ok=True)
 
 # Code Java
-for name in ("HornMediaService.java", "MainActivity.java"):
+for name in ("HornMediaService.java", "HornNativeBridge.java", "MainActivity.java"):
     shutil.copy(os.path.join(NATIVE, name), JAVA_DIR)
 print("Fichiers Java copiés")
 

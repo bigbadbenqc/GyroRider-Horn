@@ -53,6 +53,12 @@ jobs:
       - name: Renommer l'APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk GyroRider-Horn.apk
 
+      - name: Téléverser l'APK (test)
+        uses: actions/upload-artifact@v4
+        with:
+          name: GyroRider-Horn-test
+          path: GyroRider-Horn.apk
+
       - name: Mettre à jour la publication Latest
         if: github.ref == 'refs/heads/main'
         env:

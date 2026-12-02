@@ -34,10 +34,30 @@ public class HornMediaService extends Service {
     private MediaSessionCompat session;
     private MediaPlayer player;
 
+    // Journal de diagnostic, lu par la page web (mode diagnostic)
+    private static final java.util.ArrayDeque<String> LOG = new java.util.ArrayDeque<>();
+
+    static synchronized void log(String msg) {
+        String ts = new java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US).format(new java.util.Date());
+        LOG.addLast(ts + " " + msg);
+        while (LOG.size() > 200) LOG.removeFirst();
+    }
+
+    static synchronized String getLog() {
+        StringBuilder b = new StringBuilder();
+        for (String l : LOG) b.append(l).append('\n');
+        return b.toString();
+    }
+
+    static synchronized void clearLog() {
+        LOG.clear();
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
         createChannel();
+        log("service créé");
         session = new MediaSessionCompat(this, "GyroRiderHorn");
         session.setFlags(MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS
                 | MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS);
@@ -48,6 +68,7 @@ public class HornMediaService extends Service {
             public boolean onMediaButtonEvent(Intent mediaButtonIntent) {
                 KeyEvent ev = mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
                 if (ev == null) return super.onMediaButtonEvent(mediaButtonIntent);
+                log("media " + KeyEvent.keyCodeToString(ev.getKeyCode()) + " action=" + ev.getAction() + " rep=" + ev.getRepeatCount());
                 switch (ev.getKeyCode()) {
                     case KeyEvent.KEYCODE_MEDIA_PLAY:
                     case KeyEvent.KEYCODE_MEDIA_PAUSE:
@@ -64,11 +85,13 @@ public class HornMediaService extends Service {
 
             @Override
             public void onPlay() {
+                log("callback onPlay");
                 honk();
             }
 
             @Override
             public void onPause() {
+                log("callback onPause");
                 honk();
             }
 
@@ -105,6 +128,7 @@ public class HornMediaService extends Service {
     }
 
     private void honk() {
+        log("honk");
         stopHonk();
         player = MediaPlayer.create(this, R.raw.horn_default);
         if (player == null) return;
