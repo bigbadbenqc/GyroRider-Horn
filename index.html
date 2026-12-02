@@ -371,7 +371,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
       'set.volume': 'Volume', 'set.vibration': 'Vibration', 'set.flash': 'Flash d’écran', 'set.appearanceTitle':'Apparence','set.background':'Arrière-plan','set.bgDefault':'Bleu doux (défaut)','set.bgPink':'Rose pastel','set.bgMint':'Vert menthe','set.bgLavender':'Lavande','set.bgPeach':'Pêche','set.bgYellow':'Jaune crème','set.bgSky':'Bleu ciel','set.bgUpload':'Utiliser ma propre image','set.bgRemove':'Retirer mon image','set.bgUploadHint':'Choisis une image de fond.','set.transparency':'Transparence de l’interface','set.transparencyHint':'Réduis le pourcentage pour rendre les panneaux plus transparents.',
       'set.shake': 'Secouer pour klaxonner', 'set.shake.hint': 'Secoue deux fois le téléphone. Le navigateur doit autoriser les capteurs de mouvement.',
       'set.wake': 'Garder l’écran allumé', 'set.wake.hint': 'Empêche la mise en veille lorsque le navigateur le permet.',
-      'set.flash.hint': 'L’écran clignote pendant le klaxon', 'pad.n': 'Bouton {n}', 'sound.2': 'Klaxon aigu', 'sound.3': 'Klaxon grave', 'set.loop': 'Jouer en boucle', 'set.loop.hint': 'Le son se répète tant que le bouton est maintenu. Désactivé par défaut.','set.locked': 'Bouton verrouillé', 'set.locked.hint': 'Active le verrouillage pour éviter un klaxon accidentel : le grand bouton est désactivé jusqu’à ce que tu déverrouilles.',
+      'set.flash.hint': 'L’écran clignote pendant le klaxon', 'pad.n': 'Bouton {n}', 'sound.2': 'Klaxon aigu', 'sound.3': 'Klaxon grave', 'set.loop': 'Jouer en boucle', 'set.loop.hint': 'Activé : un clic lance le klaxon en boucle, un autre clic l’arrête. Désactivé : un clic joue le klaxon une fois.','set.locked': 'Bouton verrouillé', 'set.locked.hint': 'Active le verrouillage pour éviter un klaxon accidentel : le grand bouton est désactivé jusqu’à ce que tu déverrouilles.',
       'set.back': 'Retour', 'hub.sound': 'Son', 'hub.sound.hint': 'Sons du bouton, import, volume',
       'hub.horn': 'Klaxon', 'hub.horn.hint': 'Vibration, flash, boucle, verrouillage',
       'hub.info': 'Infos', 'hub.info.hint': 'Version et aide',
@@ -408,7 +408,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
       'set.volume': 'Volume', 'set.vibration': 'Vibration', 'set.flash': 'Screen flash', 'set.appearanceTitle':'Appearance','set.background':'Background','set.bgDefault':'Soft blue (default)','set.bgPink':'Pastel pink','set.bgMint':'Mint green','set.bgLavender':'Lavender','set.bgPeach':'Peach','set.bgYellow':'Cream yellow','set.bgSky':'Sky blue','set.bgUpload':'Use my own image','set.bgRemove':'Remove my image','set.bgUploadHint':'Choose a background image.','set.transparency':'Interface transparency','set.transparencyHint':'Lower the percentage to make panels more transparent.',
       'set.shake': 'Shake to honk', 'set.shake.hint': 'Shake the phone twice. The browser must allow motion sensors.',
       'set.wake': 'Keep screen on', 'set.wake.hint': 'Prevents sleep when supported by the browser.',
-      'set.flash.hint': 'The screen blinks while you honk', 'pad.n': 'Button {n}', 'sound.2': 'High horn', 'sound.3': 'Low horn', 'set.loop': 'Loop sound', 'set.loop.hint': 'The sound repeats while the button is held. Off by default.','set.locked': 'Button locked', 'set.locked.hint': 'Lock the horn to prevent accidental honking. The large horn button stays disabled until you unlock it.',
+      'set.flash.hint': 'The screen blinks while you honk', 'pad.n': 'Button {n}', 'sound.2': 'High horn', 'sound.3': 'Low horn', 'set.loop': 'Loop sound', 'set.loop.hint': 'On: one press starts the horn on repeat, another press stops it. Off: one press plays the horn once.','set.locked': 'Button locked', 'set.locked.hint': 'Lock the horn to prevent accidental honking. The large horn button stays disabled until you unlock it.',
       'set.back': 'Back', 'hub.sound': 'Sound', 'hub.sound.hint': 'Button sounds, import, volume',
       'hub.horn': 'Horn', 'hub.horn.hint': 'Vibration, flash, loop, lock',
       'hub.info': 'Info', 'hub.info.hint': 'Version and help',
@@ -578,9 +578,8 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
       b.addEventListener('pointerdown', function (e) {
         e.preventDefault();
         try { b.setPointerCapture(e.pointerId); } catch (err) {}
-        startHorn(i);
+        padPress(i);
       });
-      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { b.addEventListener(ev, function () { stopHorn(); }); });
       b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
       box.appendChild(b); padEls.push(b);
     })(i);
@@ -599,17 +598,23 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
     $('#lockTxt').textContent = S.locked ? t('horn.unlock') : t('horn.lock');
     $('#flash').classList.toggle('on', honking && !!S.flash);
   }
-  function startHorn(i) {
+  function startHorn(i, once) {
     if (S.locked) return;
     if (stopTimer) { clearTimeout(stopTimer); stopTimer = null; }
-    if (honking) return;
+    if (honking) { player.stop('horn'); honking = false; activeSlot = -1; }
     var snd = curSound(i);
     if (!snd) { toast(t('horn.noSound')); return; }
     unlockAudio();
+    var loop = !!S.loop && !once;
     honking = true; honkAt = Date.now(); activeSlot = i;
-    player.start(snd, 'horn', !!S.loop);
+    player.start(snd, 'horn', loop);
+    if (!loop && snd.buffer) stopHorn(Math.round(snd.buffer.duration * 1000) + 60);
     if (S.vibration && navigator.vibrate) { try { navigator.vibrate(25); } catch (e) {} }
     renderPad();
+  }
+  // Boucle activée : un clic démarre, un autre arrête. Sinon : un clic joue une fois.
+  function padPress(i) {
+    if (S.loop && honking && activeSlot === i) stopHorn(); else startHorn(i);
   }
   // minMs keeps a quick remote tap audible: the horn runs at least that long
   function stopHorn(minMs) {
@@ -705,11 +710,11 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
     }
     if (view !== 'horn' || e.repeat || e.defaultPrevented || isField(e.target)) return;
     var i = slotOfKey(evId(e));
-    if (i >= 0) { e.preventDefault(); startHorn(i); }
+    if (i >= 0) { e.preventDefault(); padPress(i); }
   });
   window.addEventListener('keyup', function (e) {
     if (justCaptured) { justCaptured = false; e.preventDefault(); return; }
-    if (slotOfKey(evId(e)) >= 0) { e.preventDefault(); stopHorn(350); }
+    if (slotOfKey(evId(e)) >= 0) { e.preventDefault(); }
   });
 
   // Service d'accessibilité (klaxon écran éteint) : seulement dans l'APK
@@ -819,7 +824,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
   $('#vol').addEventListener('input', function (e) { S.volume = parseFloat(e.target.value); setVolume(S.volume); $('#volOut').textContent = Math.round(S.volume * 100) + '%'; saveS(); });
   $('#optVib').addEventListener('change', function (e) { S.vibration = e.target.checked; saveS(); });
   $('#optFlash').addEventListener('change', function (e) { S.flash = e.target.checked; saveS(); renderPad(); });
-  $('#optLoop').addEventListener('change', function (e) { S.loop = e.target.checked; saveS(); });
+  $('#optLoop').addEventListener('change', function (e) { S.loop = e.target.checked; saveS(); nativeCall(function (hn) { hn.setLoop(!!S.loop); }); });
   $('#optDiag').addEventListener('change', function (e) { S.diag = e.target.checked; saveS(); syncSettings(); });
   $('#diagClear').addEventListener('click', function () { try { if (window.HornNative) HornNative.clearLog(); } catch (err) {} });
   // Mise à jour du journal en direct (touches reçues par le service et par la page)
@@ -875,7 +880,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
     if(motionLast){
       var delta=Math.sqrt(Math.pow(cur.x-motionLast.x,2)+Math.pow(cur.y-motionLast.y,2)+Math.pow(cur.z-motionLast.z,2));
       if(delta>17&&now-motionLastHit>180){motionHits++;motionLastHit=now;
-        if(motionHits>=2&&now-motionLastTrigger>1500){motionLastTrigger=now;motionHits=0;startHorn(0);var _b=curSound(0);stopHorn(S.loop?3000:Math.round(((_b&&_b.buffer)?_b.buffer.duration:1)*1000)+60);}
+        if(motionHits>=2&&now-motionLastTrigger>1500){motionLastTrigger=now;motionHits=0;startHorn(0,true);}
       }
     }
     motionLast=cur;if(now-motionLastHit>900)motionHits=0;
@@ -928,6 +933,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
   var h = (location.hash || '').replace('#', '');
   var startView = VIEWS.indexOf(h) >= 0 ? h : 'horn';
   history.replaceState({ v: startView, sub: '' }, '');
+  nativeCall(function (hn) { hn.setLoop(!!S.loop); });
   applyNav(startView, '');
 })();
 </script>

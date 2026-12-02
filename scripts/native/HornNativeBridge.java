@@ -34,6 +34,12 @@ public class HornNativeBridge {
         HornMediaService.clearLog();
     }
 
+    /** Mode boucle : un appui démarre la boucle, un autre l'arrête. */
+    @JavascriptInterface
+    public void setLoop(boolean on) {
+        HornAccessService.prefs(context).edit().putBoolean("loop", on).apply();
+    }
+
     /** Heure (ms) du dernier klaxon natif, ou 0. */
     @JavascriptInterface
     public long lastHonk() {

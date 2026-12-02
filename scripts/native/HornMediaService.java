@@ -159,16 +159,36 @@ public class HornMediaService extends Service {
         return new File(c.getFilesDir(), "horn_custom");
     }
 
-    private void honk() {
-        // Play peut arriver par la session média ET par le service d'accessibilité
-        // pour le même appui : on ne klaxonne qu'une fois.
+    /** Un appui de la télécommande (Play, ou bouton appris). Anti-doublon : plusieurs chemins peuvent le signaler. */
+    private void press() {
         long now = SystemClock.elapsedRealtime();
         if (now - lastHonk < 250) return;
         lastHonk = now;
         lastHonkMs = System.currentTimeMillis();
-        log("honk");
-        // Prend le focus média : notre session devient la plus récente à réagir à Play,
-        // pour que la musique ne reçoive pas la touche quand l'écran est ouvert.
+        if (loopOn(this)) {
+            if (player != null) {
+                log("boucle arrêtée");
+                stopHonk();
+                return;
+            }
+            honkNow(true);
+        } else {
+            honkNow(false);
+        }
+    }
+
+    /** Réglage « Jouer en boucle », écrit par la page. */
+    static boolean loopOn(Context c) {
+        return HornAccessService.prefs(c).getBoolean("loop", false);
+    }
+
+    private void honk() {
+        press();
+    }
+
+    private void honkNow(boolean loop) {
+        log(loop ? "honk (boucle)" : "honk");
+        // Prend le focus média : notre session devient la plus récente à réagir à Play.
         try {
             session.setActive(true);
             setState(PlaybackStateCompat.STATE_PLAYING);
@@ -178,6 +198,7 @@ public class HornMediaService extends Service {
         stopHonk();
         player = createPlayer();
         if (player == null) return;
+        if (loop) player.setLooping(true);
         final MediaPlayer current = player;
         current.setOnCompletionListener(mp -> {
             mp.release();
