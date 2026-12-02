@@ -37,6 +37,7 @@ with open(os.path.join(XML_DIR, "horn_accessibility.xml"), "w", encoding="utf-8"
         '    android:accessibilityFlags="flagRequestFilterKeyEvents"\n'
         '    android:canRetrieveWindowContent="false"\n'
         '    android:isAccessibilityTool="true"\n'
+        '    android:canRequestFilterKeyEvents="true"\n'
         '    android:accessibilityFeedbackType="feedbackGeneric"\n'
         '    android:description="@string/horn_a11y_desc" />\n'
     )
