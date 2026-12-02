@@ -35,8 +35,8 @@ with open(os.path.join(RAW_DIR, "horn_default.mp3"), "wb") as f:
     f.write(base64.b64decode(m.group(1)))
 print("Son natif copié")
 # Deux autres sons natifs, pour les boutons de volume
-shutil.copy(os.path.join("sounds", "horn2-klaxon-electrique.wav"), os.path.join(RAW_DIR, "horn_electric.wav"))
-shutil.copy(os.path.join("sounds", "horn3-cloche.wav"), os.path.join(RAW_DIR, "horn_bell.wav"))
+shutil.copy(os.path.join("sounds", "klaxon-aigu.mp3"), os.path.join(RAW_DIR, "horn_aigu.mp3"))
+shutil.copy(os.path.join("sounds", "klaxon-grave.mp3"), os.path.join(RAW_DIR, "horn_grave.mp3"))
 print("Sons supplémentaires copiés")
 
 # Permissions et service dans le manifeste

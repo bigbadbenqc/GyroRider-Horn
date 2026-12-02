@@ -25,7 +25,7 @@ public class HornMediaService extends Service {
     private static final String CHANNEL = "horn_media";
     private static final int NOTIF_ID = 42;
     // 0 = Play (klaxon de vélo), 1 = Volume + (électrique), 2 = Volume − (cloche)
-    private static final int[] SOUNDS = {R.raw.horn_default, R.raw.horn_electric, R.raw.horn_bell};
+    private static final int[] SOUNDS = {R.raw.horn_default, R.raw.horn_aigu, R.raw.horn_grave};
 
     private MediaSessionCompat session;
     private MediaPlayer player;
