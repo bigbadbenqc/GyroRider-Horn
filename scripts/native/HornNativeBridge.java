@@ -1,7 +1,11 @@
 package com.unihorn.app;
 
+import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
+import android.provider.Settings;
 import android.util.Base64;
+import android.view.KeyEvent;
 import android.webkit.JavascriptInterface;
 
 import java.io.File;
@@ -28,6 +32,51 @@ public class HornNativeBridge {
     @JavascriptInterface
     public void clearLog() {
         HornMediaService.clearLog();
+    }
+
+    /** Le service d'accessibilité est-il activé dans les réglages Android ? */
+    @JavascriptInterface
+    public boolean accessibilityEnabled() {
+        String enabled = Settings.Secure.getString(context.getContentResolver(),
+                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        if (enabled == null) return false;
+        return enabled.contains(new ComponentName(context, HornAccessService.class).flattenToString());
+    }
+
+    /** Ouvre les réglages d'accessibilité pour activer le service. */
+    @JavascriptInterface
+    public void openAccessibilitySettings() {
+        context.startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    }
+
+    /** Commence à attendre le prochain bouton à apprendre. */
+    @JavascriptInterface
+    public void startLearn() {
+        HornAccessService.startLearn(context);
+    }
+
+    /** Annule l'attente d'un bouton. */
+    @JavascriptInterface
+    public void cancelLearn() {
+        HornAccessService.cancelLearn(context);
+    }
+
+    @JavascriptInterface
+    public boolean isLearning() {
+        return HornAccessService.isLearning(context);
+    }
+
+    /** Nom Android du bouton appris (ex. KEYCODE_MEDIA_PLAY), ou chaîne vide. */
+    @JavascriptInterface
+    public String getLearned() {
+        int k = HornAccessService.learnedKey(context);
+        return k < 0 ? "" : KeyEvent.keyCodeToString(k);
+    }
+
+    @JavascriptInterface
+    public void clearLearned() {
+        HornAccessService.clearLearned(context);
     }
 
     @JavascriptInterface

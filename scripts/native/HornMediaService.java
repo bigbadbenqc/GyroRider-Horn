@@ -11,6 +11,7 @@ import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
 import android.os.IBinder;
+import android.os.SystemClock;
 
 import java.io.File;
 import android.support.v4.media.session.MediaSessionCompat;
@@ -35,8 +36,24 @@ public class HornMediaService extends Service {
     private static final String CHANNEL = "horn_media";
     private static final int NOTIF_ID = 42;
 
+    /** Action envoyée par le service d'accessibilité pour klaxonner. */
+    static final String ACTION_HONK = "com.unihorn.app.HONK";
+
+    /** Vrai quand l'app est au premier plan (la page web gère alors les touches). */
+    static volatile boolean appVisible = false;
+
     private MediaSessionCompat session;
     private MediaPlayer player;
+    private long lastHonk = 0;
+
+    /** Demande un klaxon depuis le service d'accessibilité. */
+    static void requestHonk(Context c) {
+        try {
+            c.startService(new Intent(c, HornMediaService.class).setAction(ACTION_HONK));
+        } catch (Exception e) {
+            log("démarrage du klaxon refusé : " + e.getMessage());
+        }
+    }
 
     // Journal de diagnostic, lu par la page web (mode diagnostic)
     private static final java.util.ArrayDeque<String> LOG = new java.util.ArrayDeque<>();
@@ -118,6 +135,9 @@ public class HornMediaService extends Service {
         } else {
             startForeground(NOTIF_ID, n);
         }
+        if (intent != null && ACTION_HONK.equals(intent.getAction())) {
+            honk();
+        }
         return START_STICKY;
     }
 
@@ -137,6 +157,11 @@ public class HornMediaService extends Service {
     }
 
     private void honk() {
+        // Play peut arriver par la session média ET par le service d'accessibilité
+        // pour le même appui : on ne klaxonne qu'une fois.
+        long now = SystemClock.elapsedRealtime();
+        if (now - lastHonk < 250) return;
+        lastHonk = now;
         log("honk");
         stopHonk();
         player = createPlayer();

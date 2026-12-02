@@ -251,6 +251,13 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
         <div class="row stack">
           <div><span data-i18n="set.remote"></span><small data-i18n="set.remote.hint"></small></div>
           <div id="keyRows"></div>
+          <div class="row" id="accRow" hidden>
+            <div><span data-i18n="acc.title"></span><small id="accStatus"></small></div>
+            <div class="chips">
+              <button class="btn" id="accOpen" type="button" data-i18n="acc.open"></button>
+              <button class="btn" id="accLearn" type="button"></button>
+            </div>
+          </div>
           <div class="row">
             <div><label for="optDiag">Mode diagnostic (test)</label><small>Affiche les touches reçues, en direct.</small></div>
             <span class="switch"><input type="checkbox" id="optDiag"></span>
@@ -335,7 +342,9 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
       'set.wake': 'Garder l’écran allumé', 'set.wake.hint': 'Empêche la mise en veille lorsque le navigateur le permet.',
       'set.flash.hint': 'L’écran clignote pendant le klaxon', 'pad.n': 'Bouton {n}', 'sound.2': 'Klaxon aigu', 'sound.3': 'Klaxon grave', 'set.loop': 'Jouer en boucle', 'set.loop.hint': 'Le son se répète tant que le bouton est maintenu. Désactivé par défaut.','set.locked': 'Bouton verrouillé', 'set.locked.hint': 'Active le verrouillage pour éviter un klaxon accidentel : le grand bouton est désactivé jusqu’à ce que tu déverrouilles.',
       'set.remote': 'Télécommande Bluetooth',
-      'set.remote.hint': 'Jumelle-la dans les réglages Bluetooth du téléphone. Seul le bouton Play klaxonne écran éteint. Les boutons de volume ne sont pas utilisés : Android les garde pour régler le volume du téléphone.',
+      'set.remote.hint': 'Jumelle la télécommande dans les réglages Bluetooth du téléphone. Pour klaxonner écran éteint, active le service de télécommande, puis apprends le bouton. Les boutons de volume ne sont pas utilisables : Android les garde pour le volume du téléphone.',
+      'acc.title': 'Klaxon écran éteint', 'acc.open': 'Réglages d’accessibilité', 'acc.learn': 'Apprendre le bouton', 'acc.relearn': 'Changer de bouton',
+      'acc.on': 'Service activé', 'acc.off': 'Service désactivé : active-le dans les réglages d’accessibilité', 'acc.bound': 'Bouton : {k}', 'acc.none': 'Aucun bouton appris', 'acc.done': 'Bouton enregistré',
       'set.pair': 'Associer', 'set.press': 'Appuie sur le bouton…', 'set.paired': 'Bouton associé : {k}', 'set.forget': 'Oublier',
       'set.import': 'Importer un son', 'set.import.err': 'Fichier audio illisible', 'set.remove': 'Rétablir le son par défaut', 'sound.default': 'Klaxon de vélo (par défaut)',
       'set.none': 'Aucun son importé', 'key.space': 'Espace', 'key.enter': 'Entrée',
@@ -365,7 +374,9 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
       'set.wake': 'Keep screen on', 'set.wake.hint': 'Prevents sleep when supported by the browser.',
       'set.flash.hint': 'The screen blinks while you honk', 'pad.n': 'Button {n}', 'sound.2': 'High horn', 'sound.3': 'Low horn', 'set.loop': 'Loop sound', 'set.loop.hint': 'The sound repeats while the button is held. Off by default.','set.locked': 'Button locked', 'set.locked.hint': 'Lock the horn to prevent accidental honking. The large horn button stays disabled until you unlock it.',
       'set.remote': 'Bluetooth remote',
-      'set.remote.hint': 'Pair it in your phone’s Bluetooth settings. Only the Play button honks with the screen off. Volume buttons are not used: Android keeps them to control the phone’s volume.',
+      'set.remote.hint': 'Pair the remote in your phone’s Bluetooth settings. To honk with the screen off, turn on the remote service, then learn the button. Volume buttons cannot be used: Android keeps them for the phone’s volume.',
+      'acc.title': 'Horn with screen off', 'acc.open': 'Accessibility settings', 'acc.learn': 'Learn the button', 'acc.relearn': 'Change button',
+      'acc.on': 'Service on', 'acc.off': 'Service off: turn it on in accessibility settings', 'acc.bound': 'Button: {k}', 'acc.none': 'No button learned', 'acc.done': 'Button saved',
       'set.pair': 'Assign', 'set.press': 'Press the button…', 'set.paired': 'Button assigned: {k}', 'set.forget': 'Forget',
       'set.import': 'Import a sound', 'set.import.err': 'Unreadable audio file', 'set.remove': 'Restore the default sound', 'sound.default': 'Bicycle horn (default)',
       'set.none': 'No sound imported', 'key.space': 'Space', 'key.enter': 'Enter',
@@ -641,6 +652,39 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
     if (slotOfKey(evId(e)) >= 0) { e.preventDefault(); stopHorn(350); }
   });
 
+  // Service d'accessibilité (klaxon écran éteint) : seulement dans l'APK
+  var accLearning = false, accPoll = null, accTimer = null;
+  function nativeCall(fn, dflt) { try { return window.HornNative ? fn(HornNative) : dflt; } catch (e) { return dflt; } }
+  function refreshAcc() {
+    var row = $('#accRow');
+    if (!window.HornNative) { row.hidden = true; return; }
+    row.hidden = false;
+    var on = nativeCall(function (h) { return h.accessibilityEnabled(); }, false);
+    var bound = nativeCall(function (h) { return h.getLearned(); }, '');
+    var txt = on ? t('acc.on') : t('acc.off');
+    txt += ' · ' + (bound ? t('acc.bound').replace('{k}', bound.replace(/^KEYCODE_/, '').replace(/_/g, ' ')) : t('acc.none'));
+    $('#accStatus').textContent = txt;
+    $('#accLearn').textContent = accLearning ? t('set.press') : (bound ? t('acc.relearn') : t('acc.learn'));
+    $('#accLearn').classList.toggle('wait', accLearning);
+  }
+  function stopLearnWatch() {
+    clearInterval(accPoll); clearTimeout(accTimer); accPoll = null; accTimer = null; accLearning = false;
+  }
+  $('#accOpen').addEventListener('click', function () { nativeCall(function (h) { h.openAccessibilitySettings(); }); });
+  $('#accLearn').addEventListener('click', function () {
+    if (accLearning) { stopLearnWatch(); nativeCall(function (h) { h.cancelLearn(); }); refreshAcc(); return; }
+    nativeCall(function (h) { h.startLearn(); });
+    accLearning = true; refreshAcc();
+    accPoll = setInterval(function () {
+      var still = nativeCall(function (h) { return h.isLearning(); }, false);
+      if (!still) { stopLearnWatch(); toast(t('acc.done')); }
+      refreshAcc();
+    }, 300);
+    // Pas de bouton appris au bout de 20 s : on arrête l'attente
+    accTimer = setTimeout(function () { stopLearnWatch(); nativeCall(function (h) { h.cancelLearn(); }); refreshAcc(); }, 20000);
+  });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshAcc(); });
+
   function idb(cb) {
     try {
       var r = indexedDB.open('unihorn', 1);
@@ -710,6 +754,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
     $('#optLock').checked = !!S.locked;
     $('#optShake').checked = !!S.shake;
     $('#optWake').checked = !!S.keepAwake;
+    if (typeof refreshAcc === 'function') refreshAcc();
   }
   $('#vol').addEventListener('input', function (e) { S.volume = parseFloat(e.target.value); setVolume(S.volume); $('#volOut').textContent = Math.round(S.volume * 100) + '%'; saveS(); });
   $('#optVib').addEventListener('change', function (e) { S.vibration = e.target.checked; saveS(); });

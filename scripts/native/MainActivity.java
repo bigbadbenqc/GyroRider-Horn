@@ -23,6 +23,18 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        HornMediaService.appVisible = true;
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        HornMediaService.appVisible = false;
+    }
+
+    @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         HornMediaService.log("activité " + KeyEvent.keyCodeToString(event.getKeyCode()) + " action=" + event.getAction() + " rep=" + event.getRepeatCount());
         return super.dispatchKeyEvent(event);
