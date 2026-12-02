@@ -56,7 +56,15 @@ public class HornAccessService extends AccessibilityService {
     @Override
     protected void onServiceConnected() {
         super.onServiceConnected();
-        HornMediaService.log("accessibilité active");
+        // Le filtre des touches doit être actif, sinon onKeyEvent n'est jamais appelé.
+        // Il est normalement défini par res/xml/horn_accessibility.xml ; on le force ici.
+        android.accessibilityservice.AccessibilityServiceInfo info = getServiceInfo();
+        boolean before = info != null && (info.flags & android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS) != 0;
+        if (info != null) {
+            info.flags |= android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
+            setServiceInfo(info);
+        }
+        HornMediaService.log("accessibilité active (filtre touches avant=" + before + ")");
     }
 
     @Override
