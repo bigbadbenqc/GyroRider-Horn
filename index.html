@@ -152,8 +152,9 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
   border-radius: 50%; background: var(--muted); transition: left .15s, background .15s; }
 .switch input:checked { background: var(--primary); border-color: var(--primary); }
 .switch input:checked::after { left: calc(100% - 1.2rem - 2px); background: var(--on-primary); }
-.keybtn { font-family: var(--font-body); white-space: nowrap; min-width: 8.5rem; }
-.keyctl .btn { white-space: nowrap; min-width: 8.5rem; text-align: center; }
+.keybtn { font-family: var(--font-body); min-width: 0; max-width: 100%; }
+.keyctl .btn, .row > .btn { min-width: 0; max-width: 100%; white-space: normal; text-align: center; line-height: 1.25; }
+.keyctl { max-width: 100%; }
 .row.stack { flex-wrap: wrap; }
 .row.stack > div:first-child { flex: 1 1 15rem; }
 .row.stack .keyctl { justify-content: flex-start; }
