@@ -34,6 +34,23 @@ public class MainActivity extends BridgeActivity {
         HornMediaService.appVisible = false;
     }
 
+    /** Bouton Retour d'Android : la page revient d'un écran en arrière ; l'app ne se ferme que sur l'accueil. */
+    @Override
+    public void onBackPressed() {
+        if (getBridge() == null || getBridge().getWebView() == null) {
+            super.onBackPressed();
+            return;
+        }
+        getBridge().getWebView().evaluateJavascript(
+                "(window.__backHandled ? window.__backHandled() : false)",
+                new android.webkit.ValueCallback<String>() {
+                    @Override
+                    public void onReceiveValue(String value) {
+                        if (!"true".equals(value)) MainActivity.super.onBackPressed();
+                    }
+                });
+    }
+
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         HornMediaService.log("activité " + KeyEvent.keyCodeToString(event.getKeyCode()) + " action=" + event.getAction() + " rep=" + event.getRepeatCount());

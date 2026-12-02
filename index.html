@@ -220,8 +220,8 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
         <button class="hubrow" type="button" data-sub-open="sound"><span data-i18n="hub.sound"></span><small data-i18n="hub.sound.hint"></small></button>
         <button class="hubrow" type="button" data-sub-open="horn"><span data-i18n="hub.horn"></span><small data-i18n="hub.horn.hint"></small></button>
         <button class="hubrow" type="button" data-sub-open="remote"><span data-i18n="hub.remote"></span><small data-i18n="hub.remote.hint"></small></button>
-        <button class="hubrow" type="button" data-view="info"><span data-i18n="hub.info"></span><small data-i18n="hub.info.hint"></small></button>
         <button class="hubrow" type="button" data-sub-open="appearance"><span data-i18n="hub.appearance"></span><small data-i18n="hub.appearance.hint"></small></button>
+        <button class="hubrow" type="button" data-view="info"><span data-i18n="hub.info"></span><small data-i18n="hub.info.hint"></small></button>
       </div>
 
       <div class="subpage" data-sub="sound" hidden>
@@ -547,10 +547,16 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
   // Réglages : liste principale, puis une sous-page à la fois
   var settingsSub = '';
   function applyNav(v, sub) { showView(v); if (v === 'settings') showSettings(sub); }
-  function pushNav(v, sub) { history.pushState({ v: v, sub: sub || '' }, ''); applyNav(v, sub || ''); }
-  window.addEventListener('popstate', function (e) { var s = e.state || { v: 'horn', sub: '' }; applyNav(s.v, s.sub); });
+  // Pile de navigation dans la page : le bouton Retour d'Android passe par ici
+  var navStack = [];
+  function pushNav(v, sub) { navStack.push({ v: v, sub: sub || '' }); applyNav(v, sub || ''); }
+  function goBack() {
+    if (navStack.length > 1) { navStack.pop(); var s = navStack[navStack.length - 1]; applyNav(s.v, s.sub); return true; }
+    return false;
+  }
+  window.__backHandled = function () { return goBack(); };
   $$('[data-view]').forEach(function (b) { b.addEventListener('click', function () { pushNav(b.dataset.view, ''); }); });
-  $$('[data-back]').forEach(function (b) { b.addEventListener('click', function () { history.back(); }); });
+  $$('[data-back]').forEach(function (b) { b.addEventListener('click', function () { goBack(); }); });
   function showSettings(sub) {
     settingsSub = sub || '';
     $$('#view-settings [data-sub]').forEach(function (p) { p.hidden = p.dataset.sub !== settingsSub; });
@@ -932,7 +938,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
   if (S.keepAwake) updateWakeLock();
   var h = (location.hash || '').replace('#', '');
   var startView = VIEWS.indexOf(h) >= 0 ? h : 'horn';
-  history.replaceState({ v: startView, sub: '' }, '');
+  navStack = [{ v: startView, sub: '' }];
   nativeCall(function (hn) { hn.setLoop(!!S.loop); });
   applyNav(startView, '');
 })();
