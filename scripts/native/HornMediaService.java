@@ -50,9 +50,9 @@ public class HornMediaService extends Service {
     private long lastHonk = 0;
 
     /** Demande un klaxon depuis le service d'accessibilité. */
-    static void requestHonk(Context c) {
+    static void requestHonk(Context c, int slot) {
         try {
-            c.startService(new Intent(c, HornMediaService.class).setAction(ACTION_HONK));
+            c.startService(new Intent(c, HornMediaService.class).setAction(ACTION_HONK).putExtra("slot", slot));
         } catch (Exception e) {
             log("démarrage du klaxon refusé : " + e.getMessage());
         }
@@ -99,7 +99,7 @@ public class HornMediaService extends Service {
                     case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
                     case KeyEvent.KEYCODE_HEADSETHOOK:
                         if (ev.getAction() == KeyEvent.ACTION_DOWN && ev.getRepeatCount() == 0) {
-                            honk();
+                            press(slotOrDefault(ev.getKeyCode()));
                         }
                         return true; // évite les rappels onPlay/onPause en double
                     default:
@@ -139,7 +139,7 @@ public class HornMediaService extends Service {
             startForeground(NOTIF_ID, n);
         }
         if (intent != null && ACTION_HONK.equals(intent.getAction())) {
-            honk();
+            press(intent.getIntExtra("slot", 0));
         }
         return START_STICKY;
     }
@@ -154,13 +154,19 @@ public class HornMediaService extends Service {
                 .build());
     }
 
-    /** Fichier du son importé par l'utilisateur (écrit par le pont). */
-    static File customFile(Context c) {
-        return new File(c.getFilesDir(), "horn_custom");
+    /** Fichier du son importé pour un bouton (écrit par le pont). Bouton 1 : horn_custom. */
+    static File customFile(Context c, int slot) {
+        return new File(c.getFilesDir(), slot == 0 ? "horn_custom" : "horn_custom" + slot);
     }
 
-    /** Un appui de la télécommande (Play, ou bouton appris). Anti-doublon : plusieurs chemins peuvent le signaler. */
-    private void press() {
+    /** Bouton de la télécommande associé à ce code de touche (Play = bouton 1 par défaut). */
+    private int slotOrDefault(int keyCode) {
+        int s = HornAccessService.slotForKey(this, keyCode);
+        return s < 0 ? 0 : s;
+    }
+
+    /** Un appui de la télécommande. Anti-doublon : plusieurs chemins peuvent le signaler. */
+    private void press(int slot) {
         long now = SystemClock.elapsedRealtime();
         if (now - lastHonk < 250) return;
         lastHonk = now;
@@ -171,9 +177,9 @@ public class HornMediaService extends Service {
                 stopHonk();
                 return;
             }
-            honkNow(true);
+            honkNow(slot, true);
         } else {
-            honkNow(false);
+            honkNow(slot, false);
         }
     }
 
@@ -182,12 +188,13 @@ public class HornMediaService extends Service {
         return HornAccessService.prefs(c).getBoolean("loop", false);
     }
 
+    /** Touche Play sans bouton appris : bouton 1. */
     private void honk() {
-        press();
+        press(0);
     }
 
-    private void honkNow(boolean loop) {
-        log(loop ? "honk (boucle)" : "honk");
+    private void honkNow(int slot, boolean loop) {
+        log((loop ? "honk (boucle) " : "honk ") + (slot + 1));
         // Prend le focus média : notre session devient la plus récente à réagir à Play.
         try {
             session.setActive(true);
@@ -196,7 +203,7 @@ public class HornMediaService extends Service {
             log("focus média impossible : " + e.getMessage());
         }
         stopHonk();
-        player = createPlayer();
+        player = createPlayer(slot);
         if (player == null) return;
         if (loop) player.setLooping(true);
         final MediaPlayer current = player;
@@ -207,9 +214,9 @@ public class HornMediaService extends Service {
         current.start();
     }
 
-    /** Son importé s'il existe, sinon le klaxon par défaut. */
-    private MediaPlayer createPlayer() {
-        File f = customFile(this);
+    /** Son importé pour ce bouton s'il existe, sinon le son par défaut du bouton. */
+    private MediaPlayer createPlayer(int slot) {
+        File f = customFile(this, slot);
         if (f.exists()) {
             try {
                 MediaPlayer mp = new MediaPlayer();
@@ -220,7 +227,8 @@ public class HornMediaService extends Service {
                 log("son importé illisible, défaut utilisé : " + e.getMessage());
             }
         }
-        return MediaPlayer.create(this, R.raw.horn_default);
+        int raw = slot == 1 ? R.raw.horn_grave : slot == 2 ? R.raw.horn_aigu : R.raw.horn_default;
+        return MediaPlayer.create(this, raw);
     }
 
     private void stopHonk() {

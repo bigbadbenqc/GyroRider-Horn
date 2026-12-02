@@ -50,6 +50,11 @@ with open(os.path.join(VALUES_DIR, "horn_a11y.xml"), "w", encoding="utf-8") as f
     )
 print("Configuration d'accessibilité écrite")
 
+# Sons natifs des boutons 2 et 3 (versions grave et aiguë du klaxon)
+for name in ("horn_grave.mp3", "horn_aigu.mp3"):
+    shutil.copy(os.path.join(NATIVE, "sounds", name), os.path.join(RAW_DIR, name))
+print("Sons grave et aigu copiés")
+
 # Son natif : le klaxon de vélo par défaut, extrait de index.html (ressource brute)
 with open(HTML, encoding="utf-8") as f:
     html = f.read()

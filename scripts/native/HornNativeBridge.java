@@ -13,9 +13,9 @@ import java.io.FileOutputStream;
 
 /**
  * Pont entre la page web et le service natif.
- * - Journal de diagnostic (getLog / clearLog).
- * - Son importé : la page envoie le fichier en base64, le service le joue écran éteint.
- *   Chaîne vide = retour au klaxon par défaut.
+ * - Journal de diagnostic.
+ * - Sons importés par bouton (0, 1, 2) : chaîne vide = retour au son par défaut.
+ * - Boutons appris de la télécommande (un par son), mode boucle, service d'accessibilité.
  */
 public class HornNativeBridge {
     private final Context context;
@@ -34,16 +34,16 @@ public class HornNativeBridge {
         HornMediaService.clearLog();
     }
 
-    /** Mode boucle : un appui démarre la boucle, un autre l'arrête. */
-    @JavascriptInterface
-    public void setLoop(boolean on) {
-        HornAccessService.prefs(context).edit().putBoolean("loop", on).apply();
-    }
-
     /** Heure (ms) du dernier klaxon natif, ou 0. */
     @JavascriptInterface
     public long lastHonk() {
         return HornMediaService.lastHonkMs;
+    }
+
+    /** Mode boucle : un appui démarre la boucle, un autre l'arrête. */
+    @JavascriptInterface
+    public void setLoop(boolean on) {
+        HornAccessService.prefs(context).edit().putBoolean("loop", on).apply();
     }
 
     /** Le service d'accessibilité est-il activé dans les réglages Android ? */
@@ -62,11 +62,11 @@ public class HornNativeBridge {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
 
-    /** Commence à attendre le prochain bouton à apprendre. */
+    /** Commence à attendre le prochain bouton pour ce son (0, 1 ou 2). */
     @JavascriptInterface
-    public void startLearn() {
-        HornMediaService.log("apprentissage du bouton demandé");
-        HornAccessService.startLearn(context);
+    public void startLearn(int slot) {
+        HornMediaService.log("apprentissage du bouton " + (slot + 1) + " demandé");
+        HornAccessService.startLearn(context, slot);
     }
 
     /** Annule l'attente d'un bouton. */
@@ -80,21 +80,22 @@ public class HornNativeBridge {
         return HornAccessService.isLearning(context);
     }
 
-    /** Nom Android du bouton appris (ex. KEYCODE_MEDIA_PLAY), ou chaîne vide. */
+    /** Nom Android du bouton appris pour ce son (ex. KEYCODE_MEDIA_PLAY_PAUSE), ou chaîne vide. */
     @JavascriptInterface
-    public String getLearned() {
-        int k = HornAccessService.learnedKey(context);
+    public String getLearned(int slot) {
+        int k = HornAccessService.learnedKey(context, slot);
         return k < 0 ? "" : KeyEvent.keyCodeToString(k);
     }
 
     @JavascriptInterface
-    public void clearLearned() {
-        HornAccessService.clearLearned(context);
+    public void clearLearned(int slot) {
+        HornAccessService.clearLearned(context, slot);
     }
 
+    /** Son importé pour ce bouton (0, 1 ou 2). Chaîne vide = retour au son par défaut. */
     @JavascriptInterface
-    public boolean setCustomSound(String base64) {
-        File f = HornMediaService.customFile(context);
+    public boolean setCustomSound(int slot, String base64) {
+        File f = HornMediaService.customFile(context, slot);
         try {
             if (base64 == null || base64.isEmpty()) {
                 if (f.exists()) f.delete();
@@ -104,7 +105,7 @@ public class HornNativeBridge {
             try (FileOutputStream out = new FileOutputStream(f)) {
                 out.write(data);
             }
-            HornMediaService.log("son importé reçu (" + data.length + " octets)");
+            HornMediaService.log("son " + (slot + 1) + " importé (" + data.length + " octets)");
             return true;
         } catch (Exception e) {
             HornMediaService.log("erreur son importé : " + e.getMessage());
