@@ -53,6 +53,7 @@ public class HornNativeBridge {
     /** Commence à attendre le prochain bouton à apprendre. */
     @JavascriptInterface
     public void startLearn() {
+        HornMediaService.log("apprentissage du bouton demandé");
         HornAccessService.startLearn(context);
     }
 

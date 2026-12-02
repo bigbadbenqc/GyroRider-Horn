@@ -63,6 +63,12 @@ public class HornAccessService extends AccessibilityService {
     public boolean onKeyEvent(KeyEvent event) {
         int code = event.getKeyCode();
 
+        // Diagnostic : toute touche reçue par le service (répétitions ignorées)
+        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+            HornMediaService.log("accessibilité reçoit : " + KeyEvent.keyCodeToString(code)
+                    + (isLearning(this) ? " (apprentissage)" : ""));
+        }
+
         if (isLearning(this)) {
             if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
                 if (isVolume(code)) {
