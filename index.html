@@ -81,6 +81,12 @@ button { font: inherit; color: inherit; }
 .tab[aria-selected="true"] { background: var(--primary); color: var(--on-primary); }
 
 .view { padding-top: .9rem; }
+.hub { padding: .3rem; }
+.hubrow { display: flex; flex-direction: column; align-items: flex-start; width: 100%; text-align: left; background: none; border: 0; padding: .9rem .7rem; border-radius: 12px; font: inherit; color: inherit; cursor: pointer; }
+.hubrow span { font-weight: 600; }
+.hubrow small { opacity: .75; }
+.hubrow:hover { background: rgba(127,127,127,.12); }
+.back { margin: .4rem 0 .2rem; }
 .kicker { font: 500 .6875rem var(--font-mono); text-transform: uppercase; letter-spacing: .2em; color: var(--primary-ink); }
 .view h1 { font-size: clamp(1.6rem, 6vw, 2rem); line-height: 1.1; margin-top: .15rem; }
 .sub { color: var(--muted); font-size: .8125rem; line-height: 1.4; margin-top: .3rem; max-width: 32rem; }
@@ -211,68 +217,94 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
     <!-- SETTINGS -->
     <section class="view" id="view-settings" hidden>
       <h1 data-i18n="settings.title"></h1>
-      <div class="panel block">
-        <h2 data-i18n="horn.sound"></h2>
-        <div id="soundRows"></div>
-        <input type="file" id="importFile" accept="audio/*" hidden>
+
+      <div id="settingsHub" class="panel block hub">
+        <button class="hubrow" type="button" data-sub-open="sound"><span data-i18n="hub.sound"></span><small data-i18n="hub.sound.hint"></small></button>
+        <button class="hubrow" type="button" data-sub-open="horn"><span data-i18n="hub.horn"></span><small data-i18n="hub.horn.hint"></small></button>
+        <button class="hubrow" type="button" data-sub-open="remote"><span data-i18n="hub.remote"></span><small data-i18n="hub.remote.hint"></small></button>
+        <button class="hubrow" type="button" data-sub-open="appearance"><span data-i18n="hub.appearance"></span><small data-i18n="hub.appearance.hint"></small></button>
       </div>
 
-      <div class="panel block">
-        <h2 data-i18n="horn.settings"></h2>
-        <div class="row">
-          <label for="vol" data-i18n="set.volume"></label>
-          <input type="range" id="vol" min="0" max="1" step="0.05">
-          <span class="out" id="volOut"></span>
+      <div class="subpage" data-sub="sound" hidden>
+        <button class="btn back" type="button" data-back data-i18n="set.back"></button>
+        <div class="panel block">
+          <h2 data-i18n="horn.sound"></h2>
+          <div id="soundRows"></div>
+          <input type="file" id="importFile" accept="audio/*" hidden>
         </div>
-        <div class="row">
-          <label for="optVib" data-i18n="set.vibration"></label>
-          <span class="switch"><input type="checkbox" id="optVib"></span>
-        </div>
-        <div class="row">
-          <div><label for="optFlash" data-i18n="set.flash"></label><small data-i18n="set.flash.hint"></small></div>
-          <span class="switch"><input type="checkbox" id="optFlash"></span>
-        </div>
-        <div class="row">
-          <div><label for="optLoop" data-i18n="set.loop"></label><small data-i18n="set.loop.hint"></small></div>
-          <span class="switch"><input type="checkbox" id="optLoop"></span>
-        </div>
-        <div class="row">
-          <div><label for="optLock" data-i18n="set.locked"></label><small data-i18n="set.locked.hint"></small></div>
-          <span class="switch"><input type="checkbox" id="optLock"></span>
-        </div>
-        <div class="row">
-          <div><label for="optShake" data-i18n="set.shake"></label><small data-i18n="set.shake.hint"></small></div>
-          <span class="switch"><input type="checkbox" id="optShake"></span>
-        </div>
-        <div class="row">
-          <div><label for="optWake" data-i18n="set.wake"></label><small data-i18n="set.wake.hint"></small></div>
-          <span class="switch"><input type="checkbox" id="optWake"></span>
-        </div>
-        <div class="row stack">
-          <div><span data-i18n="set.remote"></span><small data-i18n="set.remote.hint"></small></div>
-          <div id="keyRows"></div>
-          <div class="row" id="accRow" hidden>
-            <div><span data-i18n="acc.title"></span><small id="accStatus"></small></div>
-            <div class="chips">
-              <button class="btn" id="accOpen" type="button" data-i18n="acc.open"></button>
-              <button class="btn" id="accLearn" type="button"></button>
-            </div>
-          </div>
+        <div class="panel block">
           <div class="row">
-            <div><label for="optDiag">Mode diagnostic (test)</label><small>Affiche les touches reçues, en direct.</small></div>
-            <span class="switch"><input type="checkbox" id="optDiag"></span>
+            <label for="vol" data-i18n="set.volume"></label>
+            <input type="range" id="vol" min="0" max="1" step="0.05">
+            <span class="out" id="volOut"></span>
           </div>
-          <pre id="diagLog" class="diaglog" hidden></pre>
-          <button class="btn" id="diagClear" type="button" hidden>Effacer le journal</button>
         </div>
       </div>
-      <div class="panel block appearance-panel">
-        <h2 data-i18n="set.appearanceTitle"></h2>
-        <div class="row stack"><label id="bgPresetLabel" data-i18n="set.background"></label>
-          <div id="bgPreset" class="swatches" role="radiogroup" aria-labelledby="bgPresetLabel"><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="default"><span class="sr" data-i18n="set.bgDefault"></span></button><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="pink"><span class="sr" data-i18n="set.bgPink"></span></button><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="mint"><span class="sr" data-i18n="set.bgMint"></span></button><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="lavender"><span class="sr" data-i18n="set.bgLavender"></span></button><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="peach"><span class="sr" data-i18n="set.bgPeach"></span></button><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="yellow"><span class="sr" data-i18n="set.bgYellow"></span></button><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="sky"><span class="sr" data-i18n="set.bgSky"></span></button></div>
+
+      <div class="subpage" data-sub="horn" hidden>
+        <button class="btn back" type="button" data-back data-i18n="set.back"></button>
+        <div class="panel block">
+          <h2 data-i18n="horn.settings"></h2>
+          <div class="row">
+            <label for="optVib" data-i18n="set.vibration"></label>
+            <span class="switch"><input type="checkbox" id="optVib"></span>
+          </div>
+          <div class="row">
+            <div><label for="optFlash" data-i18n="set.flash"></label><small data-i18n="set.flash.hint"></small></div>
+            <span class="switch"><input type="checkbox" id="optFlash"></span>
+          </div>
+          <div class="row">
+            <div><label for="optLoop" data-i18n="set.loop"></label><small data-i18n="set.loop.hint"></small></div>
+            <span class="switch"><input type="checkbox" id="optLoop"></span>
+          </div>
+          <div class="row">
+            <div><label for="optLock" data-i18n="set.locked"></label><small data-i18n="set.locked.hint"></small></div>
+            <span class="switch"><input type="checkbox" id="optLock"></span>
+          </div>
+          <div class="row">
+            <div><label for="optShake" data-i18n="set.shake"></label><small data-i18n="set.shake.hint"></small></div>
+            <span class="switch"><input type="checkbox" id="optShake"></span>
+          </div>
+          <div class="row">
+            <div><label for="optWake" data-i18n="set.wake"></label><small data-i18n="set.wake.hint"></small></div>
+            <span class="switch"><input type="checkbox" id="optWake"></span>
+          </div>
         </div>
-        <div class="row stack"><label for="bgImage" data-i18n="set.bgUpload"></label><input type="file" id="bgImage" accept="image/*"><button class="btn" id="bgImageRemove" type="button" data-i18n="set.bgRemove"></button><small data-i18n="set.bgUploadHint"></small></div>
-        <div class="row stack"><label for="uiOpacity"><span data-i18n="set.transparency"></span> <b id="uiOpacityValue">92%</b></label><input type="range" id="uiOpacity" min="35" max="100" step="1" value="92"><small data-i18n="set.transparencyHint"></small></div>
+      </div>
+
+      <div class="subpage" data-sub="remote" hidden>
+        <button class="btn back" type="button" data-back data-i18n="set.back"></button>
+        <div class="panel block">
+          <div class="row stack">
+            <div><span data-i18n="set.remote"></span><small data-i18n="set.remote.hint"></small></div>
+            <div id="keyRows"></div>
+            <div class="row" id="accRow" hidden>
+              <div><span data-i18n="acc.title"></span><small id="accStatus"></small></div>
+              <div class="chips">
+                <button class="btn" id="accOpen" type="button" data-i18n="acc.open"></button>
+                <button class="btn" id="accLearn" type="button"></button>
+              </div>
+            </div>
+            <div class="row">
+              <div><label for="optDiag">Mode diagnostic (test)</label><small>Affiche les touches reçues, en direct.</small></div>
+              <span class="switch"><input type="checkbox" id="optDiag"></span>
+            </div>
+            <pre id="diagLog" class="diaglog" hidden></pre>
+            <button class="btn" id="diagClear" type="button" hidden>Effacer le journal</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="subpage" data-sub="appearance" hidden>
+        <button class="btn back" type="button" data-back data-i18n="set.back"></button>
+        <div class="panel block appearance-panel">
+          <h2 data-i18n="set.appearanceTitle"></h2>
+          <div class="row stack"><label id="bgPresetLabel" data-i18n="set.background"></label>
+            <div id="bgPreset" class="swatches" role="radiogroup" aria-labelledby="bgPresetLabel"><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="default"><span class="sr" data-i18n="set.bgDefault"></span></button><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="pink"><span class="sr" data-i18n="set.bgPink"></span></button><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="mint"><span class="sr" data-i18n="set.bgMint"></span></button><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="lavender"><span class="sr" data-i18n="set.bgLavender"></span></button><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="peach"><span class="sr" data-i18n="set.bgPeach"></span></button><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="yellow"><span class="sr" data-i18n="set.bgYellow"></span></button><button type="button" class="swatch" role="radio" aria-checked="false" data-preset="sky"><span class="sr" data-i18n="set.bgSky"></span></button></div>
+          </div>
+          <div class="row stack"><label for="bgImage" data-i18n="set.bgUpload"></label><input type="file" id="bgImage" accept="image/*"><button class="btn" id="bgImageRemove" type="button" data-i18n="set.bgRemove"></button><small data-i18n="set.bgUploadHint"></small></div>
+          <div class="row stack"><label for="uiOpacity"><span data-i18n="set.transparency"></span> <b id="uiOpacityValue">92%</b></label><input type="range" id="uiOpacity" min="35" max="100" step="1" value="92"><small data-i18n="set.transparencyHint"></small></div>
+        </div>
       </div>
 
     </section>
@@ -341,6 +373,10 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
       'set.shake': 'Secouer pour klaxonner', 'set.shake.hint': 'Secoue deux fois le téléphone. Le navigateur doit autoriser les capteurs de mouvement.',
       'set.wake': 'Garder l’écran allumé', 'set.wake.hint': 'Empêche la mise en veille lorsque le navigateur le permet.',
       'set.flash.hint': 'L’écran clignote pendant le klaxon', 'pad.n': 'Bouton {n}', 'sound.2': 'Klaxon aigu', 'sound.3': 'Klaxon grave', 'set.loop': 'Jouer en boucle', 'set.loop.hint': 'Le son se répète tant que le bouton est maintenu. Désactivé par défaut.','set.locked': 'Bouton verrouillé', 'set.locked.hint': 'Active le verrouillage pour éviter un klaxon accidentel : le grand bouton est désactivé jusqu’à ce que tu déverrouilles.',
+      'set.back': 'Retour', 'hub.sound': 'Son', 'hub.sound.hint': 'Sons du bouton, import, volume',
+      'hub.horn': 'Klaxon', 'hub.horn.hint': 'Vibration, flash, boucle, verrouillage',
+      'hub.remote': 'Télécommande Bluetooth', 'hub.remote.hint': 'Association et klaxon écran éteint',
+      'hub.appearance': 'Apparence', 'hub.appearance.hint': 'Fond, couleurs, transparence',
       'set.remote': 'Télécommande Bluetooth',
       'set.remote.hint': 'Jumelle la télécommande dans les réglages Bluetooth du téléphone. Pour klaxonner écran éteint, active le service de télécommande, puis apprends le bouton. Les boutons de volume ne sont pas utilisables : Android les garde pour le volume du téléphone.',
       'acc.title': 'Klaxon écran éteint', 'acc.open': 'Réglages d’accessibilité', 'acc.learn': 'Apprendre le bouton', 'acc.relearn': 'Changer de bouton',
@@ -373,6 +409,10 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
       'set.shake': 'Shake to honk', 'set.shake.hint': 'Shake the phone twice. The browser must allow motion sensors.',
       'set.wake': 'Keep screen on', 'set.wake.hint': 'Prevents sleep when supported by the browser.',
       'set.flash.hint': 'The screen blinks while you honk', 'pad.n': 'Button {n}', 'sound.2': 'High horn', 'sound.3': 'Low horn', 'set.loop': 'Loop sound', 'set.loop.hint': 'The sound repeats while the button is held. Off by default.','set.locked': 'Button locked', 'set.locked.hint': 'Lock the horn to prevent accidental honking. The large horn button stays disabled until you unlock it.',
+      'set.back': 'Back', 'hub.sound': 'Sound', 'hub.sound.hint': 'Button sounds, import, volume',
+      'hub.horn': 'Horn', 'hub.horn.hint': 'Vibration, flash, loop, lock',
+      'hub.remote': 'Bluetooth remote', 'hub.remote.hint': 'Pairing and screen-off horn',
+      'hub.appearance': 'Appearance', 'hub.appearance.hint': 'Background, colors, transparency',
       'set.remote': 'Bluetooth remote',
       'set.remote.hint': 'Pair the remote in your phone’s Bluetooth settings. To honk with the screen off, turn on the remote service, then learn the button. Volume buttons cannot be used: Android keeps them for the phone’s volume.',
       'acc.title': 'Horn with screen off', 'acc.open': 'Accessibility settings', 'acc.learn': 'Learn the button', 'acc.relearn': 'Change button',
@@ -499,11 +539,21 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
     if (VIEWS.indexOf(name) < 0) return;
     if (view === 'horn' && name !== 'horn') stopHorn();
     view = name;
+    if (name === 'settings') showSettings('');
     VIEWS.forEach(function (v) { $('#view-' + v).hidden = v !== name; });
     $$('.tab').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.view === name ? 'true' : 'false'); });
     window.scrollTo(0, 0);
   }
   $$('[data-view]').forEach(function (b) { b.addEventListener('click', function () { showView(b.dataset.view); }); });
+  // Réglages : liste principale, puis une sous-page à la fois
+  var settingsSub = '';
+  function showSettings(sub) {
+    settingsSub = sub || '';
+    $$('#view-settings [data-sub]').forEach(function (p) { p.hidden = p.dataset.sub !== settingsSub; });
+    $('#settingsHub').hidden = !!settingsSub;
+  }
+  $$('[data-sub-open]').forEach(function (b) { b.addEventListener('click', function () { showSettings(b.dataset.subOpen); }); });
+  $$('[data-back]').forEach(function (b) { b.addEventListener('click', function () { showSettings(''); }); });
 
   /* ---------- toast ---------- */
   var toastTimer;
