@@ -16,8 +16,9 @@
 
 ## Fonctionnalités
 
-- **Klaxon personnalisable** — un son de klaxon de vélo est fourni par défaut; importe un fichier audio pour le remplacer, ou rétablis le son par défaut dans les réglages. Maintiens le grand bouton pour jouer le son.
-- **Commandes pratiques** — compatibilité avec certaines télécommandes Bluetooth qui se comportent comme un clavier, verrouillage du klaxon, vibration, flash et déclenchement par secousse (optionnel).
+- **Klaxon personnalisable** — un son de klaxon de vélo est fourni par défaut, avec deux variantes (grave et aiguë). Importe un fichier audio pour remplacer le son de chaque bouton, et choisis le son du grand bouton dans les réglages. Appuie sur le grand bouton pour klaxonner.
+- **Télécommande Bluetooth (Android)** — jusqu’à trois boutons, chacun avec son propre son. Pour klaxonner écran éteint, il faut activer le service d’accessibilité une fois. Les boutons de volume ne peuvent pas être utilisés : Android les garde pour le volume du téléphone.
+- **Commandes pratiques** — verrouillage du klaxon, vibration, flash et déclenchement par secousse (optionnel).
 - **Apparence personnalisable** — choisis une couleur d’arrière-plan, ajoute ta propre image et règle la transparence de l’interface.
 - **Écran allumé** — option pour demander au navigateur de garder l’écran actif lorsque l’appareil le prend en charge.
 - **Interface bilingue** — français et anglais.
@@ -38,20 +39,21 @@
 1. Ouvre [GyroRider Horn Web](https://bigbadbenqc.github.io/GyroRider-Horn/) dans un navigateur récent.
 2. Dans le menu du navigateur, choisis **Ajouter à l’écran d’accueil**.
 
-Le déclenchement par secousse et l’écran toujours allumé nécessitent généralement une connexion HTTPS et dépendent du navigateur et du modèle de téléphone.
+Le déclenchement par secousse et l’écran toujours allumé nécessitent généralement une connexion HTTPS et dépendent du navigateur et du modèle de téléphone. Le klaxon avec l’écran éteint et la télécommande n’existent que dans l’APK Android.
 
 ## Utilisation
 
 1. Fixe solidement le téléphone dans un support adapté avant de rouler.
 2. Ouvre **Réglages** et, si tu veux un autre son que le klaxon de vélo par défaut, importe le tien.
 3. Teste le son, le volume et le verrouillage à l’arrêt.
-4. Jumelle une télécommande Bluetooth dans les réglages du téléphone, puis associe son bouton dans **Réglages**.
+4. Jumelle une télécommande Bluetooth dans les réglages du téléphone. Dans **Réglages > Télécommande Bluetooth**, suis le guide pas à pas pour apprendre jusqu’à trois boutons.
 5. Active **Bouton verrouillé** pour éviter un klaxon accidentel pendant que tu roules.
 
 ## Confidentialité
 
 - Le son importé et les préférences sont conservés sur l’appareil via les mécanismes de stockage du navigateur.
 - Le projet ne nécessite pas de compte utilisateur ni de serveur applicatif pour les fonctions principales.
+- Le service d’accessibilité Android, utilisé uniquement pour les touches de la télécommande, ne lit pas le contenu de l’écran : il reçoit seulement les touches apprises.
 
 Les permissions de mouvement et de maintien de l’écran actif sont contrôlées par le navigateur ou Android. Leur disponibilité varie selon l’appareil. GyroRider Horn ne demande pas l’accès à ta position.
 

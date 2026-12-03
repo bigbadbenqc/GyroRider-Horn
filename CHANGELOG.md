@@ -15,5 +15,10 @@ Les changements notables de GyroRider Horn sont consignés dans ce fichier.
 - Logo agrandi et bouton de klaxon mieux centré.
 - Explication de l’option « Bouton verrouillé » dans les préférences.
 - Présentation du projet, liens de téléchargement et création automatique d’une préversion Android à partir d’un tag de version.
+- **Télécommande :** jusqu’à trois boutons appris depuis les réglages, chacun avec son propre son; fonctionne écran éteint via le service d’accessibilité (Android). L’appairage clavier du Web est retiré.
+- **Sons :** variantes grave et aiguë par défaut sur les boutons 2 et 3; choix du son du grand bouton.
+- **Guide pas à pas** pour la télécommande, en français et en anglais.
+- **Apparence :** transparence des panneaux avec flou derrière pour garder le texte lisible; changer de couleur garde la photo de fond.
+- **Interface :** en-tête transparent, mode diagnostic retiré des réglages, boutons de la télécommande alignés.
 
 > Les modifications ci-dessus sont en préparation et n’ont pas encore été validées sur un appareil Android réel. Les APK générés par le workflow actuel sont des versions de test signées avec une clé de développement.
