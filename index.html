@@ -155,6 +155,11 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
 .keybtn { font-family: var(--font-body); min-width: 0; max-width: 100%; }
 .keyctl .btn, .row > .btn { min-width: 0; max-width: 100%; white-space: normal; text-align: center; line-height: 1.25; }
 .keyctl { max-width: 100%; }
+.guide { margin: .2rem 0 .6rem; }
+.guide summary { cursor: pointer; font-weight: 600; color: var(--primary-ink); padding: .3rem 0; }
+.guide ol { margin: .4rem 0 .2rem 1.2rem; padding: 0; }
+.guide li { margin: .35rem 0; }
+.guide small { display: block; color: var(--muted); margin-top: .5rem; }
 .row .chips { min-width: 0; max-width: 55%; justify-content: flex-end; }
 #accRow { flex-wrap: wrap; }
 #accRow .chips { max-width: 100%; width: 100%; justify-content: flex-start; }
@@ -284,6 +289,17 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
         <div class="panel block">
           <div class="row stack">
             <div><span data-i18n="set.remote"></span><small data-i18n="set.remote.hint"></small></div>
+            <details class="guide">
+              <summary data-i18n="guide.title"></summary>
+              <ol>
+                <li data-i18n="guide.s1"></li>
+                <li data-i18n="guide.s2"></li>
+                <li data-i18n="guide.s3"></li>
+                <li data-i18n="guide.s4"></li>
+                <li data-i18n="guide.s5"></li>
+              </ol>
+              <small data-i18n="guide.why"></small>
+            </details>
             <div id="keyRows"></div>
             <div class="row" id="accRow" hidden>
               <div><span data-i18n="acc.title"></span><small id="accStatus"></small></div>
@@ -380,7 +396,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
       'hub.remote': 'Télécommande Bluetooth', 'hub.remote.hint': 'Association et klaxon écran éteint',
       'hub.appearance': 'Apparence', 'hub.appearance.hint': 'Fond, couleurs, transparence',
       'set.remote': 'Télécommande Bluetooth',
-      'set.remote.hint': '1. Jumelle la télécommande dans le Bluetooth du téléphone. 2. Pour klaxonner écran éteint, active le service, puis apprends chaque bouton. Les boutons de volume ne marchent pas : Android les garde.',
+      'set.remote.hint': 'Jumelle la télécommande, puis suis le guide ci-dessous.', 'guide.hint': 'Jumelle la télécommande, puis suis le guide ci-dessous.', 'guide.title': 'Guide pas à pas', 'guide.s1': 'Jumelle la télécommande dans les réglages Bluetooth du téléphone.', 'guide.s2': 'Plus bas, dans « Klaxon écran éteint », appuie sur « Réglages d’accessibilité » et active GyroRider Horn.', 'guide.s3': 'Reviens dans l’app. Appuie sur « Apprendre le bouton » pour le bouton 1, puis appuie une fois sur la touche de la télécommande.', 'guide.s4': 'Fais la même chose pour les boutons 2 et 3.', 'guide.s5': 'Si tu réinstalles l’app, le service d’accessibilité doit être réactivé.', 'guide.why': 'Pourquoi cette permission ? Android l’exige pour recevoir les touches de la télécommande. L’app ne lit pas le contenu de l’écran.',
       'acc.title': 'Klaxon écran éteint', 'acc.open': 'Réglages d’accessibilité', 'acc.learn': 'Apprendre le bouton', 'acc.relearn': 'Changer de bouton',
       'acc.on': 'Service activé', 'acc.off': 'Service désactivé : active-le dans les réglages d’accessibilité', 'acc.bound': 'Bouton : {k}', 'acc.none': 'Aucun bouton appris', 'acc.done': 'Bouton enregistré',
       'set.pair': 'Associer', 'set.press': 'Appuie sur le bouton…', 'set.paired': 'Bouton associé : {k}', 'set.forget': 'Oublier',
@@ -418,7 +434,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
       'hub.remote': 'Bluetooth remote', 'hub.remote.hint': 'Pairing and screen-off horn',
       'hub.appearance': 'Appearance', 'hub.appearance.hint': 'Background, colors, transparency',
       'set.remote': 'Bluetooth remote',
-      'set.remote.hint': '1. Pair the remote in Bluetooth settings. 2. To honk with the screen off, turn on the service, then learn each button. Volume buttons cannot be used: Android keeps them.',
+      'set.remote.hint': 'Pair the remote, then follow the guide below.', 'guide.hint': 'Pair the remote, then follow the guide below.', 'guide.title': 'Step-by-step guide', 'guide.s1': 'Pair the remote in the phone’s Bluetooth settings.', 'guide.s2': 'Further down, in “Horn with screen off”, tap “Accessibility settings” and turn on GyroRider Horn.', 'guide.s3': 'Come back to the app. Tap “Learn the button” for button 1, then press the remote’s button once.', 'guide.s4': 'Do the same for buttons 2 and 3.', 'guide.s5': 'If you reinstall the app, the accessibility service must be turned on again.', 'guide.why': 'Why this permission? Android requires it to receive the remote’s buttons. The app does not read what is on your screen.',
       'acc.title': 'Horn with screen off', 'acc.open': 'Accessibility settings', 'acc.learn': 'Learn the button', 'acc.relearn': 'Change button',
       'acc.on': 'Service on', 'acc.off': 'Service off: turn it on in accessibility settings', 'acc.bound': 'Button: {k}', 'acc.none': 'No button learned', 'acc.done': 'Button saved',
       'set.pair': 'Assign', 'set.press': 'Press the button…', 'set.paired': 'Button assigned: {k}', 'set.forget': 'Forget',
