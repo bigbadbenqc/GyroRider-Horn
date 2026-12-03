@@ -100,9 +100,9 @@ button { font: inherit; color: inherit; }
 
 /* horn */
 .pad-card { border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) var(--ui-opacity), transparent); border-radius: 2rem;
-  width: 100%; margin: .5rem auto 0; padding: 2rem 1rem; display: grid; justify-items: center; justify-content: center; gap: 1.1rem; }
+  width: 100%; margin: .5rem auto 0; position: relative; padding: 5rem 1rem; display: grid; justify-items: center; justify-content: center; gap: 1.1rem; }
 .pad-card .pad { justify-self: center; }
-@media (min-width: 560px) { .pad-card { padding-block: 2rem; } }
+#lockBtn { position: absolute; left: 50%; bottom: 1.2rem; transform: translateX(-50%); white-space: nowrap; }
 .pad {
   --s: min(72vw, 21rem, 100%); width: var(--s); max-width:100%; height: auto; aspect-ratio: 1 / 1; border-radius: 50%; border: 0; cursor: pointer;
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
