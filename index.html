@@ -298,6 +298,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
               <small data-i18n="guide.why"></small>
             </details>
             <div id="keyRows"></div>
+            <div class="row"><button class="btn" id="addSlot" type="button" data-i18n="slot.add"></button></div>
             <div class="row" id="accRow" hidden>
               <div><span data-i18n="acc.title"></span><small id="accStatus"></small></div>
               <div class="chips">
@@ -383,7 +384,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
       'horn.hint': 'Maintiens pour klaxonner', 'horn.locked': 'Verrouillé', 'horn.noSound': 'Chargement du son…',
       'horn.lock': 'Verrouiller le bouton', 'horn.unlock': 'Déverrouiller le bouton',
       'horn.sound': 'Son', 'horn.settings': 'Klaxon',
-      'set.volume': 'Volume', 'set.vibration': 'Vibration', 'set.flash': 'Flash d’écran', 'set.appearanceTitle':'Apparence','set.background':'Arrière-plan','set.bgDefault':'Bleu doux (défaut)','set.bgPink':'Rose pastel','set.bgMint':'Vert menthe','set.bgLavender':'Lavande','set.bgPeach':'Pêche','set.bgYellow':'Jaune crème','set.bgSky':'Bleu ciel','set.bgUpload':'Utiliser ma propre image','set.bgRemove':'Retirer mon image','set.bgUploadHint':'Choisis une image de fond.','set.transparency':'Transparence de l’interface','set.dim':'Assombrir le fond','set.dimHint':'Plus la valeur est haute, plus la photo de fond est sombre.','set.transparencyHint':'Réduis le pourcentage pour rendre les panneaux plus transparents.',
+      'set.volume': 'Volume', 'set.vibration': 'Vibration', 'set.flash': 'Flash d’écran', 'set.appearanceTitle':'Apparence','set.background':'Arrière-plan','set.bgDefault':'Bleu doux (défaut)','set.bgPink':'Rose pastel','set.bgMint':'Vert menthe','set.bgLavender':'Lavande','set.bgPeach':'Pêche','set.bgYellow':'Jaune crème','set.bgSky':'Bleu ciel','set.bgUpload':'Utiliser ma propre image','set.bgRemove':'Retirer mon image','set.bgUploadHint':'Choisis une image de fond.','set.transparency':'Transparence de l’interface','slot.add':'Ajouter un bouton','set.dim':'Assombrir le fond','set.dimHint':'Plus la valeur est haute, plus la photo de fond est sombre.','set.transparencyHint':'Réduis le pourcentage pour rendre les panneaux plus transparents.',
       'set.shake': 'Secouer pour klaxonner', 'set.shake.hint': 'Secoue deux fois le téléphone. Le navigateur doit autoriser les capteurs de mouvement.',
       'set.wake': 'Garder l’écran allumé', 'set.wake.hint': 'Empêche la mise en veille lorsque le navigateur le permet.',
       'set.flash.hint': 'L’écran clignote pendant le klaxon', 'pad.n': 'Bouton {n}', 'sound.2': 'Klaxon aigu', 'sound.3': 'Klaxon grave', 'set.loop': 'Jouer en boucle', 'set.loop.hint': 'Activé : un clic lance le klaxon en boucle, un autre clic l’arrête. Désactivé : un clic joue le klaxon une fois.','set.locked': 'Bouton verrouillé', 'set.locked.hint': 'Active le verrouillage pour éviter un klaxon accidentel : le grand bouton est désactivé jusqu’à ce que tu déverrouilles.',
@@ -421,7 +422,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
       'horn.hint': 'Hold to honk', 'horn.locked': 'Locked', 'horn.noSound': 'Loading the sound…',
       'horn.lock': 'Lock the button', 'horn.unlock': 'Unlock the button',
       'horn.sound': 'Sound', 'horn.settings': 'Horn',
-      'set.volume': 'Volume', 'set.vibration': 'Vibration', 'set.flash': 'Screen flash', 'set.appearanceTitle':'Appearance','set.background':'Background','set.bgDefault':'Soft blue (default)','set.bgPink':'Pastel pink','set.bgMint':'Mint green','set.bgLavender':'Lavender','set.bgPeach':'Peach','set.bgYellow':'Cream yellow','set.bgSky':'Sky blue','set.bgUpload':'Use my own image','set.bgRemove':'Remove my image','set.bgUploadHint':'Choose a background image.','set.transparency':'Interface transparency','set.dim':'Darken the background','set.dimHint':'Higher values darken the background photo.','set.transparencyHint':'Lower the percentage to make panels more transparent.',
+      'set.volume': 'Volume', 'set.vibration': 'Vibration', 'set.flash': 'Screen flash', 'set.appearanceTitle':'Appearance','set.background':'Background','set.bgDefault':'Soft blue (default)','set.bgPink':'Pastel pink','set.bgMint':'Mint green','set.bgLavender':'Lavender','set.bgPeach':'Peach','set.bgYellow':'Cream yellow','set.bgSky':'Sky blue','set.bgUpload':'Use my own image','set.bgRemove':'Remove my image','set.bgUploadHint':'Choose a background image.','set.transparency':'Interface transparency','slot.add':'Add a button','set.dim':'Darken the background','set.dimHint':'Higher values darken the background photo.','set.transparencyHint':'Lower the percentage to make panels more transparent.',
       'set.shake': 'Shake to honk', 'set.shake.hint': 'Shake the phone twice. The browser must allow motion sensors.',
       'set.wake': 'Keep screen on', 'set.wake.hint': 'Prevents sleep when supported by the browser.',
       'set.flash.hint': 'The screen blinks while you honk', 'pad.n': 'Button {n}', 'sound.2': 'High horn', 'sound.3': 'Low horn', 'set.loop': 'Loop sound', 'set.loop.hint': 'On: one press starts the horn on repeat, another press stops it. Off: one press plays the horn once.','set.locked': 'Button locked', 'set.locked.hint': 'Lock the horn to prevent accidental honking. The large horn button stays disabled until you unlock it.',
@@ -683,7 +684,9 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
   }
   var learnBtns = [], learnStatus = [], learnClear = [], padChoiceBtns = [];
   var learnSlot = -1, learnPoll = null, learnTimer = null;
-  function buildRows() {
+  var soundRowEls = [], krowEls = [];
+function applySlots() { var n = Math.min(SLOTS, S.slots || 3); for (var i = 0; i < SLOTS; i++) { var on = i < n; [soundRowEls[i], krowEls[i], padChoiceBtns[i]].forEach(function (e) { if (e) e.style.display = on ? '' : 'none'; }); } var add = document.getElementById('addSlot'); if (add) add.style.display = n >= SLOTS ? 'none' : ''; }
+function buildRows() { soundRowEls = []; krowEls = [];
     var sBox = $('#soundRows'), kBox = $('#keyRows'), cBox = $('#padChoice');
     sBox.textContent = ''; kBox.textContent = ''; cBox.textContent = '';
     soundEls = []; learnBtns = []; learnStatus = []; learnClear = []; padChoiceBtns = [];
@@ -702,8 +705,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
       rm.addEventListener('click', function () { customs[i] = null; dbDel(i); pushNative(i, null); renderAll(); });
       chips.appendChild(imp); chips.appendChild(rm);
       row.appendChild(meta); row.appendChild(chips);
-      sBox.appendChild(row);
-      soundEls.push({ name: name, remove: rm });
+      sBox.appendChild(row); soundRowEls.push(row); soundEls.push({ name: name, remove: rm });
 
       // Choix du son du gros bouton
       var pb = el('button', 'btn', num); pb.type = 'button';
@@ -721,11 +723,8 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
       kc.addEventListener('click', function () { nativeCall(function (h) { h.clearLearned(i); }); renderLearnRows(); });
       kctl.appendChild(kb); kctl.appendChild(kc);
       krow.appendChild(klab); krow.appendChild(kctl);
-      kBox.appendChild(krow);
-      learnBtns.push(kb); learnStatus.push(kstat); learnClear.push(kc);
-    })(i);
-    renderAll(); renderLearnRows();
-  }
+      kBox.appendChild(krow); krowEls.push(krow); learnBtns.push(kb); learnStatus.push(kstat); learnClear.push(kc);
+    })(i); renderAll(); renderLearnRows(); applySlots(); }
   function renderSounds() {
     for (var i = 0; i < SLOTS; i++) {
       var s = soundEls[i];
@@ -924,6 +923,7 @@ select.pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#bgPreset .swatch');if(!b)return;appearance.preset=b.getAttribute('data-preset');store.set('unihorn.appearance.v1',appearance);applyAppearance();});
   function applyAppearance(){var p=BG_PRESETS[appearance.preset]||BG_PRESETS['default'],r=document.documentElement,k=['--bg','--surface','--surface-2','--line','--fg','--muted','--primary'];k.forEach(function(v,i){r.style.setProperty(v,p[i]);});r.style.setProperty('--primary-ink',p[7]);r.style.setProperty('--ui-opacity',(Number(appearance.opacity)||92)+'%');r.style.setProperty('--bg-dim',((Number(appearance.dim)||0)/100).toFixed(2));if(appearance.image)r.style.setProperty('--custom-wallpaper','url("'+appearance.image+'")');else r.style.removeProperty('--custom-wallpaper');markSwatch(appearance.preset||'default');$('#uiOpacity').value=appearance.opacity||92;$('#uiOpacityValue').textContent=(appearance.opacity||92)+'%';$('#bgDim').value=appearance.dim||0;$('#bgDimValue').textContent=(appearance.dim||0)+'%';}
   
+  $('#addSlot').addEventListener('click', function () { S.slots = Math.min(SLOTS, (S.slots || 3) + 1); saveS(); applySlots(); });
   $('#bgDim').addEventListener('input',function(){appearance.dim=+this.value;store.set('unihorn.appearance.v1',appearance);applyAppearance();});$('#uiOpacity').addEventListener('input',function(){appearance.opacity=+this.value;store.set('unihorn.appearance.v1',appearance);applyAppearance();});
   $('#bgImage').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;if(!f.type.startsWith('image/')){toast(lang==='fr'?'Choisis un fichier image valide.':'Choose a valid image file.');this.value='';return;}var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var m=1280,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);appearance.image=c.toDataURL('image/jpeg',0.85);store.set('unihorn.appearance.v1',appearance);applyAppearance();};im.onerror=function(){toast(lang==='fr'?'Image illisible.':'Unreadable image.');};im.src=rd.result;};rd.readAsDataURL(f);});
   $('#bgImageRemove').addEventListener('click',function(){appearance.image='';store.set('unihorn.appearance.v1',appearance);$('#bgImage').value='';applyAppearance();});
