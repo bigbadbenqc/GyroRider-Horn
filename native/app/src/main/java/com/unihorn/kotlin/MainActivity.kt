@@ -2,6 +2,7 @@ package com.unihorn.kotlin
 
 import android.content.ComponentName
 import android.content.Intent
+import android.content.SharedPreferences
 import android.os.Bundle
 import android.provider.Settings
 import android.view.KeyEvent
@@ -41,11 +42,22 @@ class MainActivity : ComponentActivity() {
     /** Bouton en attente d'apprentissage affiché à l'écran (-1 = aucun). */
     private val learningState = mutableIntStateOf(-1)
 
+    /** Incrémenté dès que les touches changent (y compris apprises par le service d'accessibilité). */
+    private val remoteTick = mutableIntStateOf(0)
+
+    /** Référence forte : SharedPreferences ne garde que des références faibles. */
+    private val remotePrefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        learningState.intValue = remote.learningSlot
+        remoteTick.intValue++
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         horn = HornSound(this)
         remote = RemoteMap(this)
         learningState.intValue = remote.learningSlot
+        getSharedPreferences("horn_remote", MODE_PRIVATE)
+            .registerOnSharedPreferenceChangeListener(remotePrefsListener)
         setContent {
             MaterialTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
@@ -82,6 +94,12 @@ class MainActivity : ComponentActivity() {
         horn.stop()
     }
 
+    override fun onDestroy() {
+        getSharedPreferences("horn_remote", MODE_PRIVATE)
+            .unregisterOnSharedPreferenceChangeListener(remotePrefsListener)
+        super.onDestroy()
+    }
+
     private fun accessibilityEnabled(): Boolean {
         val enabled = Settings.Secure.getString(
             contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
@@ -91,6 +109,8 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun Screen() {
+        // Lire la valeur rend cet écran sensible aux changements de la télécommande.
+        remoteTick.intValue
         var selected by remember { mutableIntStateOf(0) }
         var status by remember { mutableStateOf("") }
         var volume by remember { mutableFloatStateOf(horn.volume) }
