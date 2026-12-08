@@ -105,6 +105,7 @@ class MainActivity : ComponentActivity() {
         horn = HornSound(this)
         remote = RemoteMap(this)
         look = AppearanceStore(this)
+        Lang.load(this)
         learningState.intValue = remote.learningSlot
         horn.onPlayingChanged = { honking.value = it }
         shakeDetector = ShakeDetector(this) {
@@ -247,9 +248,9 @@ class MainActivity : ComponentActivity() {
         ) { uri ->
             if (uri != null) {
                 status = if (horn.importSound(selected, uri)) {
-                    "Son importé pour le bouton ${selected + 1}."
+                    Lang.tr("Son importé pour le bouton") + " ${selected + 1}."
                 } else {
-                    "Import impossible."
+                    Lang.tr("Import impossible.")
                 }
                 soundTick++
             }
@@ -259,10 +260,10 @@ class MainActivity : ComponentActivity() {
         ) { uri ->
             if (uri != null) {
                 if (look.importImage(this@MainActivity, uri)) {
-                    status = "Photo de fond appliquée."
+                    status = Lang.tr("Photo de fond appliquée.")
                     onAppearanceChanged()
                 } else {
-                    status = "Import de la photo impossible."
+                    status = Lang.tr("Import de la photo impossible.")
                 }
             }
         }
@@ -297,7 +298,12 @@ class MainActivity : ComponentActivity() {
                             style = MaterialTheme.typography.headlineSmall,
                             modifier = Modifier.weight(1f)
                         )
-                        OutlinedButton(onClick = { page = Page.SETTINGS }) { Text("Réglages") }
+                        OutlinedButton(onClick = {
+                            Lang.save(this@MainActivity, !Lang.en)
+                            onAppearanceChanged()
+                        }) { Text(if (Lang.en) "FR" else "EN") }
+                        Spacer(Modifier.width(8.dp))
+                        OutlinedButton(onClick = { page = Page.SETTINGS }) { Text(Lang.tr("Réglages")) }
                     }
                     Spacer(Modifier.weight(1f))
                     Box(modifier = Modifier.size(280.dp), contentAlignment = Alignment.Center) {
@@ -312,7 +318,7 @@ class MainActivity : ComponentActivity() {
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                if (locked) "VERROUILLÉ" else "KLAXON",
+                                if (locked) Lang.tr("VERROUILLÉ") else Lang.tr("KLAXON"),
                                 style = MaterialTheme.typography.titleLarge,
                                 color = palette.primaryInk
                             )
@@ -330,7 +336,7 @@ class MainActivity : ComponentActivity() {
                         }
                     ) {
                         Text(
-                            if (locked) "Bouton verrouillé" else "Bouton déverrouillé",
+                            if (locked) Lang.tr("Bouton verrouillé") else Lang.tr("Bouton déverrouillé"),
                             modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)
                         )
                     }
@@ -338,29 +344,29 @@ class MainActivity : ComponentActivity() {
                 }
 
                 Page.SETTINGS -> {
-                    Header("Réglages") { page = Page.HOME }
+                    Header(Lang.tr("Réglages")) { page = Page.HOME }
                     Bubble(palette, alpha, onClick = { page = Page.SON }) {
-                        RowTitle("Son", "Sons du bouton, import, volume", palette)
+                        RowTitle(Lang.tr("Son"), Lang.tr("Sons du bouton, import, volume"), palette)
                     }
                     Bubble(palette, alpha, onClick = { page = Page.KLAXON }) {
-                        RowTitle("Klaxon", "Boucle, verrouillage", palette)
+                        RowTitle(Lang.tr("Klaxon"), Lang.tr("Boucle, verrouillage"), palette)
                     }
                     Bubble(palette, alpha, onClick = { page = Page.TELE }) {
-                        RowTitle("Télécommande Bluetooth", "Association et klaxon écran éteint", palette)
+                        RowTitle(Lang.tr("Télécommande Bluetooth"), Lang.tr("Association et klaxon écran éteint"), palette)
                     }
                     Bubble(palette, alpha, onClick = { page = Page.APPARENCE }) {
-                        RowTitle("Apparence", "Fond, couleurs, transparence", palette)
+                        RowTitle(Lang.tr("Apparence"), Lang.tr("Fond, couleurs, transparence"), palette)
                     }
                     Bubble(palette, alpha, onClick = { page = Page.INFOS }) {
-                        RowTitle("Infos", "Version et aide", palette)
+                        RowTitle(Lang.tr("Infos"), Lang.tr("Version et aide"), palette)
                     }
                 }
 
                 Page.SON -> {
-                    Header("Son") { page = Page.SETTINGS }
+                    Header(Lang.tr("Son")) { page = Page.SETTINGS }
                     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                         Bubble(palette, alpha) {
-                            Text("Volume : ${(volume * 100).toInt()} %")
+                            Text(Lang.tr("Volume :") + " ${(volume * 100).toInt()} %")
                             Slider(
                                 value = volume,
                                 onValueChange = {
@@ -369,18 +375,18 @@ class MainActivity : ComponentActivity() {
                                 }
                             )
                         }
-                        Label("Sons des boutons", palette)
+                        Label(Lang.tr("Sons des boutons"), palette)
                         // Lire soundTick rend la liste sensible aux imports et réinitialisations.
                         soundTick
                         for (slot in 0 until count) {
                             Bubble(palette, alpha) {
                                 Text(
-                                    "Bouton ${slot + 1}" +
-                                        if (horn.bigSlot == slot) " · gros bouton" else "",
+                                    Lang.tr("Bouton") + " ${slot + 1}" +
+                                        if (horn.bigSlot == slot) Lang.tr(" · gros bouton") else "",
                                     style = MaterialTheme.typography.titleSmall
                                 )
                                 Text(
-                                    if (horn.hasCustom(slot)) "son importé" else "son par défaut",
+                                    if (horn.hasCustom(slot)) Lang.tr("son importé") else Lang.tr("son par défaut"),
                                     color = palette.muted
                                 )
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -390,22 +396,22 @@ class MainActivity : ComponentActivity() {
                                             selected = slot
                                             picker.launch(arrayOf("audio/*"))
                                         }
-                                    ) { Text("Importer") }
+                                    ) { Text(Lang.tr("Importer")) }
                                     OutlinedButton(
                                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                         onClick = {
                                             horn.resetSound(slot)
-                                            status = "Son par défaut rétabli."
+                                            status = Lang.tr("Son par défaut rétabli.")
                                             soundTick++
                                         }
-                                    ) { Text("Défaut") }
+                                    ) { Text(Lang.tr("Défaut")) }
                                     OutlinedButton(
                                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                         onClick = {
                                             horn.bigSlot = slot
                                             soundTick++
                                         }
-                                    ) { Text("Gros bouton") }
+                                    ) { Text(Lang.tr("Gros bouton")) }
                                 }
                             }
                         }
@@ -414,41 +420,41 @@ class MainActivity : ComponentActivity() {
                 }
 
                 Page.KLAXON -> {
-                    Header("Klaxon") { page = Page.SETTINGS }
+                    Header(Lang.tr("Klaxon")) { page = Page.SETTINGS }
                     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                         Bubble(palette, alpha) {
-                            SwitchRow("Vibration", vibration, palette) {
+                            SwitchRow(Lang.tr("Vibration"), vibration, palette) {
                                 vibration = it
                                 horn.vibration = it
                             }
-                            SwitchRow("Flash de l'écran", flash, palette) {
+                            SwitchRow(Lang.tr("Flash de l'écran"), flash, palette) {
                                 flash = it
                                 horn.flash = it
                             }
-                            SwitchRow("Boucle", loop, palette) {
+                            SwitchRow(Lang.tr("Boucle"), loop, palette) {
                                 loop = it
                                 horn.loop = it
                                 horn.stop()
                             }
-                            SwitchRow("Verrouillage", locked, palette) {
+                            SwitchRow(Lang.tr("Verrouillage"), locked, palette) {
                                 locked = it
                                 horn.locked = it
                                 if (it) horn.stop()
                             }
-                            SwitchRow("Garder l'écran allumé", keepAwake, palette) {
+                            SwitchRow(Lang.tr("Garder l'écran allumé"), keepAwake, palette) {
                                 keepAwake = it
                                 horn.keepAwake = it
                                 applyKeepAwake(it)
                             }
-                            SwitchRow("Secouer pour klaxonner", shake, palette) {
+                            SwitchRow(Lang.tr("Secouer pour klaxonner"), shake, palette) {
                                 shake = it
                                 horn.shake = it
                                 if (it) shakeDetector.start() else shakeDetector.stop()
                             }
                         }
                         Text(
-                            "Verrouillage : le grand bouton ne klaxonne plus tant qu'il est verrouillé. " +
-                                "Secouer : deux secousses déclenchent le klaxon.",
+                            Lang.tr("Verrouillage : le grand bouton ne klaxonne plus tant qu'il est verrouillé. ") +
+                                Lang.tr("Secouer : deux secousses déclenchent le klaxon."),
                             color = palette.muted,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
                         )
@@ -456,26 +462,26 @@ class MainActivity : ComponentActivity() {
                 }
 
                 Page.TELE -> {
-                    Header("Télécommande Bluetooth") { page = Page.SETTINGS }
+                    Header(Lang.tr("Télécommande Bluetooth")) { page = Page.SETTINGS }
                     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                         val accessOn = accessibilityEnabled()
                         Text(
-                            if (accessOn) "Accessibilité : activée (secours)"
-                            else "Accessibilité : non utilisée (la session média suffit)",
+                            if (accessOn) Lang.tr("Accessibilité : activée (secours)")
+                            else Lang.tr("Accessibilité : non utilisée (la session média suffit)"),
                             color = palette.muted,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
                         )
                         for (slot in 0 until count) {
                             val key = remote.keyFor(slot)
-                            val label = if (key < 0) "aucun bouton appris"
+                            val label = if (key < 0) Lang.tr("aucun bouton appris")
                             else KeyEvent.keyCodeToString(key).removePrefix("KEYCODE_")
                             val waiting = learningState.intValue == slot
                             Bubble(palette, alpha) {
                                 Text(
-                                    "Bouton ${slot + 1}",
+                                    Lang.tr("Bouton") + " ${slot + 1}",
                                     style = MaterialTheme.typography.titleSmall
                                 )
-                                Text(if (waiting) "appuie sur une touche…" else label, color = palette.muted)
+                                Text(if (waiting) Lang.tr("appuie sur une touche…") else label, color = palette.muted)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Button(
                                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
@@ -484,11 +490,11 @@ class MainActivity : ComponentActivity() {
                                             remote.learningSlot = next
                                             learningState.intValue = next
                                         }
-                                    ) { Text(if (waiting) "Annuler" else "Apprendre") }
+                                    ) { Text(if (waiting) Lang.tr("Annuler") else Lang.tr("Apprendre")) }
                                     TextButton(
                                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                         onClick = { remote.clear(slot) }
-                                    ) { Text("Effacer") }
+                                    ) { Text(Lang.tr("Effacer")) }
                                 }
                             }
                         }
@@ -499,44 +505,44 @@ class MainActivity : ComponentActivity() {
                                     count = (count + 1).coerceAtMost(RemoteMap.MAX)
                                     remote.visibleCount = count
                                 }
-                            ) { Text("Ajouter un bouton") }
+                            ) { Text(Lang.tr("Ajouter un bouton")) }
                         }
                     }
                 }
 
                 Page.GUIDE -> {
-                    Header("Guide de la télécommande") { page = Page.INFOS }
+                    Header(Lang.tr("Guide de la télécommande")) { page = Page.INFOS }
                     Column(
                         modifier = Modifier.verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        GuideStep(1, "Jumeler la télécommande", "Dans les réglages Bluetooth du téléphone, associe la télécommande.", palette, alpha)
-                        GuideStep(2, "Apprendre un bouton", "Touche « Apprendre », puis appuie sur le bouton de la télécommande.", palette, alpha)
-                        GuideStep(3, "Tester le klaxon", "Appuie sur le bouton appris pour vérifier le son.", palette, alpha)
-                        GuideStep(4, "Écran éteint", "Le klaxon par télécommande marche écran éteint grâce à la session média de l'appli.", palette, alpha)
+                        GuideStep(1, Lang.tr("Jumeler la télécommande"), Lang.tr("Dans les réglages Bluetooth du téléphone, associe la télécommande."), palette, alpha)
+                        GuideStep(2, Lang.tr("Apprendre un bouton"), Lang.tr("Touche « Apprendre », puis appuie sur le bouton de la télécommande."), palette, alpha)
+                        GuideStep(3, Lang.tr("Tester le klaxon"), Lang.tr("Appuie sur le bouton appris pour vérifier le son."), palette, alpha)
+                        GuideStep(4, Lang.tr("Écran éteint"), Lang.tr("Le klaxon par télécommande marche écran éteint grâce à la session média de l'appli."), palette, alpha)
                     }
                 }
 
                 Page.APPARENCE -> {
-                    Header("Apparence") { page = Page.SETTINGS }
+                    Header(Lang.tr("Apparence")) { page = Page.SETTINGS }
                     Column(
                         modifier = Modifier.verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Label("Thème", palette)
+                        Label(Lang.tr("Thème"), palette)
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            ThemeButton("Sombre", selected = dark, modifier = Modifier.weight(1f)) {
+                            ThemeButton(Lang.tr("Sombre"), selected = dark, modifier = Modifier.weight(1f)) {
                                 dark = true
                                 look.dark = true
                                 onAppearanceChanged()
                             }
-                            ThemeButton("Clair", selected = !dark, modifier = Modifier.weight(1f)) {
+                            ThemeButton(Lang.tr("Clair"), selected = !dark, modifier = Modifier.weight(1f)) {
                                 dark = false
                                 look.dark = false
                                 onAppearanceChanged()
                             }
                         }
-                        Label("Fond", palette)
+                        Label(Lang.tr("Fond"), palette)
                         Presets.names.chunked(4).forEach { rowNames ->
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 rowNames.forEach { name ->
@@ -563,17 +569,17 @@ class MainActivity : ComponentActivity() {
                         }
                         OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = {
                             imagePicker.launch(arrayOf("image/*"))
-                        }) { Text("Ajouter une image") }
+                        }) { Text(Lang.tr("Ajouter une image")) }
                         if (look.hasImage()) {
                             TextButton(onClick = {
                                 look.removeImage()
-                                status = "Photo retirée."
+                                status = Lang.tr("Photo retirée.")
                                 onAppearanceChanged()
-                            }) { Text("Retirer la photo") }
+                            }) { Text(Lang.tr("Retirer la photo")) }
                         }
                         if (status.isNotEmpty()) Text(status, color = palette.muted)
                         Bubble(palette, alpha) {
-                            Text("Opacité des bulles : ${opacity.toInt()} %")
+                            Text(Lang.tr("Opacité des bulles :") + " ${opacity.toInt()} %")
                             Slider(
                                 value = opacity,
                                 valueRange = 60f..100f,
@@ -583,7 +589,7 @@ class MainActivity : ComponentActivity() {
                                     onAppearanceChanged()
                                 }
                             )
-                            Text("Assombrir le fond : ${dim.toInt()} %")
+                            Text(Lang.tr("Assombrir le fond :") + " ${dim.toInt()} %")
                             Slider(
                                 value = dim,
                                 valueRange = 0f..80f,
@@ -598,16 +604,16 @@ class MainActivity : ComponentActivity() {
                 }
 
                 Page.INFOS -> {
-                    Header("Infos") { page = Page.SETTINGS }
+                    Header(Lang.tr("Infos")) { page = Page.SETTINGS }
                     Bubble(palette, alpha, onClick = { page = Page.GUIDE }) {
-                        RowTitle("Guide de la télécommande", "Jumeler, apprendre, écran éteint", palette)
+                        RowTitle(Lang.tr("Guide de la télécommande"), Lang.tr("Jumeler, apprendre, écran éteint"), palette)
                     }
                     Bubble(palette, alpha) {
                         Text("GyroRider Horn", style = MaterialTheme.typography.titleSmall)
-                        Text("Version ${versionName()}", color = palette.muted)
+                        Text(Lang.tr("Version") + " ${versionName()}", color = palette.muted)
                         Text(
-                            "Klaxon pour monoroue électrique. Une grande touche, jusqu'à 16 boutons " +
-                                "avec une télécommande Bluetooth.",
+                            Lang.tr("Klaxon pour monoroue électrique. Une grande touche, jusqu'à 16 boutons ") +
+                                Lang.tr("avec une télécommande Bluetooth."),
                             color = palette.muted
                         )
                     }
@@ -800,7 +806,7 @@ private fun OnboardingPage(
             }
         }
         if (step >= 2) {
-            Label("Étape $step sur 4", palette)
+            Label(Lang.tr("Étape") + " $step " + Lang.tr("sur 4"), palette)
         }
         when (step) {
             1 -> {
@@ -815,26 +821,26 @@ private fun OnboardingPage(
                         contentAlignment = Alignment.Center
                     ) { LogoIcon(size = 52.dp, color = palette.primary) }
                     Text(
-                        "Bienvenue dans GyroRider Horn",
+                        Lang.tr("Bienvenue dans GyroRider Horn"),
                         style = MaterialTheme.typography.headlineSmall,
                         textAlign = TextAlign.Center
                     )
                     Text(
-                        "Un klaxon personnalisable pour ta monoroue, simple à utiliser.",
+                        Lang.tr("Un klaxon personnalisable pour ta monoroue, simple à utiliser."),
                         color = palette.muted,
                         textAlign = TextAlign.Center
                     )
                 }
             }
             2 -> {
-                Text("Monte le volume", style = MaterialTheme.typography.headlineSmall)
+                Text(Lang.tr("Monte le volume"), style = MaterialTheme.typography.headlineSmall)
                 Text(
-                    "Règle le volume du téléphone au maximum, puis ajuste le curseur de l'application " +
-                        "selon le bruit autour de toi.",
+                    Lang.tr("Règle le volume du téléphone au maximum, puis ajuste le curseur de l'application ") +
+                        Lang.tr("selon le bruit autour de toi."),
                     color = palette.muted
                 )
                 Bubble(palette, alpha) {
-                    Text("Volume de l'application : ${(volume * 100).toInt()} %")
+                    Text(Lang.tr("Volume de l'application :") + " ${(volume * 100).toInt()} %")
                     Slider(
                         value = volume,
                         onValueChange = {
@@ -845,31 +851,31 @@ private fun OnboardingPage(
                 }
             }
             3 -> {
-                Text("Associe ta télécommande", style = MaterialTheme.typography.headlineSmall)
+                Text(Lang.tr("Associe ta télécommande"), style = MaterialTheme.typography.headlineSmall)
                 Text(
-                    "Jumelle une télécommande Bluetooth dans les réglages du téléphone, fixe-la à ton gant " +
-                        "ou à ta veste, puis associe son bouton dans Réglages › Télécommande Bluetooth.",
+                    Lang.tr("Jumelle une télécommande Bluetooth dans les réglages du téléphone, fixe-la à ton gant ") +
+                        Lang.tr("ou à ta veste, puis associe son bouton dans Réglages › Télécommande Bluetooth."),
                     color = palette.muted
                 )
             }
             4 -> {
-                Text("Protège la batterie", style = MaterialTheme.typography.headlineSmall)
+                Text(Lang.tr("Protège la batterie"), style = MaterialTheme.typography.headlineSmall)
                 Text(
-                    "Active « Garder l'écran allumé » pour que l'appli reste prête. L'économiseur de batterie " +
-                        "peut toutefois l'interrompre.",
+                    Lang.tr("Active « Garder l'écran allumé » pour que l'appli reste prête. L'économiseur de batterie ") +
+                        Lang.tr("peut toutefois l'interrompre."),
                     color = palette.muted
                 )
                 Bubble(palette, alpha) {
-                    SwitchRow("Garder l'écran allumé", keepAwake, palette) {
+                    SwitchRow(Lang.tr("Garder l'écran allumé"), keepAwake, palette) {
                         keepAwake = it
                         onKeepAwake(it)
                     }
                 }
                 Bubble(palette, alpha) {
-                    Text("Roule en sécurité", style = MaterialTheme.typography.titleSmall)
+                    Text(Lang.tr("Roule en sécurité"), style = MaterialTheme.typography.titleSmall)
                     Text(
-                        "Ne touche pas au téléphone en roulant. Verrouille le bouton pour éviter les klaxons " +
-                            "par accident et respecte le code de la route.",
+                        Lang.tr("Ne touche pas au téléphone en roulant. Verrouille le bouton pour éviter les klaxons ") +
+                            Lang.tr("par accident et respecte le code de la route."),
                         color = palette.muted
                     )
                 }
@@ -879,12 +885,12 @@ private fun OnboardingPage(
         Button(
             modifier = Modifier.fillMaxWidth(),
             onClick = { if (step < 4) step++ else onDone() }
-        ) { Text(if (step == 1) "Commencer" else if (step == 4) "Terminer" else "Suivant") }
+        ) { Text(if (step == 1) Lang.tr("Commencer") else if (step == 4) Lang.tr("Terminer") else Lang.tr("Suivant")) }
         if (step > 1) {
-            TextButton(modifier = Modifier.fillMaxWidth(), onClick = { step-- }) { Text("Retour") }
+            TextButton(modifier = Modifier.fillMaxWidth(), onClick = { step-- }) { Text(Lang.tr("Retour")) }
         }
         if (step == 1) {
-            TextButton(modifier = Modifier.fillMaxWidth(), onClick = onDone) { Text("Passer") }
+            TextButton(modifier = Modifier.fillMaxWidth(), onClick = onDone) { Text(Lang.tr("Passer")) }
         }
     }
 }
