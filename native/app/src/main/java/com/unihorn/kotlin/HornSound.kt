@@ -59,6 +59,16 @@ class HornSound(private val context: Context) {
         get() = prefs.getBoolean("flash", false)
         set(value) = prefs.edit().putBoolean("flash", value).apply()
 
+    /** Garde l'écran allumé pendant l'utilisation. */
+    var keepAwake: Boolean
+        get() = prefs.getBoolean("keep", false)
+        set(value) = prefs.edit().putBoolean("keep", value).apply()
+
+    /** Premier démarrage terminé : l'assistant n'est plus affiché. */
+    var onboarded: Boolean
+        get() = prefs.getBoolean("onboarded", false)
+        set(value) = prefs.edit().putBoolean("onboarded", value).apply()
+
     /** Déclenchement par secousse (le capteur est géré par l'activité). */
     var shake: Boolean
         get() = prefs.getBoolean("shake", false)

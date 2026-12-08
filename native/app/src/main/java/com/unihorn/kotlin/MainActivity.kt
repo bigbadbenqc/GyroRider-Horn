@@ -10,6 +10,7 @@ import android.hardware.SensorManager
 import android.os.Bundle
 import android.provider.Settings
 import android.view.KeyEvent
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -63,7 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import kotlin.math.sqrt
 
-private enum class Page { HOME, SETTINGS, SON, KLAXON, TELE, APPARENCE, INFOS }
+private enum class Page { HOME, SETTINGS, SON, KLAXON, TELE, APPARENCE, INFOS, GUIDE }
 
 class MainActivity : ComponentActivity() {
     private lateinit var horn: HornSound
@@ -163,7 +164,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        applyKeepAwake(horn.keepAwake)
         if (horn.shake) shakeDetector.start()
+    }
+
+    private fun applyKeepAwake(on: Boolean) {
+        if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     override fun onPause() {
@@ -213,12 +220,18 @@ class MainActivity : ComponentActivity() {
         var vibration by remember { mutableStateOf(horn.vibration) }
         var flash by remember { mutableStateOf(horn.flash) }
         var shake by remember { mutableStateOf(horn.shake) }
+        var keepAwake by remember { mutableStateOf(horn.keepAwake) }
+        var onboarded by remember { mutableStateOf(horn.onboarded) }
 
         val palette = look.current()
         val alpha = look.opacity / 100f
 
         BackHandler(enabled = page != Page.HOME) {
-            page = if (page == Page.SETTINGS) Page.HOME else Page.SETTINGS
+            page = when (page) {
+                Page.SETTINGS -> Page.HOME
+                Page.GUIDE -> Page.INFOS
+                else -> Page.SETTINGS
+            }
         }
 
         val picker = rememberLauncherForActivityResult(
@@ -244,6 +257,19 @@ class MainActivity : ComponentActivity() {
                     status = "Import de la photo impossible."
                 }
             }
+        }
+
+        if (!onboarded) {
+            Column(
+                modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
+                    .padding(horizontal = 20.dp, vertical = 16.dp)
+            ) {
+                OnboardingPage(palette, alpha, onKeepAwake = { keepAwake = it; horn.keepAwake = it; applyKeepAwake(it) }) {
+                    horn.onboarded = true
+                    onboarded = true
+                }
+            }
+            return
         }
 
         Column(
@@ -399,6 +425,11 @@ class MainActivity : ComponentActivity() {
                                 horn.locked = it
                                 if (it) horn.stop()
                             }
+                            SwitchRow("Garder l'écran allumé", keepAwake, palette) {
+                                keepAwake = it
+                                horn.keepAwake = it
+                                applyKeepAwake(it)
+                            }
                             SwitchRow("Secouer pour klaxonner", shake, palette) {
                                 shake = it
                                 horn.shake = it
@@ -460,6 +491,19 @@ class MainActivity : ComponentActivity() {
                                 }
                             ) { Text("Ajouter un bouton") }
                         }
+                    }
+                }
+
+                Page.GUIDE -> {
+                    Header("Guide de la télécommande") { page = Page.INFOS }
+                    Column(
+                        modifier = Modifier.verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        GuideStep(1, "Jumeler la télécommande", "Dans les réglages Bluetooth du téléphone, associe la télécommande.", palette, alpha)
+                        GuideStep(2, "Apprendre un bouton", "Touche « Apprendre », puis appuie sur le bouton de la télécommande.", palette, alpha)
+                        GuideStep(3, "Tester le klaxon", "Appuie sur le bouton appris pour vérifier le son.", palette, alpha)
+                        GuideStep(4, "Écran éteint", "Le klaxon par télécommande marche écran éteint grâce à la session média de l'appli.", palette, alpha)
                     }
                 }
 
@@ -545,6 +589,9 @@ class MainActivity : ComponentActivity() {
 
                 Page.INFOS -> {
                     Header("Infos") { page = Page.SETTINGS }
+                    Bubble(palette, alpha, onClick = { page = Page.GUIDE }) {
+                        RowTitle("Guide de la télécommande", "Jumeler, apprendre, écran éteint", palette)
+                    }
                     Bubble(palette, alpha) {
                         Text("GyroRider Horn", style = MaterialTheme.typography.titleSmall)
                         Text("Version ${versionName()}", color = palette.muted)
@@ -686,5 +733,128 @@ private class ShakeDetector(context: Context, private val onDoubleShake: () -> U
         const val SHAKE_G = 2.7f
         const val SHAKE_DEBOUNCE_MS = 150L
         const val SHAKE_WINDOW_MS = 1200L
+    }
+}
+
+@Composable
+private fun GuideStep(number: Int, title: String, text: String, palette: Palette, alpha: Float) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = palette.surface.copy(alpha = alpha),
+        border = BorderStroke(1.dp, palette.line)
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Box(
+                modifier = Modifier.size(28.dp).clip(CircleShape).background(palette.surface2),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("$number", style = MaterialTheme.typography.labelLarge)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, style = MaterialTheme.typography.titleSmall)
+                Text(text, color = palette.muted)
+            }
+        }
+    }
+}
+
+/** Premier démarrage : bienvenue, volume, télécommande, batterie (textes de la maquette). */
+@Composable
+private fun OnboardingPage(
+    palette: Palette,
+    alpha: Float,
+    onKeepAwake: (Boolean) -> Unit,
+    onDone: () -> Unit
+) {
+    var step by remember { mutableIntStateOf(1) }
+    var volume by remember { mutableFloatStateOf(0.8f) }
+    var keepAwake by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 24.dp)) {
+            for (i in 1..4) {
+                Box(
+                    modifier = Modifier
+                        .size(if (i == step) 28.dp else 6.dp, 6.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(if (i == step) palette.primary else palette.line)
+                )
+            }
+        }
+        if (step >= 2) {
+            Label("Étape $step sur 4", palette)
+        }
+        when (step) {
+            1 -> {
+                Text("GyroRider Horn", style = MaterialTheme.typography.headlineMedium)
+                Text(
+                    "Un klaxon simple pour monoroue électrique. Trois réglages rapides avant de rouler.",
+                    color = palette.muted
+                )
+            }
+            2 -> {
+                Text("Monte le volume", style = MaterialTheme.typography.headlineSmall)
+                Text(
+                    "Règle le volume du téléphone au maximum, puis ajuste le curseur de l'application " +
+                        "selon le bruit autour de toi.",
+                    color = palette.muted
+                )
+                Bubble(palette, alpha) {
+                    Text("Volume de l'application : ${(volume * 100).toInt()} %")
+                    Slider(
+                        value = volume,
+                        onValueChange = {
+                            volume = it
+                            horn.volume = it
+                        }
+                    )
+                }
+            }
+            3 -> {
+                Text("Associe ta télécommande", style = MaterialTheme.typography.headlineSmall)
+                Text(
+                    "Jumelle une télécommande Bluetooth dans les réglages du téléphone, fixe-la à ton gant " +
+                        "ou à ta veste, puis associe son bouton dans Réglages › Télécommande Bluetooth.",
+                    color = palette.muted
+                )
+            }
+            4 -> {
+                Text("Protège la batterie", style = MaterialTheme.typography.headlineSmall)
+                Text(
+                    "Active « Garder l'écran allumé » pour que l'appli reste prête. L'économiseur de batterie " +
+                        "peut toutefois l'interrompre.",
+                    color = palette.muted
+                )
+                Bubble(palette, alpha) {
+                    SwitchRow("Garder l'écran allumé", keepAwake, palette) {
+                        keepAwake = it
+                        onKeepAwake(it)
+                    }
+                }
+                Bubble(palette, alpha) {
+                    Text("Roule en sécurité", style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        "Ne touche pas au téléphone en roulant. Verrouille le bouton pour éviter les klaxons " +
+                            "par accident et respecte le code de la route.",
+                        color = palette.muted
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Button(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = { if (step < 4) step++ else onDone() }
+        ) { Text(if (step == 1) "Commencer" else if (step == 4) "Terminer" else "Suivant") }
+        if (step > 1) {
+            TextButton(modifier = Modifier.fillMaxWidth(), onClick = { step-- }) { Text("Retour") }
+        }
     }
 }
