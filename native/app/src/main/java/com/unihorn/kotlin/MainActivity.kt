@@ -11,6 +11,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -130,94 +132,85 @@ class MainActivity : ComponentActivity() {
                 soundVersion++
             }
         }
+        val compact = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
 
         Column(
-            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Bouton choisi : ${selected + 1}", modifier = Modifier.padding(top = 8.dp))
-            Text(
-                if (horn.hasCustom(selected)) "Son : importé" else "Son : par défaut",
-                modifier = Modifier.padding(top = 4.dp)
-            )
-            Row(
-                modifier = Modifier.padding(top = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Button(onClick = { picker.launch(arrayOf("audio/*")) }) { Text("Importer un son") }
-                OutlinedButton(onClick = {
+            Text("Bouton choisi : ${selected + 1} · ${if (horn.hasCustom(selected)) "son importé" else "son par défaut"}")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(contentPadding = compact, onClick = { picker.launch(arrayOf("audio/*")) }) {
+                    Text("Importer un son")
+                }
+                OutlinedButton(contentPadding = compact, onClick = {
                     horn.resetSound(selected)
                     status = "Son par défaut rétabli."
                     soundVersion++
                 }) { Text("Son par défaut") }
             }
-            Text(status, modifier = Modifier.padding(top = 8.dp))
+            if (status.isNotEmpty()) Text(status)
 
-            Text("Volume : ${(volume * 100).toInt()} %", modifier = Modifier.padding(top = 24.dp))
+            Text("Volume : ${(volume * 100).toInt()} %")
             Slider(
                 value = volume,
                 onValueChange = {
                     volume = it
                     horn.volume = it
                 },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp)
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
             )
 
-            Button(
-                modifier = Modifier.padding(top = 24.dp),
-                onClick = { horn.honk(horn.bigSlot) }
-            ) { Text("KLAXON") }
-            Text("Son du gros bouton : bouton ${horn.bigSlot + 1}", modifier = Modifier.padding(top = 8.dp))
-            OutlinedButton(onClick = { horn.bigSlot = selected }) { Text("Utiliser le bouton choisi") }
+            Button(onClick = { horn.honk(horn.bigSlot) }) { Text("KLAXON") }
+            Text("Son du gros bouton : bouton ${horn.bigSlot + 1}")
+            OutlinedButton(contentPadding = compact, onClick = { horn.bigSlot = selected }) {
+                Text("Utiliser le bouton choisi")
+            }
 
-            Text("Télécommande Bluetooth", modifier = Modifier.padding(top = 32.dp))
+            Text("Télécommande Bluetooth")
             val accessOn = accessibilityEnabled()
             Text(
                 if (accessOn) "Accessibilité : activée (écran éteint possible)"
-                else "Accessibilité : désactivée (nécessaire pour écran éteint)",
-                modifier = Modifier.padding(top = 4.dp)
+                else "Accessibilité : désactivée (nécessaire pour écran éteint)"
             )
             if (!accessOn) {
-                OutlinedButton(
-                    modifier = Modifier.padding(top = 4.dp),
-                    onClick = { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-                ) { Text("Ouvrir les réglages d'accessibilité") }
+                OutlinedButton(contentPadding = compact, onClick = {
+                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                }) { Text("Ouvrir les réglages d'accessibilité") }
             }
 
             for (slot in 0 until count) {
                 val key = remote.keyFor(slot)
-                val label = if (key < 0) "Aucun bouton appris"
+                val label = if (key < 0) "aucun bouton appris"
                 else KeyEvent.keyCodeToString(key).removePrefix("KEYCODE_")
                 val waiting = learningState.intValue == slot
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Bouton ${slot + 1}")
-                        Text(if (waiting) "Appuie sur une touche de la télécommande…" else label)
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        "Bouton ${slot + 1} : " + if (waiting) "appuie sur une touche…" else label
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        OutlinedButton(contentPadding = compact, onClick = { selected = slot }) {
+                            Text(if (selected == slot) "Son ✓" else "Son")
+                        }
+                        Button(contentPadding = compact, onClick = {
+                            selected = slot
+                            val next = if (waiting) -1 else slot
+                            remote.learningSlot = next
+                            learningState.intValue = next
+                        }) { Text(if (waiting) "Annuler" else "Apprendre") }
+                        TextButton(contentPadding = compact, onClick = {
+                            remote.clear(slot)
+                            soundVersion++
+                        }) { Text("Effacer") }
                     }
-                    OutlinedButton(onClick = { selected = slot }) {
-                        Text(if (selected == slot) "Son ✓" else "Son")
-                    }
-                    Button(onClick = {
-                        selected = slot
-                        val next = if (waiting) -1 else slot
-                        remote.learningSlot = next
-                        learningState.intValue = next
-                    }) { Text(if (waiting) "Annuler" else "Apprendre") }
-                    OutlinedButton(onClick = { remote.clear(slot); soundVersion++ }) { Text("Effacer") }
                 }
             }
             if (count < RemoteMap.MAX) {
-                OutlinedButton(
-                    modifier = Modifier.padding(top = 16.dp),
-                    onClick = {
-                        count = (count + 1).coerceAtMost(RemoteMap.MAX)
-                        remote.visibleCount = count
-                    }
-                ) { Text("Ajouter un bouton") }
+                OutlinedButton(contentPadding = compact, onClick = {
+                    count = (count + 1).coerceAtMost(RemoteMap.MAX)
+                    remote.visibleCount = count
+                }) { Text("Ajouter un bouton") }
             }
         }
     }
