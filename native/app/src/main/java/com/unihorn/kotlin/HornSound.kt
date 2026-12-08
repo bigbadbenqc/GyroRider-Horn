@@ -21,6 +21,9 @@ class HornSound(private val context: Context) {
     private var player: MediaPlayer? = null
     private var focusRequest: AudioFocusRequest? = null
 
+    /** Lecteurs déjà préparés par bouton : l'appui joue sans recharger le fichier. */
+    private val cache = HashMap<Int, MediaPlayer>()
+
     private val prefs = context.getSharedPreferences("horn", Context.MODE_PRIVATE)
 
     /** Volume du klaxon, de 0.0 à 1.0 ; mémorisé entre les lancements. */
@@ -100,6 +103,7 @@ class HornSound(private val context: Context) {
             val name = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
                 ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
             prefs.edit().putString("name$slot", name ?: "").apply()
+            invalidate(slot)
             customFile(slot).exists()
         } catch (e: Exception) {
             false
@@ -108,6 +112,7 @@ class HornSound(private val context: Context) {
 
     /** Supprime le son importé : le bouton revient au son par défaut. */
     fun resetSound(slot: Int) {
+        invalidate(slot)
         customFile(slot).delete()
         prefs.edit().remove("name$slot").apply()
     }
@@ -160,7 +165,7 @@ class HornSound(private val context: Context) {
     fun honk(slot: Int, loop: Boolean = false) {
         stop()
         requestFocus()
-        val p = createPlayer(slot)
+        val p = cachedPlayer(slot)
         if (p == null) {
             releaseFocus()
             return
@@ -169,7 +174,6 @@ class HornSound(private val context: Context) {
         p.setVolume(volume, volume)
         p.setOnCompletionListener {
             if (!loop) {
-                it.release()
                 if (player === it) {
                     player = null
                     onPlayingChanged?.invoke(false)
@@ -178,6 +182,7 @@ class HornSound(private val context: Context) {
             }
         }
         player = p
+        p.seekTo(0)
         p.start()
         if (vibration) vibrateOnce()
         onPlayingChanged?.invoke(true)
@@ -187,12 +192,47 @@ class HornSound(private val context: Context) {
     fun stop() {
         val wasPlaying = player != null
         player?.let {
-            try { it.stop() } catch (_: Exception) {}
-            it.release()
+            try {
+                it.pause()
+                it.seekTo(0)
+            } catch (_: Exception) {
+            }
         }
         player = null
         releaseFocus()
         if (wasPlaying) onPlayingChanged?.invoke(false)
+    }
+
+    /** Lecteur préparé du bouton, créé une seule fois puis gardé en mémoire. */
+    private fun cachedPlayer(slot: Int): MediaPlayer? =
+        cache[slot] ?: createPlayer(slot)?.also { cache[slot] = it }
+
+    /** Prépare à l'avance le son d'un bouton pour que le premier appui joue tout de suite. */
+    fun warm(slot: Int) {
+        cachedPlayer(slot)
+    }
+
+    /** Libère un lecteur après import ou retour au son par défaut. */
+    private fun invalidate(slot: Int) {
+        if (player != null && player === cache[slot]) stop()
+        cache.remove(slot)?.let {
+            try {
+                it.release()
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    /** Libère tous les lecteurs (à la fermeture de l'appli). */
+    fun releaseAll() {
+        stop()
+        cache.values.forEach {
+            try {
+                it.release()
+            } catch (_: Exception) {
+            }
+        }
+        cache.clear()
     }
 
     private fun vibrateOnce() {

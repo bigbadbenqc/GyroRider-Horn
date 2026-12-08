@@ -117,6 +117,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         horn = HornSound(this)
+        horn.warm(horn.bigSlot)
         remote = RemoteMap(this)
         look = AppearanceStore(this)
         Lang.load(this)
@@ -167,7 +168,7 @@ class MainActivity : ComponentActivity() {
                     if (honking.value && horn.flash) {
                         Box(
                             modifier = Modifier.fillMaxSize()
-                                .background(Color.White.copy(alpha = 0.35f))
+                                .background(palette.primary.copy(alpha = 0.55f))
                         )
                     }
                 }
@@ -183,7 +184,7 @@ class MainActivity : ComponentActivity() {
         if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0) {
             return super.dispatchKeyEvent(event)
         }
-        if (event.keyCode in VOLUME_KEYS) return super.dispatchKeyEvent(event)
+        if (event.keyCode in RemoteMap.RESERVED) return super.dispatchKeyEvent(event)
 
         val learning = remote.learningSlot
         if (learning >= 0) {
@@ -219,6 +220,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        horn.releaseAll()
         getSharedPreferences("horn_remote", MODE_PRIVATE)
             .unregisterOnSharedPreferenceChangeListener(remotePrefsListener)
         super.onDestroy()
