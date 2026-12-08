@@ -291,8 +291,7 @@ class MainActivity : ComponentActivity() {
                             .clickable {
                                 look.preset = name
                                 onAppearanceChanged()
-                            }
-                            .padding(if (chosen) 0.dp else 0.dp),
+                            },
                         contentAlignment = Alignment.Center
                     ) {
                         Box(
@@ -336,7 +335,6 @@ class MainActivity : ComponentActivity() {
                 },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
             )
-            Text(palette.fg.toString().let { "" })
         }
     }
 
