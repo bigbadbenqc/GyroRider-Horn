@@ -11,27 +11,28 @@ Branche : `native-kotlin` (créée depuis `main`). `main` reste l'application we
 
 ## Liste de parité (à cocher pendant le développement)
 
-- [ ] Écran principal : grand bouton klaxon, verrouillage du bouton
+- [x] Écran principal : grand bouton klaxon, verrouillage du bouton
 - [x] Son par défaut : klaxon de vélo, variantes grave et aiguë
 - [x] Import d'un son par bouton (fichier audio), retour au son par défaut
-- [ ] Son du gros bouton : choix entre les boutons 1 à 16
+- [x] Son du gros bouton : choix entre les boutons 1 à 16
 - [x] Volume réglable (0 à 100 %)
 - [x] Télécommande Bluetooth : 3 boutons par défaut, « Ajouter un bouton » jusqu'à 16
 - [x] Apprentissage des boutons de la télécommande (un bouton par son)
-- [ ] Mode boucle (un appui démarre, un autre arrête)
+- [x] Mode boucle (un appui démarre, un autre arrête)
 - [x] Service d'accessibilité pour klaxonner écran éteint (une activation dans les réglages Android)
 - [x] Session média : les boutons de la télécommande répondent même appli fermée
-- [ ] Vibration, flash, déclenchement par secousse (optionnel)
-- [ ] Écran allumé pendant l'utilisation
-- [ ] Apparence : 8 fonds, image personnelle, transparence de l'interface, assombrir le fond
-- [ ] Infos : pages « Rouler en sécurité » et guide d'installation en quatre étapes
-- [ ] Français et anglais
-- [ ] Journal de diagnostic (pour le support)
+- [x] Vibration, flash, déclenchement par secousse
+- [x] Écran allumé pendant l'utilisation
+- [x] Apparence : thème clair/sombre, 8 fonds, image personnelle, transparence, assombrir le fond
+- [x] Infos : guide de la télécommande, premier démarrage en quatre étapes, « Rouler en sécurité »
+- [x] Français et anglais (bouton EN/FR sur l'accueil)
+- [x] Journal de diagnostic : retiré, absent de l'interface de la version web
 
 ## État
 
 - Testé sur téléphone : klaxon avec focus audio, import de son, télécommande (apprentissage, 3 boutons, écran éteint) — OK.
-- À faire : sons et touches pour les boutons 4 à 16, bouton verrouillé, mode boucle, apparence, infos, langues, vibration, flash, secousse, écran allumé, journal.
+- Parité fonctionnelle codée (branche `native-kotlin`, build vert). À tester sur téléphone : écran principal, apparence, vibration, flash, secousse, écran allumé, langue EN, premier démarrage.
+- Fusion vers `main` : pas encore demandée ni approuvée.
 
 ## Architecture prévue
 
