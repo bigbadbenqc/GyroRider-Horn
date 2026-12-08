@@ -8,6 +8,8 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Bundle
+import androidx.compose.ui.text.style.TextOverflow
+import android.content.pm.ActivityInfo
 import android.provider.Settings
 import android.view.KeyEvent
 import android.view.WindowManager
@@ -97,7 +99,7 @@ private val GUIDE_TEXTS = listOf(
     "Le klaxon par télécommande marche écran éteint grâce à la session média de l'appli.",
 )
 
-private enum class Page { HOME, SETTINGS, SON, KLAXON, TELE, APPARENCE, INFOS }
+private enum class Page { HOME, SETTINGS, SON, KLAXON, TELE, GUIDE, APPARENCE, INFOS }
 
 class MainActivity : ComponentActivity() {
     private lateinit var horn: HornSound
@@ -132,6 +134,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         horn = HornSound(this)
         horn.warm(horn.bigSlot)
+        if (horn.portraitLock) requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         remote = RemoteMap(this)
         look = AppearanceStore(this)
         Lang.load(this)
@@ -274,6 +277,7 @@ class MainActivity : ComponentActivity() {
         var keepAwake by remember { mutableStateOf(horn.keepAwake) }
         var onboarded by remember { mutableStateOf(!horn.showIntro) }
         var showIntro by remember { mutableStateOf(horn.showIntro) }
+        var portrait by remember { mutableStateOf(horn.portraitLock) }
 
         val palette = look.current()
         val alpha = look.opacity / 100f
@@ -281,6 +285,7 @@ class MainActivity : ComponentActivity() {
         BackHandler(enabled = page != Page.HOME) {
             page = when (page) {
                 Page.SETTINGS -> Page.HOME
+                Page.GUIDE -> Page.TELE
                 else -> Page.SETTINGS
             }
         }
@@ -340,17 +345,20 @@ class MainActivity : ComponentActivity() {
                         Column(modifier = Modifier.fillMaxSize().padding(20.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                                 Box(
-                                    modifier = Modifier.size(52.dp).clip(CircleShape)
+                                    modifier = Modifier.size(44.dp).clip(CircleShape)
                                         .background(palette.surface).border(1.dp, palette.line, CircleShape),
                                     contentAlignment = Alignment.Center
-                                ) { LogoIcon(size = 30.dp, color = palette.primary) }
-                                Spacer(Modifier.width(12.dp))
+                                ) { LogoIcon(size = 26.dp, color = palette.primary) }
+                                Spacer(Modifier.width(10.dp))
                                 Text(
-                                    "GyroRider\nHorn",
-                                    style = MaterialTheme.typography.headlineSmall.copy(
+                                    "GyroRider Horn",
+                                    style = MaterialTheme.typography.titleMedium.copy(
                                         fontWeight = FontWeight.Bold,
-                                        lineHeight = 28.sp
+                                        fontSize = 17.sp
                                     ),
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f)
                                 )
                                 Surface(
@@ -445,6 +453,12 @@ class MainActivity : ComponentActivity() {
                         SwitchRow(Lang.tr("Introduction au démarrage"), showIntro, palette) {
                             showIntro = it
                             horn.showIntro = it
+                        }
+                        SwitchRow(Lang.tr("Figer en vertical"), portrait, palette) {
+                            portrait = it
+                            horn.portraitLock = it
+                            requestedOrientation = if (it) ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                            else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
                         }
                         TextButton(onClick = {
                             horn.showIntro = true
@@ -568,16 +582,25 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                Page.TELE -> {
-                    Header(Lang.tr("Télécommande Bluetooth")) { page = Page.SETTINGS }
+                Page.GUIDE -> {
+                    Header(Lang.tr("Guide de la télécommande")) { page = Page.TELE }
                     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                        Label(Lang.tr("Guide"), palette)
                         for (step in 1..4) {
                             Bubble(palette, alpha) {
                                 Text(Lang.tr(GUIDE_TITLES[step - 1]), style = MaterialTheme.typography.titleSmall)
                                 StepIllustration(step, palette)
                                 Text(Lang.tr(GUIDE_TEXTS[step - 1]), color = palette.muted)
                             }
+                        }
+                    }
+                }
+
+                Page.TELE -> {
+                    Header(Lang.tr("Télécommande Bluetooth")) { page = Page.SETTINGS }
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                        Label(Lang.tr("Guide"), palette)
+                        Bubble(palette, alpha, onClick = { page = Page.GUIDE }) {
+                            RowTitle(Lang.tr("Guide de la télécommande"), Lang.tr("Jumeler, apprendre, écran éteint"), palette)
                         }
                         Label(Lang.tr("Boutons"), palette)
                         val accessOn = accessibilityEnabled()

@@ -122,6 +122,7 @@ object Lang {
         "Installation" to "Installation",
         "Aide" to "Help",
         "Guide" to "Guide",
+        "Figer en vertical" to "Lock portrait",
         "Boutons" to "Buttons",
         "Prêt à rouler en quatre étapes" to "Ready to ride in four steps",
         "Un téléphone, du volume, et c'est parti." to "A phone, some volume, and you're off.",

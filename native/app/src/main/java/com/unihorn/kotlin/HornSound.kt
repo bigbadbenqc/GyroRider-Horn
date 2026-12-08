@@ -79,6 +79,11 @@ class HornSound(private val context: Context) {
         set(value) = prefs.edit().putBoolean("intro", value).apply()
 
     /** Déclenchement par secousse (le capteur est géré par l'activité). */
+    /** Figer l'écran en mode portrait. */
+    var portraitLock: Boolean
+        get() = prefs.getBoolean("portrait", false)
+        set(value) = prefs.edit().putBoolean("portrait", value).apply()
+
     var shake: Boolean
         get() = prefs.getBoolean("shake", false)
         set(value) = prefs.edit().putBoolean("shake", value).apply()
