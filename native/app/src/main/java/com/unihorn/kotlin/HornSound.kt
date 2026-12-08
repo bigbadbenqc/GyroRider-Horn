@@ -4,6 +4,8 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.media.MediaPlayer
 import android.net.Uri
 import java.io.File
@@ -43,6 +45,24 @@ class HornSound(private val context: Context) {
         set(value) = prefs.edit().putBoolean("locked", value).apply()
 
     val isPlaying: Boolean get() = player != null
+
+    /** Prévient l'écran quand le klaxon démarre ou s'arrête (pour le flash). */
+    var onPlayingChanged: ((Boolean) -> Unit)? = null
+
+    /** Vibration courte à chaque klaxon. */
+    var vibration: Boolean
+        get() = prefs.getBoolean("vib", true)
+        set(value) = prefs.edit().putBoolean("vib", value).apply()
+
+    /** Flash de l'écran pendant le klaxon. */
+    var flash: Boolean
+        get() = prefs.getBoolean("flash", false)
+        set(value) = prefs.edit().putBoolean("flash", value).apply()
+
+    /** Déclenchement par secousse (le capteur est géré par l'activité). */
+    var shake: Boolean
+        get() = prefs.getBoolean("shake", false)
+        set(value) = prefs.edit().putBoolean("shake", value).apply()
 
     /** Appui sur un bouton : klaxon simple, ou bascule en boucle si le mode boucle est actif. */
     fun press(slot: Int) {
@@ -127,22 +147,37 @@ class HornSound(private val context: Context) {
         p.setOnCompletionListener {
             if (!loop) {
                 it.release()
-                if (player === it) player = null
+                if (player === it) {
+                    player = null
+                    onPlayingChanged?.invoke(false)
+                }
                 releaseFocus()
             }
         }
         player = p
         p.start()
+        if (vibration) vibrateOnce()
+        onPlayingChanged?.invoke(true)
     }
 
     /** Arrête le klaxon et rend le focus audio à la musique. */
     fun stop() {
+        val wasPlaying = player != null
         player?.let {
             try { it.stop() } catch (_: Exception) {}
             it.release()
         }
         player = null
         releaseFocus()
+        if (wasPlaying) onPlayingChanged?.invoke(false)
+    }
+
+    private fun vibrateOnce() {
+        try {
+            val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator ?: return
+            vibrator.vibrate(VibrationEffect.createOneShot(25, VibrationEffect.DEFAULT_AMPLITUDE))
+        } catch (_: Exception) {
+        }
     }
 
     companion object {

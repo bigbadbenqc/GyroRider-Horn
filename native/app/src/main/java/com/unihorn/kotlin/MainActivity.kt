@@ -1,7 +1,12 @@
 package com.unihorn.kotlin
 
 import android.content.ComponentName
+import android.content.Context
 import android.content.SharedPreferences
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.os.Bundle
 import android.provider.Settings
 import android.view.KeyEvent
@@ -42,6 +47,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -54,6 +60,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
+import kotlin.math.sqrt
 
 private enum class Page { HOME, SETTINGS, SON, KLAXON, TELE, APPARENCE, INFOS }
 
@@ -71,6 +79,12 @@ class MainActivity : ComponentActivity() {
     /** Incrémenté à chaque changement d'apparence, pour refaire le thème. */
     private val lookTick = mutableIntStateOf(0)
 
+    /** Vrai pendant un klaxon : sert au flash d'écran. */
+    private val honking = mutableStateOf(false)
+
+    /** Détecteur de secousse, actif seulement si l'option est cochée et l'écran visible. */
+    private lateinit var shakeDetector: ShakeDetector
+
     /** Référence forte : SharedPreferences ne garde que des références faibles. */
     private val remotePrefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
         learningState.intValue = remote.learningSlot
@@ -83,6 +97,10 @@ class MainActivity : ComponentActivity() {
         remote = RemoteMap(this)
         look = AppearanceStore(this)
         learningState.intValue = remote.learningSlot
+        horn.onPlayingChanged = { honking.value = it }
+        shakeDetector = ShakeDetector(this) {
+            if (!horn.locked) horn.press(horn.bigSlot)
+        }
         getSharedPreferences("horn_remote", MODE_PRIVATE)
             .registerOnSharedPreferenceChangeListener(remotePrefsListener)
         HornMediaService.start(this)
@@ -90,6 +108,11 @@ class MainActivity : ComponentActivity() {
             lookTick.intValue
             val palette = look.current()
             val bitmap = remember(lookTick.intValue) { look.bitmap() }
+            SideEffect {
+                val controller = WindowCompat.getInsetsController(window, window.decorView)
+                controller.isAppearanceLightStatusBars = !look.dark
+                controller.isAppearanceLightNavigationBars = !look.dark
+            }
             MaterialTheme(colorScheme = schemeFor(palette, look.dark)) {
                 Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
                     if (bitmap != null) {
@@ -105,6 +128,12 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     Screen(onAppearanceChanged = { lookTick.intValue++ })
+                    if (honking.value && horn.flash) {
+                        Box(
+                            modifier = Modifier.fillMaxSize()
+                                .background(Color.White.copy(alpha = 0.35f))
+                        )
+                    }
                 }
             }
         }
@@ -130,6 +159,16 @@ class MainActivity : ComponentActivity() {
         val slot = remote.slotFor(event.keyCode) ?: return super.dispatchKeyEvent(event)
         horn.press(slot)
         return true
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (horn.shake) shakeDetector.start()
+    }
+
+    override fun onPause() {
+        shakeDetector.stop()
+        super.onPause()
     }
 
     override fun onStop() {
@@ -171,6 +210,9 @@ class MainActivity : ComponentActivity() {
         var dark by remember { mutableStateOf(look.dark) }
         var opacity by remember { mutableFloatStateOf(look.opacity.toFloat()) }
         var dim by remember { mutableFloatStateOf(look.dim.toFloat()) }
+        var vibration by remember { mutableStateOf(horn.vibration) }
+        var flash by remember { mutableStateOf(horn.flash) }
+        var shake by remember { mutableStateOf(horn.shake) }
 
         val palette = look.current()
         val alpha = look.opacity / 100f
@@ -339,28 +381,36 @@ class MainActivity : ComponentActivity() {
                     Header("Klaxon") { page = Page.SETTINGS }
                     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                         Bubble(palette, alpha) {
+                            SwitchRow("Vibration", vibration, palette) {
+                                vibration = it
+                                horn.vibration = it
+                            }
+                            SwitchRow("Flash de l'écran", flash, palette) {
+                                flash = it
+                                horn.flash = it
+                            }
                             SwitchRow("Boucle", loop, palette) {
                                 loop = it
                                 horn.loop = it
                                 horn.stop()
                             }
-                        }
-                        Bubble(palette, alpha) {
                             SwitchRow("Verrouillage", locked, palette) {
                                 locked = it
                                 horn.locked = it
                                 if (it) horn.stop()
                             }
+                            SwitchRow("Secouer pour klaxonner", shake, palette) {
+                                shake = it
+                                horn.shake = it
+                                if (it) shakeDetector.start() else shakeDetector.stop()
+                            }
                         }
                         Text(
-                            "Verrouillage : le grand bouton ne klaxonne plus tant qu'il est verrouillé.",
+                            "Verrouillage : le grand bouton ne klaxonne plus tant qu'il est verrouillé. " +
+                                "Secouer : deux secousses déclenchent le klaxon.",
                             color = palette.muted,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
                         )
-                        Label("À venir", palette)
-                        Bubble(palette, alpha) {
-                            Text("Vibration · Flash · Secousse", color = palette.muted)
-                        }
                     }
                 }
 
@@ -590,5 +640,51 @@ private fun ThemeButton(label: String, selected: Boolean, modifier: Modifier, on
         Button(onClick = onClick, modifier = modifier) { Text(label) }
     } else {
         OutlinedButton(onClick = onClick, modifier = modifier) { Text(label) }
+    }
+}
+
+/** Détecte deux secousses rapprochées du téléphone (même logique que la version web). */
+private class ShakeDetector(context: Context, private val onDoubleShake: () -> Unit) : SensorEventListener {
+    private val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+    private val accelerometer: Sensor? = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+    private var running = false
+    private var hits = 0
+    private var lastHit = 0L
+
+    fun start() {
+        if (running || accelerometer == null) return
+        sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_GAME)
+        running = true
+    }
+
+    fun stop() {
+        if (!running) return
+        sensorManager.unregisterListener(this)
+        running = false
+        hits = 0
+    }
+
+    override fun onSensorChanged(event: SensorEvent) {
+        val x = event.values[0]
+        val y = event.values[1]
+        val z = event.values[2]
+        val gForce = sqrt(x * x + y * y + z * z) / SensorManager.GRAVITY_EARTH
+        if (gForce < SHAKE_G) return
+        val now = System.currentTimeMillis()
+        if (now - lastHit < SHAKE_DEBOUNCE_MS) return
+        hits = if (now - lastHit < SHAKE_WINDOW_MS) hits + 1 else 1
+        lastHit = now
+        if (hits >= 2) {
+            hits = 0
+            onDoubleShake()
+        }
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+
+    private companion object {
+        const val SHAKE_G = 2.7f
+        const val SHAKE_DEBOUNCE_MS = 150L
+        const val SHAKE_WINDOW_MS = 1200L
     }
 }
