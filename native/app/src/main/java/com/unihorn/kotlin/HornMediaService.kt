@@ -44,7 +44,7 @@ class HornMediaService : Service() {
             }
 
             override fun onPlay() {
-                horn.honk(0)
+                horn.press(0)
             }
         })
         session.setPlaybackState(
@@ -80,12 +80,12 @@ class HornMediaService : Service() {
         }
         val slot = remote.slotFor(code)
         if (slot != null) {
-            horn.honk(slot)
+            horn.press(slot)
             return true
         }
         // Touche Play sans bouton appris : bouton 1.
         if (code == KeyEvent.KEYCODE_MEDIA_PLAY) {
-            horn.honk(0)
+            horn.press(0)
             return true
         }
         return false

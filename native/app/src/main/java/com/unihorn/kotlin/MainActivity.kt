@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -88,7 +89,7 @@ class MainActivity : ComponentActivity() {
             return true
         }
         val slot = remote.slotFor(event.keyCode) ?: return super.dispatchKeyEvent(event)
-        horn.honk(slot)
+        horn.press(slot)
         return true
     }
 
@@ -119,6 +120,8 @@ class MainActivity : ComponentActivity() {
         var volume by remember { mutableFloatStateOf(horn.volume) }
         var count by remember { mutableIntStateOf(remote.visibleCount) }
         var soundVersion by remember { mutableIntStateOf(0) }
+        var locked by remember { mutableStateOf(horn.locked) }
+        var loop by remember { mutableStateOf(horn.loop) }
 
         val picker = rememberLauncherForActivityResult(
             ActivityResultContracts.OpenDocument()
@@ -162,7 +165,25 @@ class MainActivity : ComponentActivity() {
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
             )
 
-            Button(onClick = { horn.honk(horn.bigSlot) }) { Text("KLAXON") }
+            Button(enabled = !locked, onClick = { horn.press(horn.bigSlot) }) {
+                Text(if (locked) "VERROUILLÉ" else "KLAXON")
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Verrouiller le bouton")
+                Switch(checked = locked, onCheckedChange = {
+                    locked = it
+                    horn.locked = it
+                    if (it) horn.stop()
+                })
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Jouer en boucle")
+                Switch(checked = loop, onCheckedChange = {
+                    loop = it
+                    horn.loop = it
+                    horn.stop()
+                })
+            }
             Text("Son du gros bouton : bouton ${horn.bigSlot + 1}")
             OutlinedButton(contentPadding = compact, onClick = { horn.bigSlot = selected }) {
                 Text("Utiliser le bouton choisi")

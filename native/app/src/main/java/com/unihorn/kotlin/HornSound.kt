@@ -32,6 +32,27 @@ class HornSound(private val context: Context) {
         get() = prefs.getInt("big", 0).coerceIn(0, 15)
         set(value) = prefs.edit().putInt("big", value.coerceIn(0, 15)).apply()
 
+    /** Mode boucle : un appui lance le klaxon en boucle, un autre appui l'arrête. */
+    var loop: Boolean
+        get() = prefs.getBoolean("loop", false)
+        set(value) = prefs.edit().putBoolean("loop", value).apply()
+
+    /** Bouton verrouillé : le gros bouton de l'écran ne klaxonne plus (évite les appuis accidentels). */
+    var locked: Boolean
+        get() = prefs.getBoolean("locked", false)
+        set(value) = prefs.edit().putBoolean("locked", value).apply()
+
+    val isPlaying: Boolean get() = player != null
+
+    /** Appui sur un bouton : klaxon simple, ou bascule en boucle si le mode boucle est actif. */
+    fun press(slot: Int) {
+        if (loop) {
+            if (isPlaying) stop() else honk(slot, loop = true)
+        } else {
+            honk(slot)
+        }
+    }
+
     fun hasCustom(slot: Int): Boolean = customFile(slot).exists()
 
     /** Copie le son choisi (fichier audio) pour ce bouton. Retourne false si la copie échoue. */

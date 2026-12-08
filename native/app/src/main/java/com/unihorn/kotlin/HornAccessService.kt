@@ -39,7 +39,7 @@ class HornAccessService : AccessibilityService() {
             return true
         }
         val slot = remote.slotFor(code) ?: return false
-        horn.honk(slot)
+        horn.press(slot)
         return true // consommée : pas de double klaxon avec l'appli au premier plan
     }
 
