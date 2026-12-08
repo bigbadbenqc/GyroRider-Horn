@@ -121,6 +121,8 @@ object Lang {
         "Aperçu de ta photo" to "Preview of your photo",
         "Installation" to "Installation",
         "Aide" to "Help",
+        "Guide" to "Guide",
+        "Boutons" to "Buttons",
         "Prêt à rouler en quatre étapes" to "Ready to ride in four steps",
         "Un téléphone, du volume, et c'est parti." to "A phone, some volume, and you're off.",
         "Fixe le téléphone" to "Mount the phone",
