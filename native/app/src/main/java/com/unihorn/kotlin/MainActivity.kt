@@ -480,7 +480,7 @@ class MainActivity : ComponentActivity() {
                                     style = MaterialTheme.typography.titleSmall
                                 )
                                 Text(
-                                    if (horn.hasCustom(slot)) Lang.tr("son importé") else Lang.tr("son par défaut"),
+                                    if (horn.hasCustom(slot)) horn.soundName(slot).ifEmpty { Lang.tr("son importé") } else Lang.tr("son par défaut"),
                                     color = palette.muted
                                 )
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -619,11 +619,27 @@ class MainActivity : ComponentActivity() {
 
                 Page.APPARENCE -> {
                     Header(Lang.tr("Apparence")) { page = Page.SETTINGS }
+                    val previewBitmap = remember(lookTick.intValue, page) { look.bitmap() }
                     Column(
                         modifier = Modifier.verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Label(Lang.tr("Thème"), palette)
+                        if (previewBitmap != null) {
+                            Box(modifier = Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(20.dp))) {
+                                Image(
+                                    bitmap = previewBitmap,
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                                Box(
+                                    modifier = Modifier.fillMaxSize()
+                                        .background(Color.Black.copy(alpha = dim / 100f))
+                                )
+                            }
+                            Text(Lang.tr("Aperçu de ta photo"), color = palette.muted)
+                        }
+                        Label(Lang.tr("Arrière-plan"), palette)
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             ThemeButton(Lang.tr("Sombre"), selected = dark, modifier = Modifier.weight(1f)) {
                                 dark = true
@@ -636,20 +652,18 @@ class MainActivity : ComponentActivity() {
                                 onAppearanceChanged()
                             }
                         }
-                        Label(Lang.tr("Fond"), palette)
+                        Label(Lang.tr("Couleur des bulles"), palette)
                         Presets.names.chunked(4).forEach { rowNames ->
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 rowNames.forEach { name ->
                                     val p = Presets.palette(name)
-                                    val chosen = !dark && look.preset == name
+                                    val chosen = look.preset == name
                                     Box(
                                         modifier = Modifier
                                             .size(72.dp)
                                             .clip(RoundedCornerShape(16.dp))
                                             .background(p.bg)
                                             .clickable {
-                                                dark = false
-                                                look.dark = false
                                                 look.preset = name
                                                 onAppearanceChanged()
                                             }
@@ -699,17 +713,64 @@ class MainActivity : ComponentActivity() {
 
                 Page.INFOS -> {
                     Header(Lang.tr("Infos")) { page = Page.SETTINGS }
-                    Bubble(palette, alpha, onClick = { page = Page.GUIDE }) {
-                        RowTitle(Lang.tr("Guide de la télécommande"), Lang.tr("Jumeler, apprendre, écran éteint"), palette)
-                    }
-                    Bubble(palette, alpha) {
-                        Text("GyroRider Horn", style = MaterialTheme.typography.titleSmall)
-                        Text(Lang.tr("Version") + " ${versionName()}", color = palette.muted)
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                        Label(Lang.tr("Installation"), palette)
                         Text(
-                            Lang.tr("Klaxon pour monoroue électrique. Une grande touche, jusqu'à 16 boutons ") +
-                                Lang.tr("avec une télécommande Bluetooth."),
-                            color = palette.muted
+                            Lang.tr("Prêt à rouler en quatre étapes"),
+                            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
                         )
+                        Text(
+                            Lang.tr("Un téléphone, du volume, et c'est parti."),
+                            color = palette.muted,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
+                        )
+                        InfoCard(1, Lang.tr("Fixe le téléphone"),
+                            Lang.tr("Place-le dans un support solide ou une poche zippée. Il ne doit jamais bouger pendant que tu roules."),
+                            palette, alpha)
+                        InfoCard(2, Lang.tr("Monte le volume"),
+                            Lang.tr("Règle le volume du téléphone au maximum, puis ajuste le curseur de l'application ") +
+                                Lang.tr("selon le bruit autour de toi."), palette, alpha)
+                        InfoCard(3, Lang.tr("Associe ta télécommande"),
+                            Lang.tr("Jumelle une télécommande Bluetooth dans les réglages du téléphone, fixe-la à ton gant ") +
+                                Lang.tr("ou à ta veste, puis associe son bouton dans Réglages › Télécommande Bluetooth."), palette, alpha)
+                        InfoCard(4, Lang.tr("Protège la batterie"),
+                            Lang.tr("Active « Garder l'écran allumé » dans Réglages. L'économiseur de batterie peut l'interrompre."),
+                            palette, alpha)
+                        Bubble(palette, alpha) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Pictogram(5, 22.dp, palette.primary)
+                                Text(Lang.tr("Roule en sécurité"), style = MaterialTheme.typography.titleSmall)
+                            }
+                            Text(
+                                Lang.tr("Ne touche pas au téléphone en roulant. Verrouille le bouton pour éviter les klaxons ") +
+                                    Lang.tr("par accident et respecte le code de la route."),
+                                color = palette.muted
+                            )
+                        }
+                        Bubble(palette, alpha) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Pictogram(6, 22.dp, palette.primary)
+                                Text(Lang.tr("Gratuit, sans compte"), style = MaterialTheme.typography.titleSmall)
+                            }
+                            Text(
+                                Lang.tr("Aucune donnée n'est envoyée. Ton son importé et tes réglages restent sur ton téléphone."),
+                                color = palette.muted
+                            )
+                        }
+                        Label(Lang.tr("Aide"), palette)
+                        Bubble(palette, alpha, onClick = { page = Page.GUIDE }) {
+                            RowTitle(Lang.tr("Guide de la télécommande"), Lang.tr("Jumeler, apprendre, écran éteint"), palette)
+                        }
+                        Bubble(palette, alpha) {
+                            Text("GyroRider Horn", style = MaterialTheme.typography.titleSmall)
+                            Text(Lang.tr("Version") + " ${versionName()}", color = palette.muted)
+                            Text(
+                                Lang.tr("Klaxon pour monoroue électrique. Une grande touche, jusqu'à 16 boutons ") +
+                                    Lang.tr("avec une télécommande Bluetooth."),
+                                color = palette.muted
+                            )
+                        }
                     }
                 }
             }
@@ -843,7 +904,14 @@ private class ShakeDetector(context: Context, private val onDoubleShake: () -> U
 }
 
 @Composable
-private fun GuideStep(number: Int, title: String, text: String, palette: Palette, alpha: Float) {
+private fun GuideStep(
+    number: Int,
+    title: String,
+    text: String,
+    palette: Palette,
+    alpha: Float,
+    icon: Int = intArrayOf(3, 7, 2, 1)[(number - 1).coerceIn(0, 3)]
+) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -855,15 +923,18 @@ private fun GuideStep(number: Int, title: String, text: String, palette: Palette
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Box(
-                modifier = Modifier.size(28.dp).clip(CircleShape).background(palette.surface2),
+                modifier = Modifier.size(44.dp).clip(CircleShape).background(palette.primary.copy(alpha = 0.16f)),
                 contentAlignment = Alignment.Center
-            ) {
-                Text("$number", style = MaterialTheme.typography.labelLarge)
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            ) { Pictogram(icon, 22.dp, palette.primary) }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(title, style = MaterialTheme.typography.titleSmall)
                 Text(text, color = palette.muted)
             }
+            Text(
+                "0$number",
+                style = MaterialTheme.typography.labelLarge,
+                color = palette.muted
+            )
         }
     }
 }
@@ -1049,5 +1120,21 @@ private fun IntroLogo() {
         ) {
             LogoIcon(size = 168.dp, color = Color(0xFFF5A524))
         }
+    }
+}
+
+/** Carte d'une étape d'installation : pictogramme, titre et texte (comme la version web). */
+@Composable
+private fun InfoCard(number: Int, title: String, text: String, palette: Palette, alpha: Float) {
+    Bubble(palette, alpha) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(
+                modifier = Modifier.size(44.dp).clip(CircleShape).background(palette.primary.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center
+            ) { Pictogram(number, 22.dp, palette.primary) }
+            Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            Text("0$number", color = palette.muted)
+        }
+        Text(text, color = palette.muted)
     }
 }

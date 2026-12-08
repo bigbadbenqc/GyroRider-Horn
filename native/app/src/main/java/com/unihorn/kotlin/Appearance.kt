@@ -29,8 +29,8 @@ object Presets {
     val names = listOf("default", "blanc", "sable", "sauge", "beige", "gris", "ardoise", "rose")
 
     private val table: Map<String, List<String>> = mapOf(
-        "default" to listOf("#F4F5F7", "#FFFFFF", "#E6E9EE", "#DDE1E7", "#1C1F24", "#6B7079", "#F5A524", "#9A5B00"),
-        "blanc" to listOf("#FFFFFF", "#FFFFFF", "#F4F5F7", "#E6E9EE", "#1C1F24", "#6B7079", "#F5A524", "#9A5B00"),
+        "default" to listOf("#FFFFFF", "#FFFFFF", "#E6E9EE", "#DDE1E7", "#1C1F24", "#6B7079", "#F5A524", "#9A5B00"),
+        "blanc" to listOf("#F4F5F7", "#FFFFFF", "#F4F5F7", "#E6E9EE", "#1C1F24", "#6B7079", "#F5A524", "#9A5B00"),
         "sable" to listOf("#F7F3EA", "#FFFFFF", "#EFE8D8", "#E4DDCD", "#1C1F24", "#6B7079", "#F5A524", "#9A5B00"),
         "sauge" to listOf("#E8F0EA", "#FFFFFF", "#D9E6DC", "#CFDDD2", "#1C1F24", "#6B7079", "#F5A524", "#9A5B00"),
         "beige" to listOf("#F3ECE2", "#FFFFFF", "#E8DCCB", "#E2D6C4", "#1C1F24", "#6B7079", "#F5A524", "#9A5B00"),
@@ -81,7 +81,11 @@ class AppearanceStore(context: Context) {
         set(value) = prefs.edit().putInt("dim", value.coerceIn(0, 80)).apply()
 
     /** Palette réellement affichée : thème sombre, sinon fond choisi. */
-    fun current(): Palette = if (dark) Presets.dark else Presets.palette(preset)
+    fun current(): Palette {
+        if (dark) return Presets.dark
+        // Clair : le fond est neutre, la couleur choisie colore les bulles.
+        return Presets.palette(preset).copy(bg = Color(0xFFF4F5F7), surface = Presets.palette(preset).bg)
+    }
 
     private fun imageFile(): File = File(appContext.filesDir, "bg_image")
 
