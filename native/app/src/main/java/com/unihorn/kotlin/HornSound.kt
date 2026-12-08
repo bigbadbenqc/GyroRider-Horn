@@ -70,6 +70,11 @@ class HornSound(private val context: Context) {
         get() = prefs.getBoolean("onboarded", false)
         set(value) = prefs.edit().putBoolean("onboarded", value).apply()
 
+    /** Affiche l'introduction au démarrage ; désactivée une fois terminée, réactivable dans les réglages. */
+    var showIntro: Boolean
+        get() = prefs.getBoolean("intro", true)
+        set(value) = prefs.edit().putBoolean("intro", value).apply()
+
     /** Déclenchement par secousse (le capteur est géré par l'activité). */
     var shake: Boolean
         get() = prefs.getBoolean("shake", false)

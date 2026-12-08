@@ -256,7 +256,8 @@ class MainActivity : ComponentActivity() {
         var flash by remember { mutableStateOf(horn.flash) }
         var shake by remember { mutableStateOf(horn.shake) }
         var keepAwake by remember { mutableStateOf(horn.keepAwake) }
-        var onboarded by remember { mutableStateOf(horn.onboarded) }
+        var onboarded by remember { mutableStateOf(!horn.showIntro) }
+        var showIntro by remember { mutableStateOf(horn.showIntro) }
 
         val palette = look.current()
         val alpha = look.opacity / 100f
@@ -300,7 +301,7 @@ class MainActivity : ComponentActivity() {
                     .padding(horizontal = 20.dp, vertical = 16.dp)
             ) {
                 OnboardingPage(horn, palette, alpha, onKeepAwake = { keepAwake = it; horn.keepAwake = it; applyKeepAwake(it) }) {
-                    horn.onboarded = true
+                    horn.showIntro = false
                     onboarded = true
                 }
             }
@@ -424,6 +425,18 @@ class MainActivity : ComponentActivity() {
 
                 Page.SETTINGS -> {
                     Header(Lang.tr("Réglages")) { page = Page.HOME }
+                    Label(Lang.tr("Préférences"), palette)
+                    Bubble(palette, alpha) {
+                        SwitchRow(Lang.tr("Introduction au démarrage"), showIntro, palette) {
+                            showIntro = it
+                            horn.showIntro = it
+                        }
+                        TextButton(onClick = {
+                            horn.showIntro = true
+                            showIntro = true
+                            onboarded = false
+                        }) { Text(Lang.tr("Revoir l'introduction")) }
+                    }
                     Bubble(palette, alpha, onClick = { page = Page.SON }) {
                         RowTitle(Lang.tr("Son"), Lang.tr("Sons du bouton, import, volume"), palette)
                     }
@@ -853,7 +866,16 @@ private fun GuideStep(number: Int, title: String, text: String, palette: Palette
     }
 }
 
-/** Premier démarrage : bienvenue, volume, télécommande, batterie (textes de la maquette). */
+/** Une ligne de liste avec une puce (utilisée dans l'introduction). */
+@Composable
+private fun FeatureLine(text: String, palette: Palette) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(palette.primary))
+        Text(text)
+    }
+}
+
+/** Premier démarrage : bienvenue, volume, télécommande, batterie et sécurité. */
 @Composable
 private fun OnboardingPage(
     horn: HornSound,
@@ -863,12 +885,12 @@ private fun OnboardingPage(
     onDone: () -> Unit
 ) {
     var step by remember { mutableIntStateOf(1) }
-    var volume by remember { mutableFloatStateOf(0.8f) }
-    var keepAwake by remember { mutableStateOf(false) }
+    var volume by remember { mutableFloatStateOf(horn.volume) }
+    var keepAwake by remember { mutableStateOf(horn.keepAwake) }
 
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 24.dp)) {
             for (i in 1..4) {
@@ -886,9 +908,9 @@ private fun OnboardingPage(
         when (step) {
             1 -> {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(top = 40.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(20.dp)
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Box(
                         modifier = Modifier.size(96.dp).clip(RoundedCornerShape(24.dp))
@@ -905,6 +927,11 @@ private fun OnboardingPage(
                         color = palette.muted,
                         textAlign = TextAlign.Center
                     )
+                }
+                Bubble(palette, alpha) {
+                    FeatureLine(Lang.tr("Un gros bouton pour klaxonner"), palette)
+                    FeatureLine(Lang.tr("Jusqu'à 16 boutons avec une télécommande"), palette)
+                    FeatureLine(Lang.tr("Verrouillage pour éviter les klaxons accidentels"), palette)
                 }
             }
             2 -> {
@@ -923,6 +950,7 @@ private fun OnboardingPage(
                             horn.volume = it
                         }
                     )
+                    OutlinedButton(onClick = { horn.press(horn.bigSlot) }) { Text(Lang.tr("Tester le klaxon")) }
                 }
             }
             3 -> {
@@ -932,6 +960,10 @@ private fun OnboardingPage(
                         Lang.tr("ou à ta veste, puis associe son bouton dans Réglages › Télécommande Bluetooth."),
                     color = palette.muted
                 )
+                GuideStep(1, Lang.tr("Jumeler la télécommande"), Lang.tr("Dans les réglages Bluetooth du téléphone, associe la télécommande."), palette, alpha)
+                GuideStep(2, Lang.tr("Apprendre un bouton"), Lang.tr("Touche « Apprendre », puis appuie sur le bouton de la télécommande."), palette, alpha)
+                GuideStep(3, Lang.tr("Tester le klaxon"), Lang.tr("Appuie sur le bouton appris pour vérifier le son."), palette, alpha)
+                GuideStep(4, Lang.tr("Écran éteint"), Lang.tr("Le klaxon par télécommande marche écran éteint grâce à la session média de l'appli."), palette, alpha)
             }
             4 -> {
                 Text(Lang.tr("Protège la batterie"), style = MaterialTheme.typography.headlineSmall)
