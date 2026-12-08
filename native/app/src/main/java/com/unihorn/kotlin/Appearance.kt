@@ -5,13 +5,14 @@ import android.graphics.BitmapFactory
 import android.graphics.Color as AndroidColor
 import android.net.Uri
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import java.io.File
 
-/** Couleurs d'un fond : même palette que la version web. */
+/** Couleurs d'un fond : même palette que la version web et la maquette. */
 data class Palette(
     val bg: Color,
     val surface: Color,
@@ -24,11 +25,12 @@ data class Palette(
 )
 
 object Presets {
-    val names = listOf("default", "dark", "sable", "sauge", "beige", "gris", "ardoise", "rose")
+    /** Fonds proposés en thème clair, dans l'ordre de la maquette. */
+    val names = listOf("default", "blanc", "sable", "sauge", "beige", "gris", "ardoise", "rose")
 
     private val table: Map<String, List<String>> = mapOf(
         "default" to listOf("#F4F5F7", "#FFFFFF", "#E6E9EE", "#DDE1E7", "#1C1F24", "#6B7079", "#F5A524", "#9A5B00"),
-        "dark" to listOf("#17191D", "#22252B", "#2A2E35", "#2F333A", "#E9EAEC", "#8A8F98", "#F5A524", "#F5A524"),
+        "blanc" to listOf("#FFFFFF", "#FFFFFF", "#F4F5F7", "#E6E9EE", "#1C1F24", "#6B7079", "#F5A524", "#9A5B00"),
         "sable" to listOf("#F7F3EA", "#FFFFFF", "#EFE8D8", "#E4DDCD", "#1C1F24", "#6B7079", "#F5A524", "#9A5B00"),
         "sauge" to listOf("#E8F0EA", "#FFFFFF", "#D9E6DC", "#CFDDD2", "#1C1F24", "#6B7079", "#F5A524", "#9A5B00"),
         "beige" to listOf("#F3ECE2", "#FFFFFF", "#E8DCCB", "#E2D6C4", "#1C1F24", "#6B7079", "#F5A524", "#9A5B00"),
@@ -37,13 +39,25 @@ object Presets {
         "rose" to listOf("#F6EEF0", "#FFFFFF", "#EEDDE2", "#E7D3D9", "#1C1F24", "#6B7079", "#F5A524", "#9A5B00"),
     )
 
+    /** Thème sombre (indépendant des fonds clairs). */
+    val dark = Palette(
+        bg = Color(0xFF17191D),
+        surface = Color(0xFF22252B),
+        surface2 = Color(0xFF2A2E35),
+        line = Color(0xFF2F333A),
+        fg = Color(0xFFE9EAEC),
+        muted = Color(0xFF8A8F98),
+        primary = Color(0xFFF5A524),
+        primaryInk = Color(0xFF1C1F24),
+    )
+
     fun palette(name: String): Palette {
         val c = (table[name] ?: table.getValue("default")).map { Color(AndroidColor.parseColor(it)) }
         return Palette(c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7])
     }
 }
 
-/** Réglages d'apparence mémorisés : fond, transparence des panneaux, assombrissement, image. */
+/** Réglages d'apparence mémorisés : thème, fond, transparence des bulles, assombrissement, photo. */
 class AppearanceStore(context: Context) {
     private val appContext = context.applicationContext
     private val prefs = appContext.getSharedPreferences("horn_appearance", Context.MODE_PRIVATE)
@@ -52,15 +66,22 @@ class AppearanceStore(context: Context) {
         get() = prefs.getString("preset", "default") ?: "default"
         set(value) = prefs.edit().putString("preset", value).apply()
 
-    /** Transparence des panneaux, de 35 % à 100 %. */
+    var dark: Boolean
+        get() = prefs.getBoolean("dark", false)
+        set(value) = prefs.edit().putBoolean("dark", value).apply()
+
+    /** Opacité des bulles, de 60 % à 100 % (défaut 85 % comme la maquette). */
     var opacity: Int
-        get() = prefs.getInt("opacity", 92).coerceIn(85, 100)
-        set(value) = prefs.edit().putInt("opacity", value.coerceIn(85, 100)).apply()
+        get() = prefs.getInt("opacity", 85).coerceIn(60, 100)
+        set(value) = prefs.edit().putInt("opacity", value.coerceIn(60, 100)).apply()
 
     /** Assombrissement de la photo de fond, de 0 % à 80 %. */
     var dim: Int
         get() = prefs.getInt("dim", 0).coerceIn(0, 80)
         set(value) = prefs.edit().putInt("dim", value.coerceIn(0, 80)).apply()
+
+    /** Palette réellement affichée : thème sombre, sinon fond choisi. */
+    fun current(): Palette = if (dark) Presets.dark else Presets.palette(preset)
 
     private fun imageFile(): File = File(appContext.filesDir, "bg_image")
 
@@ -85,15 +106,14 @@ class AppearanceStore(context: Context) {
         else BitmapFactory.decodeFile(imageFile().absolutePath)?.asImageBitmap()
 }
 
-/** Thème Material 3 construit à partir de la palette choisie. */
-fun schemeFor(p: Palette): ColorScheme = lightColorScheme(
-    primary = p.primary,
-    onPrimary = p.primaryInk,
-    background = p.bg,
-    onBackground = p.fg,
-    surface = p.surface,
-    onSurface = p.fg,
-    surfaceVariant = p.surface2,
-    onSurfaceVariant = p.muted,
-    outline = p.line,
-)
+/** Thème Material 3 construit à partir de la palette affichée. */
+fun schemeFor(p: Palette, dark: Boolean): ColorScheme =
+    if (dark) darkColorScheme(
+        primary = p.primary, onPrimary = p.primaryInk, background = p.bg, onBackground = p.fg,
+        surface = p.surface, onSurface = p.fg, surfaceVariant = p.surface2,
+        onSurfaceVariant = p.muted, outline = p.line,
+    ) else lightColorScheme(
+        primary = p.primary, onPrimary = p.primaryInk, background = p.bg, onBackground = p.fg,
+        surface = p.surface, onSurface = p.fg, surfaceVariant = p.surface2,
+        onSurfaceVariant = p.muted, outline = p.line,
+    )

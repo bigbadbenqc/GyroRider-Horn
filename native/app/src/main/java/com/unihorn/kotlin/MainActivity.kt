@@ -1,26 +1,35 @@
 package com.unihorn.kotlin
 
 import android.content.ComponentName
-import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.provider.Settings
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -46,6 +55,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+
+private enum class Page { HOME, SETTINGS, SON, KLAXON, TELE, APPARENCE, INFOS }
 
 class MainActivity : ComponentActivity() {
     private lateinit var horn: HornSound
@@ -78,9 +89,9 @@ class MainActivity : ComponentActivity() {
         HornMediaService.start(this)
         setContent {
             lookTick.intValue
-            val palette = Presets.palette(look.preset)
+            val palette = look.current()
             val bitmap = remember(lookTick.intValue) { look.bitmap() }
-            MaterialTheme(colorScheme = schemeFor(palette)) {
+            MaterialTheme(colorScheme = schemeFor(palette, look.dark)) {
                 Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
                     if (bitmap != null) {
                         Image(
@@ -94,13 +105,7 @@ class MainActivity : ComponentActivity() {
                                 .background(Color.Black.copy(alpha = look.dim / 100f))
                         )
                     }
-                    Surface(
-                        modifier = Modifier.fillMaxSize().padding(top = 24.dp),
-                        color = palette.surface.copy(alpha = look.opacity / 100f),
-                        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-                    ) {
-                        Screen(onAppearanceChanged = { lookTick.intValue++ })
-                    }
+                    Screen(onAppearanceChanged = { lookTick.intValue++ })
                 }
             }
         }
@@ -146,19 +151,34 @@ class MainActivity : ComponentActivity() {
         return enabled.contains(ComponentName(this, HornAccessService::class.java).flattenToString())
     }
 
+    private fun versionName(): String = try {
+        packageManager.getPackageInfo(packageName, 0).versionName ?: "?"
+    } catch (e: Exception) {
+        "?"
+    }
+
     @Composable
     private fun Screen(onAppearanceChanged: () -> Unit) {
         // Lire la valeur rend cet écran sensible aux changements de la télécommande.
         remoteTick.intValue
-        var selected by remember { mutableIntStateOf(0) }
+        var page by remember { mutableStateOf(Page.HOME) }
         var status by remember { mutableStateOf("") }
+        var selected by remember { mutableIntStateOf(0) }
+        var soundTick by remember { mutableIntStateOf(0) }
         var volume by remember { mutableFloatStateOf(horn.volume) }
         var count by remember { mutableIntStateOf(remote.visibleCount) }
-        var soundVersion by remember { mutableIntStateOf(0) }
         var locked by remember { mutableStateOf(horn.locked) }
         var loop by remember { mutableStateOf(horn.loop) }
+        var dark by remember { mutableStateOf(look.dark) }
         var opacity by remember { mutableFloatStateOf(look.opacity.toFloat()) }
         var dim by remember { mutableFloatStateOf(look.dim.toFloat()) }
+
+        val palette = look.current()
+        val alpha = look.opacity / 100f
+
+        BackHandler(enabled = page != Page.HOME) {
+            page = if (page == Page.SETTINGS) Page.HOME else Page.SETTINGS
+        }
 
         val picker = rememberLauncherForActivityResult(
             ActivityResultContracts.OpenDocument()
@@ -169,14 +189,14 @@ class MainActivity : ComponentActivity() {
                 } else {
                     "Import impossible."
                 }
-                soundVersion++
+                soundTick++
             }
         }
         val imagePicker = rememberLauncherForActivityResult(
             ActivityResultContracts.OpenDocument()
         ) { uri ->
             if (uri != null) {
-                if (look.importImage(this, uri)) {
+                if (look.importImage(this@MainActivity, uri)) {
                     status = "Photo de fond appliquée."
                     onAppearanceChanged()
                 } else {
@@ -184,157 +204,309 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-        val compact = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp)
-        val palette = Presets.palette(look.preset)
 
         Column(
-            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 16.dp)
         ) {
-            Text("Bouton choisi : ${selected + 1} · ${if (horn.hasCustom(selected)) "son importé" else "son par défaut"}")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(contentPadding = compact, onClick = { picker.launch(arrayOf("audio/*")) }) {
-                    Text("Importer un son")
-                }
-                OutlinedButton(contentPadding = compact, onClick = {
-                    horn.resetSound(selected)
-                    status = "Son par défaut rétabli."
-                    soundVersion++
-                }) { Text("Son par défaut") }
-            }
-            if (status.isNotEmpty()) Text(status)
-
-            Text("Volume : ${(volume * 100).toInt()} %")
-            Slider(
-                value = volume,
-                onValueChange = {
-                    volume = it
-                    horn.volume = it
-                },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-            )
-
-            Button(enabled = !locked, onClick = { horn.press(horn.bigSlot) }) {
-                Text(if (locked) "VERROUILLÉ" else "KLAXON")
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Verrouiller le bouton")
-                Switch(checked = locked, onCheckedChange = {
-                    locked = it
-                    horn.locked = it
-                    if (it) horn.stop()
-                })
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Jouer en boucle")
-                Switch(checked = loop, onCheckedChange = {
-                    loop = it
-                    horn.loop = it
-                    horn.stop()
-                })
-            }
-            Text("Son du gros bouton : bouton ${horn.bigSlot + 1}")
-            OutlinedButton(contentPadding = compact, onClick = { horn.bigSlot = selected }) {
-                Text("Utiliser le bouton choisi")
-            }
-
-            Text("Télécommande Bluetooth")
-            val accessOn = accessibilityEnabled()
-            Text(
-                if (accessOn) "Accessibilité : activée (secours)"
-                else "Accessibilité : non utilisée (la session média suffit)"
-            )
-            for (slot in 0 until count) {
-                val key = remote.keyFor(slot)
-                val label = if (key < 0) "aucun bouton appris"
-                else KeyEvent.keyCodeToString(key).removePrefix("KEYCODE_")
-                val waiting = learningState.intValue == slot
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        "Bouton ${slot + 1} : " + if (waiting) "appuie sur une touche…" else label
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        OutlinedButton(contentPadding = compact, onClick = { selected = slot }) {
-                            Text(if (selected == slot) "Son ✓" else "Son")
+            when (page) {
+                Page.HOME -> {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            "GyroRider Horn",
+                            style = MaterialTheme.typography.headlineSmall,
+                            modifier = Modifier.weight(1f)
+                        )
+                        OutlinedButton(onClick = { page = Page.SETTINGS }) { Text("Réglages") }
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Box(modifier = Modifier.size(280.dp), contentAlignment = Alignment.Center) {
+                        Box(
+                            modifier = Modifier.size(280.dp).clip(CircleShape)
+                                .background(palette.primary.copy(alpha = 0.18f))
+                        )
+                        Box(
+                            modifier = Modifier.size(230.dp).clip(CircleShape)
+                                .background(palette.primary)
+                                .clickable(enabled = !locked) { horn.press(horn.bigSlot) },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                if (locked) "VERROUILLÉ" else "KLAXON",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = palette.primaryInk
+                            )
                         }
-                        Button(contentPadding = compact, onClick = {
-                            selected = slot
-                            val next = if (waiting) -1 else slot
-                            remote.learningSlot = next
-                            learningState.intValue = next
-                        }) { Text(if (waiting) "Annuler" else "Apprendre") }
-                        TextButton(contentPadding = compact, onClick = {
-                            remote.clear(slot)
-                            soundVersion++
-                        }) { Text("Effacer") }
+                    }
+                    Spacer(Modifier.height(28.dp))
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = palette.surface.copy(alpha = alpha),
+                        border = BorderStroke(1.dp, palette.line),
+                        modifier = Modifier.clickable {
+                            locked = !locked
+                            horn.locked = locked
+                            if (locked) horn.stop()
+                        }
+                    ) {
+                        Text(
+                            if (locked) "Bouton verrouillé" else "Bouton déverrouillé",
+                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                }
+
+                Page.SETTINGS -> {
+                    Header("Réglages") { page = Page.HOME }
+                    Bubble(palette, alpha, onClick = { page = Page.SON }) {
+                        RowTitle("Son", "Sons du bouton, import, volume", palette)
+                    }
+                    Bubble(palette, alpha, onClick = { page = Page.KLAXON }) {
+                        RowTitle("Klaxon", "Boucle, verrouillage", palette)
+                    }
+                    Bubble(palette, alpha, onClick = { page = Page.TELE }) {
+                        RowTitle("Télécommande Bluetooth", "Association et klaxon écran éteint", palette)
+                    }
+                    Bubble(palette, alpha, onClick = { page = Page.APPARENCE }) {
+                        RowTitle("Apparence", "Fond, couleurs, transparence", palette)
+                    }
+                    Bubble(palette, alpha, onClick = { page = Page.INFOS }) {
+                        RowTitle("Infos", "Version et aide", palette)
                     }
                 }
-            }
-            if (count < RemoteMap.MAX) {
-                OutlinedButton(contentPadding = compact, onClick = {
-                    count = (count + 1).coerceAtMost(RemoteMap.MAX)
-                    remote.visibleCount = count
-                }) { Text("Ajouter un bouton") }
-            }
 
-            Text("Apparence", modifier = Modifier.padding(top = 16.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Presets.names.forEach { name ->
-                    val p = Presets.palette(name)
-                    val chosen = look.preset == name
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(p.bg)
-                            .clickable {
-                                look.preset = name
-                                onAppearanceChanged()
-                            },
-                        contentAlignment = Alignment.Center
+                Page.SON -> {
+                    Header("Son") { page = Page.SETTINGS }
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                        Bubble(palette, alpha) {
+                            Text("Volume : ${(volume * 100).toInt()} %")
+                            Slider(
+                                value = volume,
+                                onValueChange = {
+                                    volume = it
+                                    horn.volume = it
+                                }
+                            )
+                        }
+                        Label("Sons des boutons", palette)
+                        // Lire soundTick rend la liste sensible aux imports et réinitialisations.
+                        soundTick
+                        for (slot in 0 until count) {
+                            Bubble(palette, alpha) {
+                                Text(
+                                    "Bouton ${slot + 1}" +
+                                        if (horn.bigSlot == slot) " · gros bouton" else "",
+                                    style = MaterialTheme.typography.titleSmall
+                                )
+                                Text(
+                                    if (horn.hasCustom(slot)) "son importé" else "son par défaut",
+                                    color = palette.muted
+                                )
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Button(
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                        onClick = {
+                                            selected = slot
+                                            picker.launch(arrayOf("audio/*"))
+                                        }
+                                    ) { Text("Importer") }
+                                    OutlinedButton(
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                        onClick = {
+                                            horn.resetSound(slot)
+                                            status = "Son par défaut rétabli."
+                                            soundTick++
+                                        }
+                                    ) { Text("Défaut") }
+                                    OutlinedButton(
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                        onClick = {
+                                            horn.bigSlot = slot
+                                            soundTick++
+                                        }
+                                    ) { Text("Gros bouton") }
+                                }
+                            }
+                        }
+                        if (status.isNotEmpty()) Text(status, modifier = Modifier.padding(top = 8.dp))
+                    }
+                }
+
+                Page.KLAXON -> {
+                    Header("Klaxon") { page = Page.SETTINGS }
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                        Bubble(palette, alpha) {
+                            SwitchRow("Boucle", loop, palette) {
+                                loop = it
+                                horn.loop = it
+                                horn.stop()
+                            }
+                        }
+                        Bubble(palette, alpha) {
+                            SwitchRow("Verrouillage", locked, palette) {
+                                locked = it
+                                horn.locked = it
+                                if (it) horn.stop()
+                            }
+                        }
+                        Text(
+                            "Verrouillage : le grand bouton ne klaxonne plus tant qu'il est verrouillé.",
+                            color = palette.muted,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
+                        )
+                        Label("À venir", palette)
+                        Bubble(palette, alpha) {
+                            Text("Vibration · Flash · Secousse", color = palette.muted)
+                        }
+                    }
+                }
+
+                Page.TELE -> {
+                    Header("Télécommande Bluetooth") { page = Page.SETTINGS }
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                        val accessOn = accessibilityEnabled()
+                        Text(
+                            if (accessOn) "Accessibilité : activée (secours)"
+                            else "Accessibilité : non utilisée (la session média suffit)",
+                            color = palette.muted,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
+                        )
+                        for (slot in 0 until count) {
+                            val key = remote.keyFor(slot)
+                            val label = if (key < 0) "aucun bouton appris"
+                            else KeyEvent.keyCodeToString(key).removePrefix("KEYCODE_")
+                            val waiting = learningState.intValue == slot
+                            Bubble(palette, alpha) {
+                                Text(
+                                    "Bouton ${slot + 1}",
+                                    style = MaterialTheme.typography.titleSmall
+                                )
+                                Text(if (waiting) "appuie sur une touche…" else label, color = palette.muted)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Button(
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                        onClick = {
+                                            val next = if (waiting) -1 else slot
+                                            remote.learningSlot = next
+                                            learningState.intValue = next
+                                        }
+                                    ) { Text(if (waiting) "Annuler" else "Apprendre") }
+                                    TextButton(
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                        onClick = { remote.clear(slot) }
+                                    ) { Text("Effacer") }
+                                }
+                            }
+                        }
+                        if (count < RemoteMap.MAX) {
+                            OutlinedButton(
+                                modifier = Modifier.padding(top = 8.dp),
+                                onClick = {
+                                    count = (count + 1).coerceAtMost(RemoteMap.MAX)
+                                    remote.visibleCount = count
+                                }
+                            ) { Text("Ajouter un bouton") }
+                        }
+                    }
+                }
+
+                Page.APPARENCE -> {
+                    Header("Apparence") { page = Page.SETTINGS }
+                    Column(
+                        modifier = Modifier.verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(if (chosen) 18.dp else 14.dp)
-                                .clip(CircleShape)
-                                .background(p.primary)
+                        Label("Thème", palette)
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            ThemeButton("Sombre", selected = dark, modifier = Modifier.weight(1f)) {
+                                dark = true
+                                look.dark = true
+                                onAppearanceChanged()
+                            }
+                            ThemeButton("Clair", selected = !dark, modifier = Modifier.weight(1f)) {
+                                dark = false
+                                look.dark = false
+                                onAppearanceChanged()
+                            }
+                        }
+                        Label("Fond", palette)
+                        Presets.names.chunked(4).forEach { rowNames ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                rowNames.forEach { name ->
+                                    val p = Presets.palette(name)
+                                    val chosen = !dark && look.preset == name
+                                    Box(
+                                        modifier = Modifier
+                                            .size(72.dp)
+                                            .clip(RoundedCornerShape(16.dp))
+                                            .background(p.bg)
+                                            .clickable {
+                                                dark = false
+                                                look.dark = false
+                                                look.preset = name
+                                                onAppearanceChanged()
+                                            }
+                                            .then(
+                                                if (chosen) Modifier.border(2.dp, palette.primary, RoundedCornerShape(16.dp))
+                                                else Modifier.border(1.dp, palette.line, RoundedCornerShape(16.dp))
+                                            )
+                                    )
+                                }
+                            }
+                        }
+                        OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = {
+                            imagePicker.launch(arrayOf("image/*"))
+                        }) { Text("Ajouter une image") }
+                        if (look.hasImage()) {
+                            TextButton(onClick = {
+                                look.removeImage()
+                                status = "Photo retirée."
+                                onAppearanceChanged()
+                            }) { Text("Retirer la photo") }
+                        }
+                        if (status.isNotEmpty()) Text(status, color = palette.muted)
+                        Bubble(palette, alpha) {
+                            Text("Opacité des bulles : ${opacity.toInt()} %")
+                            Slider(
+                                value = opacity,
+                                valueRange = 60f..100f,
+                                onValueChange = {
+                                    opacity = it
+                                    look.opacity = it.toInt()
+                                    onAppearanceChanged()
+                                }
+                            )
+                            Text("Assombrir le fond : ${dim.toInt()} %")
+                            Slider(
+                                value = dim,
+                                valueRange = 0f..80f,
+                                onValueChange = {
+                                    dim = it
+                                    look.dim = it.toInt()
+                                    onAppearanceChanged()
+                                }
+                            )
+                        }
+                    }
+                }
+
+                Page.INFOS -> {
+                    Header("Infos") { page = Page.SETTINGS }
+                    Bubble(palette, alpha) {
+                        Text("GyroRider Horn", style = MaterialTheme.typography.titleSmall)
+                        Text("Version ${versionName()}", color = palette.muted)
+                        Text(
+                            "Klaxon pour monoroue électrique. Une grande touche, jusqu'à 16 boutons " +
+                                "avec une télécommande Bluetooth.",
+                            color = palette.muted
                         )
                     }
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(contentPadding = compact, onClick = {
-                    imagePicker.launch(arrayOf("image/*"))
-                }) { Text("Ma photo de fond") }
-                OutlinedButton(contentPadding = compact, onClick = {
-                    look.removeImage()
-                    status = "Photo retirée."
-                    onAppearanceChanged()
-                }) { Text("Retirer") }
-            }
-            Text("Transparence de l'interface : ${opacity.toInt()} %")
-            Slider(
-                value = opacity,
-                valueRange = 85f..100f,
-                onValueChange = {
-                    opacity = it
-                    look.opacity = it.toInt()
-                    onAppearanceChanged()
-                },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-            )
-            Text("Assombrir le fond : ${dim.toInt()} %")
-            Slider(
-                value = dim,
-                valueRange = 0f..80f,
-                onValueChange = {
-                    dim = it
-                    look.dim = it.toInt()
-                    onAppearanceChanged()
-                },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-            )
         }
     }
 
@@ -344,5 +516,80 @@ class MainActivity : ComponentActivity() {
             KeyEvent.KEYCODE_VOLUME_DOWN,
             KeyEvent.KEYCODE_VOLUME_MUTE
         )
+    }
+}
+
+@Composable
+private fun Header(title: String, onBack: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.padding(bottom = 12.dp)
+    ) {
+        OutlinedButton(
+            onClick = onBack,
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)
+        ) { Text("←") }
+        Text(title, style = MaterialTheme.typography.headlineSmall)
+    }
+}
+
+@Composable
+private fun Label(text: String, palette: Palette) {
+    Text(
+        text.uppercase(),
+        style = MaterialTheme.typography.labelLarge,
+        color = palette.muted,
+        modifier = Modifier.padding(start = 4.dp, top = 8.dp)
+    )
+}
+
+@Composable
+private fun Bubble(
+    palette: Palette,
+    alpha: Float,
+    onClick: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+        shape = RoundedCornerShape(16.dp),
+        color = palette.surface.copy(alpha = alpha),
+        border = BorderStroke(1.dp, palette.line)
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            content = content
+        )
+    }
+}
+
+@Composable
+private fun RowTitle(title: String, subtitle: String, palette: Palette) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(subtitle, color = palette.muted)
+        }
+        Text("›", style = MaterialTheme.typography.titleLarge, color = palette.muted)
+    }
+}
+
+@Composable
+private fun SwitchRow(title: String, checked: Boolean, palette: Palette, onChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Text(title, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+@Composable
+private fun ThemeButton(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    if (selected) {
+        Button(onClick = onClick, modifier = modifier) { Text(label) }
+    } else {
+        OutlinedButton(onClick = onClick, modifier = modifier) { Text(label) }
     }
 }
