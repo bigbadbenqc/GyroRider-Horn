@@ -307,7 +307,7 @@ class MainActivity : ComponentActivity() {
         ) { uri ->
             if (uri != null) {
                 if (look.importImage(this@MainActivity, uri)) {
-                    status = Lang.tr("Photo de fond appliquée.")
+                    status = ""
                     onAppearanceChanged()
                 } else {
                     status = Lang.tr("Import de la photo impossible.")
@@ -342,19 +342,19 @@ class MainActivity : ComponentActivity() {
                         color = palette.surface.copy(alpha = alpha),
                         border = BorderStroke(1.dp, palette.line)
                     ) {
-                        Column(modifier = Modifier.fillMaxSize().padding(20.dp)) {
+                        Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                                 Box(
-                                    modifier = Modifier.size(44.dp).clip(CircleShape)
+                                    modifier = Modifier.size(38.dp).clip(CircleShape)
                                         .background(palette.surface).border(1.dp, palette.line, CircleShape),
                                     contentAlignment = Alignment.Center
-                                ) { LogoIcon(size = 26.dp, color = palette.primary) }
+                                ) { LogoIcon(size = 22.dp, color = palette.primary) }
                                 Spacer(Modifier.width(10.dp))
                                 Text(
                                     "GyroRider Horn",
                                     style = MaterialTheme.typography.titleMedium.copy(
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 17.sp
+                                        fontSize = 16.sp
                                     ),
                                     maxLines = 1,
                                     softWrap = false,
@@ -373,16 +373,16 @@ class MainActivity : ComponentActivity() {
                                     Text(
                                         if (Lang.en) "FR" else "EN",
                                         style = MaterialTheme.typography.labelLarge,
-                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp)
                                     )
                                 }
                                 Spacer(Modifier.width(8.dp))
                                 Box(
-                                    modifier = Modifier.size(48.dp).clip(CircleShape)
+                                    modifier = Modifier.size(44.dp).clip(CircleShape)
                                         .background(palette.surface2).border(1.dp, palette.line, CircleShape)
                                         .clickable { page = Page.SETTINGS },
                                     contentAlignment = Alignment.Center
-                                ) { GearIcon(size = 22.dp, color = palette.fg) }
+                                ) { GearIcon(size = 20.dp, color = palette.fg) }
                             }
                             Column(
                                 modifier = Modifier.fillMaxWidth().weight(1f),
@@ -448,6 +448,7 @@ class MainActivity : ComponentActivity() {
 
                 Page.SETTINGS -> {
                     Header(Lang.tr("Réglages")) { page = Page.HOME }
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                     Label(Lang.tr("Préférences"), palette)
                     Bubble(palette, alpha) {
                         SwitchRow(Lang.tr("Introduction au démarrage"), showIntro, palette) {
@@ -480,6 +481,7 @@ class MainActivity : ComponentActivity() {
                     }
                     Bubble(palette, alpha, onClick = { page = Page.INFOS }) {
                         RowTitle(Lang.tr("Infos"), Lang.tr("Version et aide"), palette)
+                    }
                     }
                 }
 
