@@ -316,7 +316,7 @@ class MainActivity : ComponentActivity() {
             Text("Transparence de l'interface : ${opacity.toInt()} %")
             Slider(
                 value = opacity,
-                valueRange = 35f..100f,
+                valueRange = 85f..100f,
                 onValueChange = {
                     opacity = it
                     look.opacity = it.toInt()

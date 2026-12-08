@@ -54,8 +54,8 @@ class AppearanceStore(context: Context) {
 
     /** Transparence des panneaux, de 35 % à 100 %. */
     var opacity: Int
-        get() = prefs.getInt("opacity", 92).coerceIn(35, 100)
-        set(value) = prefs.edit().putInt("opacity", value.coerceIn(35, 100)).apply()
+        get() = prefs.getInt("opacity", 92).coerceIn(85, 100)
+        set(value) = prefs.edit().putInt("opacity", value.coerceIn(85, 100)).apply()
 
     /** Assombrissement de la photo de fond, de 0 % à 80 %. */
     var dim: Int
