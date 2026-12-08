@@ -2,6 +2,7 @@
     <style name="Theme.GyroRiderHorn" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">#F4F5F7</item>
         <item name="android:windowSplashScreenBackground">#F4F5F7</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+        <!-- Pas d'icône animée au splash système : seule l'animation de l'appli (IntroLogo) joue. -->
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
     </style>
 </resources>
