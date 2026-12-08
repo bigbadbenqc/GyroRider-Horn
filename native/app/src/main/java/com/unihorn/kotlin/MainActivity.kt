@@ -55,6 +55,11 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -94,6 +99,9 @@ class MainActivity : ComponentActivity() {
     /** Incrémenté à chaque changement d'apparence, pour refaire le thème. */
     private val lookTick = mutableIntStateOf(0)
 
+    /** Page affichée, partagée entre l'activité et l'écran (la photo de fond ne reste que sur l'accueil). */
+    private val pageState = mutableStateOf(Page.HOME)
+
     /** Vrai pendant un klaxon : sert au flash d'écran. */
     private val honking = mutableStateOf(false)
 
@@ -131,7 +139,7 @@ class MainActivity : ComponentActivity() {
             }
             MaterialTheme(colorScheme = schemeFor(palette, look.dark)) {
                 Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
-                    if (bitmap != null) {
+                    if (bitmap != null && pageState.value == Page.HOME) {
                         Image(
                             bitmap = bitmap,
                             contentDescription = null,
@@ -144,6 +152,18 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     Screen(onAppearanceChanged = { lookTick.intValue++ })
+                    var introShown by remember { mutableStateOf(true) }
+                    LaunchedEffect(Unit) {
+                        delay(1400)
+                        introShown = false
+                    }
+                    AnimatedVisibility(
+                        visible = introShown,
+                        modifier = Modifier.fillMaxSize(),
+                        exit = fadeOut(animationSpec = tween(450))
+                    ) {
+                        IntroLogo()
+                    }
                     if (honking.value && horn.flash) {
                         Box(
                             modifier = Modifier.fillMaxSize()
@@ -221,7 +241,7 @@ class MainActivity : ComponentActivity() {
     private fun Screen(onAppearanceChanged: () -> Unit) {
         // Lire la valeur rend cet écran sensible aux changements de la télécommande.
         remoteTick.intValue
-        var page by remember { mutableStateOf(Page.HOME) }
+        var page by pageState
         var status by remember { mutableStateOf("") }
         var selected by remember { mutableIntStateOf(0) }
         var soundTick by remember { mutableIntStateOf(0) }
@@ -977,5 +997,23 @@ private fun LogoIcon(size: androidx.compose.ui.unit.Dp, color: Color) {
         drawPath(speaker, color = color, style = stroke)
         drawPath(wave1, color = color, style = stroke)
         drawPath(wave2, color = color, style = stroke)
+    }
+}
+
+/** Animation de départ : fond clair, carte blanche et logo (comme la maquette). */
+@Composable
+private fun IntroLogo() {
+    Box(
+        modifier = Modifier.fillMaxSize().background(Color(0xFFF4F5F7)),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier.size(260.dp).clip(RoundedCornerShape(56.dp))
+                .background(Color.White)
+                .border(1.dp, Color(0xFFDDE1E7), RoundedCornerShape(56.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            LogoIcon(size = 168.dp, color = Color(0xFFF5A524))
+        }
     }
 }
