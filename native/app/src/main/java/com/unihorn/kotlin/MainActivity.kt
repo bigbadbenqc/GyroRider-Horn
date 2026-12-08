@@ -28,6 +28,12 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -57,6 +63,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -282,6 +289,8 @@ class MainActivity : ComponentActivity() {
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.fillMaxWidth()
                     ) {
+                        LogoIcon(size = 28.dp, color = palette.primary)
+                        Spacer(Modifier.width(10.dp))
                         Text(
                             "GyroRider Horn",
                             style = MaterialTheme.typography.headlineSmall,
@@ -794,11 +803,27 @@ private fun OnboardingPage(
         }
         when (step) {
             1 -> {
-                Text("GyroRider Horn", style = MaterialTheme.typography.headlineMedium)
-                Text(
-                    "Un klaxon simple pour monoroue électrique. Trois réglages rapides avant de rouler.",
-                    color = palette.muted
-                )
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(top = 40.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(20.dp)
+                ) {
+                    Box(
+                        modifier = Modifier.size(96.dp).clip(RoundedCornerShape(24.dp))
+                            .background(palette.surface),
+                        contentAlignment = Alignment.Center
+                    ) { LogoIcon(size = 52.dp, color = palette.primary) }
+                    Text(
+                        "Bienvenue dans GyroRider Horn",
+                        style = MaterialTheme.typography.headlineSmall,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        "Un klaxon personnalisable pour ta monoroue, simple à utiliser.",
+                        color = palette.muted,
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
             2 -> {
                 Text("Monte le volume", style = MaterialTheme.typography.headlineSmall)
@@ -857,5 +882,38 @@ private fun OnboardingPage(
         if (step > 1) {
             TextButton(modifier = Modifier.fillMaxWidth(), onClick = { step-- }) { Text("Retour") }
         }
+        if (step == 1) {
+            TextButton(modifier = Modifier.fillMaxWidth(), onClick = onDone) { Text("Passer") }
+        }
+    }
+}
+
+/** Icône Gyro Rider Horn : haut-parleur et ondes, comme dans la maquette (viewBox 64). */
+@Composable
+private fun LogoIcon(size: androidx.compose.ui.unit.Dp, color: Color) {
+    Canvas(modifier = Modifier.size(size)) {
+        val k = this.size.width / 64f
+        val speaker = Path().apply {
+            moveTo(10 * k, 26 * k)
+            lineTo(10 * k, 38 * k)
+            lineTo(18 * k, 38 * k)
+            lineTo(32 * k, 48 * k)
+            lineTo(32 * k, 16 * k)
+            lineTo(18 * k, 26 * k)
+            close()
+        }
+        val wave1 = Path().apply {
+            moveTo(40 * k, 24 * k)
+            cubicTo(46 * k, 26 * k, 46 * k, 38 * k, 40 * k, 40 * k)
+        }
+        val wave2 = Path().apply {
+            moveTo(48 * k, 17 * k)
+            cubicTo(60 * k, 22 * k, 60 * k, 42 * k, 48 * k, 47 * k)
+        }
+        drawPath(speaker, color = color.copy(alpha = 0.15f))
+        val stroke = Stroke(width = 3.2f * k, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        drawPath(speaker, color = color, style = stroke)
+        drawPath(wave1, color = color, style = stroke)
+        drawPath(wave2, color = color, style = stroke)
     }
 }
