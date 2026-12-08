@@ -12,21 +12,26 @@ Branche : `native-kotlin` (créée depuis `main`). `main` reste l'application we
 ## Liste de parité (à cocher pendant le développement)
 
 - [ ] Écran principal : grand bouton klaxon, verrouillage du bouton
-- [ ] Son par défaut : klaxon de vélo, variantes grave et aiguë
-- [ ] Import d'un son par bouton (fichier audio), retour au son par défaut
+- [x] Son par défaut : klaxon de vélo, variantes grave et aiguë
+- [x] Import d'un son par bouton (fichier audio), retour au son par défaut
 - [ ] Son du gros bouton : choix entre les boutons 1 à 16
-- [ ] Volume réglable (0 à 100 %)
-- [ ] Télécommande Bluetooth : 3 boutons par défaut, « Ajouter un bouton » jusqu'à 16
-- [ ] Apprentissage des boutons de la télécommande (un bouton par son)
+- [x] Volume réglable (0 à 100 %)
+- [x] Télécommande Bluetooth : 3 boutons par défaut, « Ajouter un bouton » jusqu'à 16
+- [x] Apprentissage des boutons de la télécommande (un bouton par son)
 - [ ] Mode boucle (un appui démarre, un autre arrête)
-- [ ] Service d'accessibilité pour klaxonner écran éteint (une activation dans les réglages Android)
-- [ ] Session média : les boutons de la télécommande répondent même appli fermée
+- [x] Service d'accessibilité pour klaxonner écran éteint (une activation dans les réglages Android)
+- [x] Session média : les boutons de la télécommande répondent même appli fermée
 - [ ] Vibration, flash, déclenchement par secousse (optionnel)
 - [ ] Écran allumé pendant l'utilisation
 - [ ] Apparence : 8 fonds, image personnelle, transparence de l'interface, assombrir le fond
 - [ ] Infos : pages « Rouler en sécurité » et guide d'installation en quatre étapes
 - [ ] Français et anglais
 - [ ] Journal de diagnostic (pour le support)
+
+## État
+
+- Testé sur téléphone : klaxon avec focus audio, import de son, télécommande (apprentissage, 3 boutons, écran éteint) — OK.
+- À faire : sons et touches pour les boutons 4 à 16, bouton verrouillé, mode boucle, apparence, infos, langues, vibration, flash, secousse, écran allumé, journal.
 
 ## Architecture prévue
 
