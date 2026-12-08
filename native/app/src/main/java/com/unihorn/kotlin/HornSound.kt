@@ -27,6 +27,11 @@ class HornSound(private val context: Context) {
             prefs.edit().putFloat("volume", field).apply()
         }
 
+    /** Bouton utilisé par le gros bouton de l'écran principal (0 à 15), mémorisé. */
+    var bigSlot: Int
+        get() = prefs.getInt("big", 0).coerceIn(0, 15)
+        set(value) = prefs.edit().putInt("big", value.coerceIn(0, 15)).apply()
+
     fun hasCustom(slot: Int): Boolean = customFile(slot).exists()
 
     /** Copie le son choisi (fichier audio) pour ce bouton. Retourne false si la copie échoue. */

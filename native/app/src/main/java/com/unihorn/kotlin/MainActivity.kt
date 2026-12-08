@@ -135,7 +135,7 @@ class MainActivity : ComponentActivity() {
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Bouton du son : ${selected + 1}")
+            Text("Bouton choisi : ${selected + 1}", modifier = Modifier.padding(top = 8.dp))
             Text(
                 if (horn.hasCustom(selected)) "Son : importé" else "Son : par défaut",
                 modifier = Modifier.padding(top = 4.dp)
@@ -165,8 +165,10 @@ class MainActivity : ComponentActivity() {
 
             Button(
                 modifier = Modifier.padding(top = 24.dp),
-                onClick = { horn.honk(selected) }
+                onClick = { horn.honk(horn.bigSlot) }
             ) { Text("KLAXON") }
+            Text("Son du gros bouton : bouton ${horn.bigSlot + 1}", modifier = Modifier.padding(top = 8.dp))
+            OutlinedButton(onClick = { horn.bigSlot = selected }) { Text("Utiliser le bouton choisi") }
 
             Text("Télécommande Bluetooth", modifier = Modifier.padding(top = 32.dp))
             val accessOn = accessibilityEnabled()
@@ -195,6 +197,9 @@ class MainActivity : ComponentActivity() {
                     Column(modifier = Modifier.weight(1f)) {
                         Text("Bouton ${slot + 1}")
                         Text(if (waiting) "Appuie sur une touche de la télécommande…" else label)
+                    }
+                    OutlinedButton(onClick = { selected = slot }) {
+                        Text(if (selected == slot) "Son ✓" else "Son")
                     }
                     Button(onClick = {
                         selected = slot
