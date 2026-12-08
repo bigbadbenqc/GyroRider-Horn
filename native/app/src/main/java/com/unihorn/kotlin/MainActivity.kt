@@ -264,7 +264,7 @@ class MainActivity : ComponentActivity() {
                 modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
                     .padding(horizontal = 20.dp, vertical = 16.dp)
             ) {
-                OnboardingPage(palette, alpha, onKeepAwake = { keepAwake = it; horn.keepAwake = it; applyKeepAwake(it) }) {
+                OnboardingPage(horn, palette, alpha, onKeepAwake = { keepAwake = it; horn.keepAwake = it; applyKeepAwake(it) }) {
                     horn.onboarded = true
                     onboarded = true
                 }
@@ -765,6 +765,7 @@ private fun GuideStep(number: Int, title: String, text: String, palette: Palette
 /** Premier démarrage : bienvenue, volume, télécommande, batterie (textes de la maquette). */
 @Composable
 private fun OnboardingPage(
+    horn: HornSound,
     palette: Palette,
     alpha: Float,
     onKeepAwake: (Boolean) -> Unit,
