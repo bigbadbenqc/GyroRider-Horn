@@ -109,5 +109,8 @@ object Lang {
         "Suivant" to "Next",
         "Retour" to "Back",
         "Passer" to "Skip",
+        "Klaxon par défaut" to "Default horn",
+        "Verrouiller le bouton" to "Lock button",
+        "Déverrouiller le bouton" to "Unlock button",
     )
 }

@@ -8,6 +8,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.media.MediaPlayer
 import android.net.Uri
+import android.provider.OpenableColumns
 import java.io.File
 
 /**
@@ -91,6 +92,9 @@ class HornSound(private val context: Context) {
             context.contentResolver.openInputStream(uri)?.use { input ->
                 customFile(slot).outputStream().use { out -> input.copyTo(out) }
             }
+            val name = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+            prefs.edit().putString("name$slot", name ?: "").apply()
             customFile(slot).exists()
         } catch (e: Exception) {
             false
@@ -100,7 +104,11 @@ class HornSound(private val context: Context) {
     /** Supprime le son importé : le bouton revient au son par défaut. */
     fun resetSound(slot: Int) {
         customFile(slot).delete()
+        prefs.edit().remove("name$slot").apply()
     }
+
+    /** Nom affiché du son importé (nom du fichier), ou vide. */
+    fun soundName(slot: Int): String = prefs.getString("name$slot", "") ?: ""
 
     fun customFile(slot: Int): File =
         File(context.filesDir, if (slot == 0) "horn_custom" else "horn_custom$slot")

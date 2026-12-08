@@ -64,6 +64,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -287,60 +292,105 @@ class MainActivity : ComponentActivity() {
         ) {
             when (page) {
                 Page.HOME -> {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        LogoIcon(size = 28.dp, color = palette.primary)
-                        Spacer(Modifier.width(10.dp))
+                    val bright = lerp(palette.primary, Color.White, 0.45f)
+                    val deep = lerp(palette.primary, Color.Black, 0.2f)
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        Box(
+                            modifier = Modifier.size(52.dp).clip(CircleShape)
+                                .background(palette.surface).border(1.dp, palette.line, CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) { LogoIcon(size = 30.dp, color = palette.primary) }
+                        Spacer(Modifier.width(12.dp))
                         Text(
-                            "GyroRider Horn",
-                            style = MaterialTheme.typography.headlineSmall,
+                            "GyroRider\nHorn",
+                            style = MaterialTheme.typography.headlineSmall.copy(
+                                fontWeight = FontWeight.Bold,
+                                lineHeight = 28.sp
+                            ),
                             modifier = Modifier.weight(1f)
                         )
-                        OutlinedButton(onClick = {
-                            Lang.save(this@MainActivity, !Lang.en)
-                            onAppearanceChanged()
-                        }) { Text(if (Lang.en) "FR" else "EN") }
-                        Spacer(Modifier.width(8.dp))
-                        OutlinedButton(onClick = { page = Page.SETTINGS }) { Text(Lang.tr("Réglages")) }
-                    }
-                    Spacer(Modifier.weight(1f))
-                    Box(modifier = Modifier.size(280.dp), contentAlignment = Alignment.Center) {
-                        Box(
-                            modifier = Modifier.size(280.dp).clip(CircleShape)
-                                .background(palette.primary.copy(alpha = 0.18f))
-                        )
-                        Box(
-                            modifier = Modifier.size(230.dp).clip(CircleShape)
-                                .background(palette.primary)
-                                .clickable(enabled = !locked) { horn.press(horn.bigSlot) },
-                            contentAlignment = Alignment.Center
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = palette.surface,
+                            border = BorderStroke(1.dp, palette.line),
+                            modifier = Modifier.clickable {
+                                Lang.save(this@MainActivity, !Lang.en)
+                                onAppearanceChanged()
+                            }
                         ) {
                             Text(
-                                if (locked) Lang.tr("VERROUILLÉ") else Lang.tr("KLAXON"),
-                                style = MaterialTheme.typography.titleLarge,
-                                color = palette.primaryInk
+                                if (Lang.en) "FR" else "EN",
+                                style = MaterialTheme.typography.labelLarge,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
                             )
                         }
+                        Spacer(Modifier.width(8.dp))
+                        Box(
+                            modifier = Modifier.size(48.dp).clip(CircleShape)
+                                .background(palette.surface).border(1.dp, palette.line, CircleShape)
+                                .clickable { page = Page.SETTINGS },
+                            contentAlignment = Alignment.Center
+                        ) { GearIcon(size = 22.dp, color = palette.fg) }
                     }
-                    Spacer(Modifier.height(28.dp))
+                    Spacer(Modifier.height(24.dp))
                     Surface(
-                        shape = RoundedCornerShape(50),
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                        shape = RoundedCornerShape(28.dp),
                         color = palette.surface.copy(alpha = alpha),
-                        border = BorderStroke(1.dp, palette.line),
-                        modifier = Modifier.clickable {
-                            locked = !locked
-                            horn.locked = locked
-                            if (locked) horn.stop()
-                        }
+                        border = BorderStroke(1.dp, palette.line)
                     ) {
-                        Text(
-                            if (locked) Lang.tr("Bouton verrouillé") else Lang.tr("Bouton déverrouillé"),
-                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)
-                        )
+                        Column(
+                            modifier = Modifier.fillMaxSize().padding(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Column(
+                                modifier = Modifier.size(270.dp).clip(CircleShape)
+                                    .background(Brush.radialGradient(listOf(bright, palette.primary, deep)))
+                                    .alpha(if (locked) 0.55f else 1f)
+                                    .clickable(enabled = !locked) { horn.press(horn.bigSlot) },
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                MegaphoneIcon(size = 60.dp, color = palette.fg)
+                                Spacer(Modifier.height(10.dp))
+                                Text(
+                                    if (horn.hasCustom(horn.bigSlot) && horn.soundName(horn.bigSlot).isNotEmpty())
+                                        horn.soundName(horn.bigSlot)
+                                    else Lang.tr("Klaxon par défaut"),
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = palette.fg,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(horizontal = 24.dp)
+                                )
+                            }
+                            Spacer(Modifier.height(28.dp))
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = palette.surface2,
+                                border = BorderStroke(1.dp, palette.line),
+                                modifier = Modifier.clickable {
+                                    locked = !locked
+                                    horn.locked = locked
+                                    if (locked) horn.stop()
+                                }
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    modifier = Modifier.padding(horizontal = 22.dp, vertical = 14.dp)
+                                ) {
+                                    LockIcon(size = 20.dp, color = palette.fg)
+                                    Text(
+                                        if (locked) Lang.tr("Déverrouiller le bouton")
+                                        else Lang.tr("Verrouiller le bouton"),
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
+                                }
+                            }
+                        }
                     }
-                    Spacer(Modifier.weight(1f))
+                    Spacer(Modifier.height(8.dp))
                 }
 
                 Page.SETTINGS -> {
