@@ -1,0 +1,103 @@
+package com.unihorn.kotlin
+
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.media.MediaPlayer
+import android.net.Uri
+import java.io.File
+
+/**
+ * Klaxon natif : joue le son du bouton (importé ou par défaut) et demande le focus audio
+ * avec « duck » : la musique (Spotify…) baisse pendant le klaxon, puis remonte.
+ */
+class HornSound(private val context: Context) {
+
+    private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    private var player: MediaPlayer? = null
+    private var focusRequest: AudioFocusRequest? = null
+
+    /** Volume du klaxon, de 0.0 à 1.0. */
+    var volume: Float = 0.8f
+
+    fun customFile(slot: Int): File =
+        File(context.filesDir, if (slot == 0) "horn_custom" else "horn_custom$slot")
+
+    private fun defaultRes(slot: Int): Int = when (slot) {
+        1 -> R.raw.horn_grave
+        2 -> R.raw.horn_aigu
+        else -> R.raw.horn_default
+    }
+
+    private fun createPlayer(slot: Int): MediaPlayer? {
+        val file = customFile(slot)
+        val player = try {
+            if (file.exists()) {
+                MediaPlayer().apply {
+                    setDataSource(context, Uri.fromFile(file))
+                    prepare()
+                }
+            } else {
+                MediaPlayer.create(context, defaultRes(slot))
+            }
+        } catch (e: Exception) {
+            // Son importé illisible : on retombe sur le son par défaut du bouton.
+            MediaPlayer.create(context, defaultRes(slot))
+        } ?: return null
+        player.setAudioAttributes(ATTRIBUTES)
+        return player
+    }
+
+    private fun requestFocus() {
+        val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+            .setAudioAttributes(ATTRIBUTES)
+            .build()
+        focusRequest = request
+        audioManager.requestAudioFocus(request)
+    }
+
+    private fun releaseFocus() {
+        focusRequest?.let { audioManager.abandonAudioFocusRequest(it) }
+        focusRequest = null
+    }
+
+    /** Joue le klaxon du bouton [slot] (0 à 15). Un appel arrête le son précédent. */
+    fun honk(slot: Int, loop: Boolean = false) {
+        stop()
+        requestFocus()
+        val p = createPlayer(slot)
+        if (p == null) {
+            releaseFocus()
+            return
+        }
+        p.isLooping = loop
+        p.setVolume(volume, volume)
+        p.setOnCompletionListener {
+            if (!loop) {
+                it.release()
+                if (player === it) player = null
+                releaseFocus()
+            }
+        }
+        player = p
+        p.start()
+    }
+
+    /** Arrête le klaxon et rend le focus audio à la musique. */
+    fun stop() {
+        player?.let {
+            try { it.stop() } catch (_: Exception) {}
+            it.release()
+        }
+        player = null
+        releaseFocus()
+    }
+
+    companion object {
+        private val ATTRIBUTES: AudioAttributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_MEDIA)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+    }
+}
