@@ -67,6 +67,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.style.TextAlign
@@ -346,8 +347,16 @@ class MainActivity : ComponentActivity() {
                         ) {
                             Column(
                                 modifier = Modifier.size(270.dp).clip(CircleShape)
-                                    .background(Brush.radialGradient(listOf(bright, palette.primary, deep)))
-                                    .alpha(if (locked) 0.55f else 1f)
+                                    .drawBehind {
+                                        drawCircle(
+                                            brush = Brush.radialGradient(
+                                                if (locked) listOf(palette.surface2, palette.line, palette.muted)
+                                                else listOf(bright, palette.primary, deep),
+                                                center = center,
+                                                radius = size.minDimension / 2f
+                                            )
+                                        )
+                                    }
                                     .clickable(enabled = !locked) { horn.press(horn.bigSlot) },
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
@@ -688,10 +697,6 @@ private fun Header(title: String, onBack: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.padding(bottom = 12.dp)
     ) {
-        OutlinedButton(
-            onClick = onBack,
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)
-        ) { Text("←") }
         Text(title, style = MaterialTheme.typography.headlineSmall)
     }
 }
