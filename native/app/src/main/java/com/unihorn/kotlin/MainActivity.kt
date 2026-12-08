@@ -1,6 +1,9 @@
 package com.unihorn.kotlin
 
+import android.content.ComponentName
+import android.content.Intent
 import android.os.Bundle
+import android.provider.Settings
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -20,6 +23,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -34,13 +38,14 @@ class MainActivity : ComponentActivity() {
     private lateinit var horn: HornSound
     private lateinit var remote: RemoteMap
 
-    /** Bouton en attente d'apprentissage d'une touche de la télécommande, ou null. */
-    private val learningSlot = mutableStateOf<Int?>(null)
+    /** Bouton en attente d'apprentissage affiché à l'écran (-1 = aucun). */
+    private val learningState = mutableIntStateOf(-1)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         horn = HornSound(this)
         remote = RemoteMap(this)
+        learningState.intValue = remote.learningSlot
         setContent {
             MaterialTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
@@ -50,18 +55,21 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Touches de la télécommande, reçues quand l'appli est au premier plan. */
+    /**
+     * Touches de la télécommande quand l'appli est au premier plan. Si le service d'accessibilité
+     * est actif, il reçoit déjà la touche avant nous et la consomme.
+     */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0) {
             return super.dispatchKeyEvent(event)
         }
-        // Les boutons de volume restent réservés au volume du téléphone.
         if (event.keyCode in VOLUME_KEYS) return super.dispatchKeyEvent(event)
 
-        val learning = learningSlot.value
-        if (learning != null) {
+        val learning = remote.learningSlot
+        if (learning >= 0) {
             remote.learn(learning, event.keyCode)
-            learningSlot.value = null
+            remote.learningSlot = -1
+            learningState.intValue = -1
             return true
         }
         val slot = remote.slotFor(event.keyCode) ?: return super.dispatchKeyEvent(event)
@@ -74,8 +82,14 @@ class MainActivity : ComponentActivity() {
         horn.stop()
     }
 
-    @Suppress("FunctionName")
-    @androidx.compose.runtime.Composable
+    private fun accessibilityEnabled(): Boolean {
+        val enabled = Settings.Secure.getString(
+            contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+        ) ?: return false
+        return enabled.contains(ComponentName(this, HornAccessService::class.java).flattenToString())
+    }
+
+    @Composable
     private fun Screen() {
         var selected by remember { mutableIntStateOf(0) }
         var status by remember { mutableStateOf("") }
@@ -134,11 +148,24 @@ class MainActivity : ComponentActivity() {
             ) { Text("KLAXON") }
 
             Text("Télécommande Bluetooth", modifier = Modifier.padding(top = 32.dp))
+            val accessOn = accessibilityEnabled()
+            Text(
+                if (accessOn) "Accessibilité : activée (écran éteint possible)"
+                else "Accessibilité : désactivée (nécessaire pour écran éteint)",
+                modifier = Modifier.padding(top = 4.dp)
+            )
+            if (!accessOn) {
+                OutlinedButton(
+                    modifier = Modifier.padding(top = 4.dp),
+                    onClick = { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                ) { Text("Ouvrir les réglages d'accessibilité") }
+            }
+
             for (slot in 0 until count) {
                 val key = remote.keyFor(slot)
                 val label = if (key < 0) "Aucun bouton appris"
                 else KeyEvent.keyCodeToString(key).removePrefix("KEYCODE_")
-                val waiting = learningSlot.value == slot
+                val waiting = learningState.intValue == slot
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -150,9 +177,11 @@ class MainActivity : ComponentActivity() {
                     }
                     Button(onClick = {
                         selected = slot
-                        learningSlot.value = if (waiting) null else slot
+                        val next = if (waiting) -1 else slot
+                        remote.learningSlot = next
+                        learningState.intValue = next
                     }) { Text(if (waiting) "Annuler" else "Apprendre") }
-                    OutlinedButton(onClick = { remote.clear(slot) }) { Text("Effacer") }
+                    OutlinedButton(onClick = { remote.clear(slot); soundVersion++ }) { Text("Effacer") }
                 }
             }
             if (count < RemoteMap.MAX) {
@@ -164,8 +193,6 @@ class MainActivity : ComponentActivity() {
                     }
                 ) { Text("Ajouter un bouton") }
             }
-            // Recompose après un apprentissage ou un import.
-            if (soundVersion < 0) Text("")
         }
     }
 

@@ -15,6 +15,11 @@ class RemoteMap(context: Context) {
         get() = prefs.getInt("count", 3).coerceIn(MIN, MAX)
         set(value) = prefs.edit().putInt("count", value.coerceIn(MIN, MAX)).apply()
 
+    /** Bouton en attente d'apprentissage (partagé avec le service d'accessibilité), ou -1. */
+    var learningSlot: Int
+        get() = prefs.getInt("learning", -1)
+        set(value) = prefs.edit().putInt("learning", value).apply()
+
     /** Code de touche appris pour ce bouton, ou -1 s'il n'y en a pas. */
     fun keyFor(slot: Int): Int = prefs.getInt("key$slot", -1)
 

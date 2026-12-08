@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">GyroRider Horn</string>
+    <string name="horn_a11y_desc">Reçoit les touches de la télécommande Bluetooth pour klaxonner écran éteint.</string>
 </resources>
