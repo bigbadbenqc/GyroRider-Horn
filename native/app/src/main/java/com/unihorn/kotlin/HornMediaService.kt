@@ -1,0 +1,134 @@
+package com.unihorn.kotlin
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.IBinder
+import android.view.KeyEvent
+import android.support.v4.media.session.MediaSessionCompat
+import android.support.v4.media.session.PlaybackStateCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
+
+/**
+ * Session média au premier plan : reçoit les touches de la télécommande Bluetooth même écran
+ * éteint, comme la version web. Une notification discrète indique que la télécommande est active.
+ */
+class HornMediaService : Service() {
+
+    private lateinit var session: MediaSessionCompat
+    private lateinit var remote: RemoteMap
+    private lateinit var horn: HornSound
+
+    override fun onCreate() {
+        super.onCreate()
+        remote = RemoteMap(this)
+        horn = HornSound(this)
+        createChannel()
+
+        session = MediaSessionCompat(this, "GyroRiderHorn")
+        session.setFlags(
+            MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS or MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS
+        )
+        session.setCallback(object : MediaSessionCompat.Callback() {
+            override fun onMediaButtonEvent(mediaButtonIntent: Intent): Boolean {
+                val event = keyEventFrom(mediaButtonIntent)
+                    ?: return super.onMediaButtonEvent(mediaButtonIntent)
+                if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0) return true
+                return handleKey(event.keyCode)
+            }
+
+            override fun onPlay() {
+                horn.honk(0)
+            }
+        })
+        session.setPlaybackState(
+            PlaybackStateCompat.Builder()
+                .setActions(
+                    PlaybackStateCompat.ACTION_PLAY or
+                        PlaybackStateCompat.ACTION_PAUSE or
+                        PlaybackStateCompat.ACTION_PLAY_PAUSE
+                )
+                .setState(PlaybackStateCompat.STATE_PAUSED, 0L, 1f)
+                .build()
+        )
+        session.isActive = true
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        ServiceCompat.startForeground(
+            this,
+            NOTIF_ID,
+            buildNotification(),
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+        )
+        return START_STICKY
+    }
+
+    /** Apprend la touche si un bouton attend, sinon klaxonne le bouton associé. */
+    private fun handleKey(code: Int): Boolean {
+        val learning = remote.learningSlot
+        if (learning >= 0) {
+            remote.learn(learning, code)
+            remote.learningSlot = -1
+            return true
+        }
+        val slot = remote.slotFor(code)
+        if (slot != null) {
+            horn.honk(slot)
+            return true
+        }
+        // Touche Play sans bouton appris : bouton 1.
+        if (code == KeyEvent.KEYCODE_MEDIA_PLAY) {
+            horn.honk(0)
+            return true
+        }
+        return false
+    }
+
+    private fun keyEventFrom(intent: Intent): KeyEvent? =
+        if (Build.VERSION.SDK_INT >= 33) {
+            intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent::class.java)
+        } else {
+            @Suppress("DEPRECATION")
+            intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT)
+        }
+
+    private fun createChannel() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val channel = NotificationChannel(CHANNEL, "Télécommande", NotificationManager.IMPORTANCE_LOW)
+        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+    }
+
+    private fun buildNotification() = NotificationCompat.Builder(this, CHANNEL)
+        .setSmallIcon(android.R.drawable.ic_media_play)
+        .setContentTitle("GyroRider Horn")
+        .setContentText("Télécommande active")
+        .setOngoing(true)
+        .setPriority(NotificationCompat.PRIORITY_LOW)
+        .build()
+
+    override fun onDestroy() {
+        session.isActive = false
+        session.release()
+        horn.stop()
+        super.onDestroy()
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    companion object {
+        private const val CHANNEL = "horn_remote"
+        private const val NOTIF_ID = 42
+
+        /** Démarre le service de télécommande (idempotent). */
+        fun start(context: Context) {
+            ContextCompat.startForegroundService(context, Intent(context, HornMediaService::class.java))
+        }
+    }
+}

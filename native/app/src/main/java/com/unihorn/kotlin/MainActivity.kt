@@ -55,6 +55,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         horn = HornSound(this)
         remote = RemoteMap(this)
+        HornMediaService.start(this)
         learningState.intValue = remote.learningSlot
         getSharedPreferences("horn_remote", MODE_PRIVATE)
             .registerOnSharedPreferenceChangeListener(remotePrefsListener)
