@@ -17,12 +17,20 @@
 ## Fonctionnalités
 
 - **Klaxon personnalisable** — un son de klaxon de vélo est fourni par défaut, avec deux variantes (grave et aiguë). Importe un fichier audio pour remplacer le son de chaque bouton, et choisis le son du grand bouton dans les réglages. Appuie sur le grand bouton pour klaxonner.
-- **Télécommande Bluetooth (Android)** — jusqu’à trois boutons, chacun avec son propre son. Pour klaxonner écran éteint, il faut activer le service d’accessibilité une fois. Les boutons de volume ne peuvent pas être utilisés : Android les garde pour le volume du téléphone.
+- **Télécommande Bluetooth (Android)** — trois boutons par défaut, puis « Ajouter un bouton » jusqu’à 16 ; chacun avec son propre son. Pour klaxonner écran éteint, il faut activer le service d’accessibilité une fois. Les boutons de volume ne peuvent pas être utilisés : Android les garde pour le volume du téléphone.
 - **Commandes pratiques** — verrouillage du klaxon, vibration, flash et déclenchement par secousse (optionnel).
 - **Apparence personnalisable** — choisis une couleur d’arrière-plan, ajoute ta propre image et règle la transparence de l’interface.
 - **Écran allumé** — option pour demander au navigateur de garder l’écran actif lorsque l’appareil le prend en charge.
 - **Interface bilingue** — français et anglais.
 - **Installation simple** — application web en un seul fichier principal, sans compte à créer.
+
+## Captures de l’application
+
+<img src="docs/maquette/app/horn-main.png" width="200" alt="horn-main"> 
+<img src="docs/maquette/app/horn-sound.png" width="200" alt="horn-sound"> 
+<img src="docs/maquette/app/horn-remote.png" width="200" alt="horn-remote"> 
+<img src="docs/maquette/app/horn-appearance.png" width="200" alt="horn-appearance"> 
+<img src="docs/maquette/app/horn-info.png" width="200" alt="horn-info"> 
 
 ## Télécharger et démarrer
 
@@ -77,9 +85,9 @@ Le fichier principal de l’application est `index.html`. Le dossier Android et 
 - [Releases et notes de version](https://github.com/bigbadbenqc/GyroRider-Horn/releases)
 - [Actions / builds](https://github.com/bigbadbenqc/GyroRider-Horn/actions)
 
-## Licence
+## Auteur et licence
 
-Aucune licence open source n’est indiquée pour le moment. Le code est consultable sur GitHub, mais cela ne signifie pas automatiquement qu’il est autorisé de le redistribuer ou de le réutiliser. Une licence doit être choisie par le propriétaire du projet avant d’annoncer une réutilisation libre.
+Créé au Québec par **Benoît Dumont**. Projet déclaré sous licence Apache 2.0.
 
 ---
 
