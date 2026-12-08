@@ -10,14 +10,20 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -25,8 +31,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -36,17 +42,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 
 class MainActivity : ComponentActivity() {
     private lateinit var horn: HornSound
     private lateinit var remote: RemoteMap
+    private lateinit var look: AppearanceStore
 
     /** Bouton en attente d'apprentissage affiché à l'écran (-1 = aucun). */
     private val learningState = mutableIntStateOf(-1)
 
     /** Incrémenté dès que les touches changent (y compris apprises par le service d'accessibilité). */
     private val remoteTick = mutableIntStateOf(0)
+
+    /** Incrémenté à chaque changement d'apparence, pour refaire le thème. */
+    private val lookTick = mutableIntStateOf(0)
 
     /** Référence forte : SharedPreferences ne garde que des références faibles. */
     private val remotePrefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
@@ -58,14 +71,36 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         horn = HornSound(this)
         remote = RemoteMap(this)
-        HornMediaService.start(this)
+        look = AppearanceStore(this)
         learningState.intValue = remote.learningSlot
         getSharedPreferences("horn_remote", MODE_PRIVATE)
             .registerOnSharedPreferenceChangeListener(remotePrefsListener)
+        HornMediaService.start(this)
         setContent {
-            MaterialTheme {
-                Surface(modifier = Modifier.fillMaxSize()) {
-                    Screen()
+            lookTick.intValue
+            val palette = Presets.palette(look.preset)
+            val bitmap = remember(lookTick.intValue) { look.bitmap() }
+            MaterialTheme(colorScheme = schemeFor(palette)) {
+                Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
+                    if (bitmap != null) {
+                        Image(
+                            bitmap = bitmap,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        Box(
+                            modifier = Modifier.fillMaxSize()
+                                .background(Color.Black.copy(alpha = look.dim / 100f))
+                        )
+                    }
+                    Surface(
+                        modifier = Modifier.fillMaxSize().padding(top = 24.dp),
+                        color = palette.surface.copy(alpha = look.opacity / 100f),
+                        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+                    ) {
+                        Screen(onAppearanceChanged = { lookTick.intValue++ })
+                    }
                 }
             }
         }
@@ -112,7 +147,7 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun Screen() {
+    private fun Screen(onAppearanceChanged: () -> Unit) {
         // Lire la valeur rend cet écran sensible aux changements de la télécommande.
         remoteTick.intValue
         var selected by remember { mutableIntStateOf(0) }
@@ -122,6 +157,8 @@ class MainActivity : ComponentActivity() {
         var soundVersion by remember { mutableIntStateOf(0) }
         var locked by remember { mutableStateOf(horn.locked) }
         var loop by remember { mutableStateOf(horn.loop) }
+        var opacity by remember { mutableFloatStateOf(look.opacity.toFloat()) }
+        var dim by remember { mutableFloatStateOf(look.dim.toFloat()) }
 
         val picker = rememberLauncherForActivityResult(
             ActivityResultContracts.OpenDocument()
@@ -135,7 +172,20 @@ class MainActivity : ComponentActivity() {
                 soundVersion++
             }
         }
-        val compact = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+        val imagePicker = rememberLauncherForActivityResult(
+            ActivityResultContracts.OpenDocument()
+        ) { uri ->
+            if (uri != null) {
+                if (look.importImage(this, uri)) {
+                    status = "Photo de fond appliquée."
+                    onAppearanceChanged()
+                } else {
+                    status = "Import de la photo impossible."
+                }
+            }
+        }
+        val compact = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+        val palette = Presets.palette(look.preset)
 
         Column(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -192,15 +242,9 @@ class MainActivity : ComponentActivity() {
             Text("Télécommande Bluetooth")
             val accessOn = accessibilityEnabled()
             Text(
-                if (accessOn) "Accessibilité : activée (écran éteint possible)"
-                else "Accessibilité : désactivée (nécessaire pour écran éteint)"
+                if (accessOn) "Accessibilité : activée (secours)"
+                else "Accessibilité : non utilisée (la session média suffit)"
             )
-            if (!accessOn) {
-                OutlinedButton(contentPadding = compact, onClick = {
-                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                }) { Text("Ouvrir les réglages d'accessibilité") }
-            }
-
             for (slot in 0 until count) {
                 val key = remote.keyFor(slot)
                 val label = if (key < 0) "aucun bouton appris"
@@ -233,6 +277,66 @@ class MainActivity : ComponentActivity() {
                     remote.visibleCount = count
                 }) { Text("Ajouter un bouton") }
             }
+
+            Text("Apparence", modifier = Modifier.padding(top = 16.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Presets.names.forEach { name ->
+                    val p = Presets.palette(name)
+                    val chosen = look.preset == name
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(p.bg)
+                            .clickable {
+                                look.preset = name
+                                onAppearanceChanged()
+                            }
+                            .padding(if (chosen) 0.dp else 0.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(if (chosen) 18.dp else 14.dp)
+                                .clip(CircleShape)
+                                .background(p.primary)
+                        )
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(contentPadding = compact, onClick = {
+                    imagePicker.launch(arrayOf("image/*"))
+                }) { Text("Ma photo de fond") }
+                OutlinedButton(contentPadding = compact, onClick = {
+                    look.removeImage()
+                    status = "Photo retirée."
+                    onAppearanceChanged()
+                }) { Text("Retirer") }
+            }
+            Text("Transparence de l'interface : ${opacity.toInt()} %")
+            Slider(
+                value = opacity,
+                valueRange = 35f..100f,
+                onValueChange = {
+                    opacity = it
+                    look.opacity = it.toInt()
+                    onAppearanceChanged()
+                },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+            )
+            Text("Assombrir le fond : ${dim.toInt()} %")
+            Slider(
+                value = dim,
+                valueRange = 0f..80f,
+                onValueChange = {
+                    dim = it
+                    look.dim = it.toInt()
+                    onAppearanceChanged()
+                },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+            )
+            Text(palette.fg.toString().let { "" })
         }
     }
 
