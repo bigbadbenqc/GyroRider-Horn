@@ -18,8 +18,33 @@ class HornSound(private val context: Context) {
     private var player: MediaPlayer? = null
     private var focusRequest: AudioFocusRequest? = null
 
-    /** Volume du klaxon, de 0.0 à 1.0. */
-    var volume: Float = 0.8f
+    private val prefs = context.getSharedPreferences("horn", Context.MODE_PRIVATE)
+
+    /** Volume du klaxon, de 0.0 à 1.0 ; mémorisé entre les lancements. */
+    var volume: Float = prefs.getFloat("volume", 0.8f)
+        set(value) {
+            field = value.coerceIn(0f, 1f)
+            prefs.edit().putFloat("volume", field).apply()
+        }
+
+    fun hasCustom(slot: Int): Boolean = customFile(slot).exists()
+
+    /** Copie le son choisi (fichier audio) pour ce bouton. Retourne false si la copie échoue. */
+    fun importSound(slot: Int, uri: Uri): Boolean {
+        return try {
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                customFile(slot).outputStream().use { out -> input.copyTo(out) }
+            }
+            customFile(slot).exists()
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    /** Supprime le son importé : le bouton revient au son par défaut. */
+    fun resetSound(slot: Int) {
+        customFile(slot).delete()
+    }
 
     fun customFile(slot: Int): File =
         File(context.filesDir, if (slot == 0) "horn_custom" else "horn_custom$slot")
