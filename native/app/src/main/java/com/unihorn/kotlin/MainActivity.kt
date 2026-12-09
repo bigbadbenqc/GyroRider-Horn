@@ -199,6 +199,12 @@ class MainActivity : ComponentActivity() {
      * est actif, il reçoit déjà la touche avant nous et la consomme.
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_UP && event.keyCode !in RemoteMap.RESERVED &&
+            remote.slotFor(event.keyCode) != null
+        ) {
+            horn.keyUp()
+            return true
+        }
         if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0) {
             return super.dispatchKeyEvent(event)
         }
@@ -212,7 +218,7 @@ class MainActivity : ComponentActivity() {
             return true
         }
         val slot = remote.slotFor(event.keyCode) ?: return super.dispatchKeyEvent(event)
-        horn.press(slot)
+        horn.keyDown(slot)
         return true
     }
 

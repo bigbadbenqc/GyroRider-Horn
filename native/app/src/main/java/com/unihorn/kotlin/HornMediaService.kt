@@ -41,7 +41,11 @@ class HornMediaService : Service() {
             override fun onMediaButtonEvent(mediaButtonIntent: Intent): Boolean {
                 val event = keyEventFrom(mediaButtonIntent)
                     ?: return super.onMediaButtonEvent(mediaButtonIntent)
-                if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0) return true
+                if (event.action == KeyEvent.ACTION_UP) {
+                    if (remote.slotFor(event.keyCode) != null) horn.keyUp()
+                    return true
+                }
+                if (event.repeatCount > 0) return true
                 return handleKey(event.keyCode)
             }
 
@@ -84,7 +88,7 @@ class HornMediaService : Service() {
         }
         val slot = remote.slotFor(code)
         if (slot != null) {
-            horn.press(slot)
+            horn.keyDown(slot)
             return true
         }
         // Touche Play sans bouton appris : bouton 1.

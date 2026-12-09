@@ -6,6 +6,8 @@ import android.media.AudioFormat
 import android.media.AudioTrack
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.media.MediaPlayer
@@ -18,6 +20,12 @@ import java.io.File
  * avec « duck » : la musique (Spotify…) baisse pendant le klaxon, puis remonte.
  */
 class HornSound(private val context: Context) {
+
+    companion object {
+        /** Délai avant qu'un appui devienne un appui long (boucle). */
+        const val HOLD_MS = 450L
+    }
+
 
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private var player: MediaPlayer? = null
@@ -148,6 +156,41 @@ class HornSound(private val context: Context) {
         set(value) = prefs.edit().putBoolean("shake", value).apply()
 
     /** Appui sur un bouton : klaxon simple, ou bascule en boucle si le mode boucle est actif. */
+    private val main = Handler(Looper.getMainLooper())
+    private var holdRunnable: Runnable? = null
+    private var holding = false
+
+    /**
+     * Appui sur une touche de télécommande. Le son part tout de suite ; si le bouton reste
+     * enfoncé plus de HOLD_MS, le son boucle jusqu'au relâchement (appui long).
+     * En mode « Boucle » (bascule), on garde le comportement d'origine.
+     */
+    fun keyDown(slot: Int) {
+        if (loop) {
+            press(slot)
+            return
+        }
+        holdRunnable?.let { main.removeCallbacks(it) }
+        holding = false
+        honk(slot)
+        val r = Runnable {
+            holding = true
+            player?.isLooping = true
+        }
+        holdRunnable = r
+        main.postDelayed(r, HOLD_MS)
+    }
+
+    /** Relâchement : si le son bouclait (appui long), on l'arrête. Un appui court joue en entier. */
+    fun keyUp() {
+        holdRunnable?.let { main.removeCallbacks(it) }
+        holdRunnable = null
+        if (holding) {
+            holding = false
+            stop()
+        }
+    }
+
     fun press(slot: Int) {
         if (loop) {
             if (isPlaying) stop() else honk(slot, loop = true)
