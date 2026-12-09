@@ -75,6 +75,7 @@ object Lang {
         "Le klaxon par télécommande marche écran éteint grâce à la session média de l'appli." to "Remote honking works with the screen off thanks to the app's media session.",
         "Thème" to "Theme",
         "Sombre" to "Dark",
+        "Auto" to "Auto",
         "Clair" to "Light",
         "Fond" to "Background",
         "Ajouter une image" to "Add an image",

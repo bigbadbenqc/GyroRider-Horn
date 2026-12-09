@@ -973,22 +973,27 @@ class MainActivity : ComponentActivity() {
                         Presets.names.chunked(4).forEach { rowNames ->
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 rowNames.forEach { name ->
-                                    val p = Presets.palette(name)
-                                    val chosen = look.preset == name
+                                    val p = Presets.palette(if (name == "auto") look.preset else name)
+                                    val chosen = look.presetChoice == name
                                     Box(
                                         modifier = Modifier
                                             .size(72.dp)
                                             .clip(RoundedCornerShape(16.dp))
                                             .background(p.bg)
                                             .clickable {
-                                                look.preset = name
+                                                look.presetChoice = name
                                                 onAppearanceChanged()
                                             }
                                             .then(
                                                 if (chosen) Modifier.border(2.dp, palette.primary, RoundedCornerShape(16.dp))
                                                 else Modifier.border(1.dp, palette.line, RoundedCornerShape(16.dp))
-                                            )
-                                    )
+                                            ),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        if (name == "auto") {
+                                            Text(Lang.tr("Auto"), color = p.fg, style = MaterialTheme.typography.labelLarge)
+                                        }
+                                    }
                                 }
                             }
                         }
