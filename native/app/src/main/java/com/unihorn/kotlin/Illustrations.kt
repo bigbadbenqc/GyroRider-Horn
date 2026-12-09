@@ -1,5 +1,6 @@
 package com.unihorn.kotlin
 
+import com.unihorn.shared.ui.Palette
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
