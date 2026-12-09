@@ -230,7 +230,16 @@ class HornSound(private val context: Context) {
     fun customFile(slot: Int): File =
         File(context.filesDir, if (slot == 0) "horn_custom" else "horn_custom$slot")
 
-    private fun defaultRes(slot: Int): Int = when (slot) {
+    /** Sons intégrés proposés pour chaque bouton (bibliothèque). Index : 0 standard, 1 grave, 2 aigu. */
+    fun builtin(slot: Int): Int =
+        prefs.getInt("builtin$slot", when (slot) { 1 -> 1; 2 -> 2; else -> 0 })
+
+    fun setBuiltin(slot: Int, index: Int) {
+        prefs.edit().putInt("builtin$slot", index.coerceIn(0, 2)).apply()
+        invalidate(slot)
+    }
+
+    private fun defaultRes(slot: Int): Int = when (builtin(slot)) {
         1 -> R.raw.horn_grave
         2 -> R.raw.horn_aigu
         else -> R.raw.horn_default

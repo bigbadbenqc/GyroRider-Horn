@@ -552,6 +552,39 @@ class MainActivity : ComponentActivity() {
                                         }
                                     ) { Text(Lang.tr("Gros bouton")) }
                                 }
+                                if (!horn.hasCustom(slot)) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        listOf("Standard", "Grave", "Aigu").forEachIndexed { index, name ->
+                                            val current = horn.builtin(slot) == index
+                                            val chip: @Composable () -> Unit = {
+                                                Text(Lang.tr(name))
+                                            }
+                                            if (current) {
+                                                Button(
+                                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                                    onClick = {
+                                                        horn.setBuiltin(slot, index)
+                                                        horn.honk(slot)
+                                                        soundTick++
+                                                    }
+                                                ) { chip() }
+                                            } else {
+                                                OutlinedButton(
+                                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                                    onClick = {
+                                                        horn.setBuiltin(slot, index)
+                                                        horn.honk(slot)
+                                                        soundTick++
+                                                    }
+                                                ) { chip() }
+                                            }
+                                        }
+                                    }
+                                }
+                                OutlinedButton(
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                    onClick = { horn.honk(slot) }
+                                ) { Text(Lang.tr("Écouter")) }
                             }
                         }
                         if (status.isNotEmpty()) Text(status, modifier = Modifier.padding(top = 8.dp))
