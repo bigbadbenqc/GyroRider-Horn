@@ -21,14 +21,6 @@ import java.io.File
  */
 class HornSound(private val context: Context) {
 
-    companion object {
-        /** Délai avant qu'un appui devienne un appui long (boucle). */
-        const val HOLD_MS = 450L
-
-        /** Nombre de sons intégrés disponibles dans la bibliothèque. */
-        const val BUILTIN_COUNT = 6
-    }
-
 
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private var player: MediaPlayer? = null
@@ -387,6 +379,12 @@ class HornSound(private val context: Context) {
     }
 
     companion object {
+        /** Délai avant qu'un appui devienne un appui long (boucle). */
+        const val HOLD_MS = 450L
+
+        /** Nombre de sons intégrés disponibles dans la bibliothèque. */
+        const val BUILTIN_COUNT = 6
+
         private val ATTRIBUTES: AudioAttributes = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_MEDIA)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
