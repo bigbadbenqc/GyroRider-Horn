@@ -112,7 +112,42 @@ private val GUIDE_TEXTS = listOf(
     "Le klaxon par télécommande marche écran éteint grâce à la session média de l'appli.",
 )
 
-private enum class Page { HOME, SETTINGS, SON, KLAXON, TELE, GUIDE, APPARENCE, INFOS }
+/** Sons intégrés de la bibliothèque (même ordre que HornSound.builtinRes). */
+private val LIBRARY = listOf("Standard", "Grave", "Aigu", "Air", "Cloche", "Sifflet")
+
+private fun soundLabel(horn: HornSound, slot: Int): String =
+    if (horn.hasCustom(slot)) horn.soundName(slot).ifEmpty { Lang.tr("son importé") }
+    else Lang.tr(LIBRARY[horn.builtin(slot)])
+
+/** Choix d'un son de la bibliothèque, trois par ligne ; le choix actuel est plein. */
+@Composable
+private fun SoundChoices(current: Int, onPick: (Int) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        LIBRARY.chunked(3).forEachIndexed { row, names ->
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                names.forEachIndexed { col, name ->
+                    val index = row * 3 + col
+                    val label = Lang.tr(name)
+                    if (index == current) {
+                        Button(
+                            onClick = { onPick(index) },
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
+                        ) { Text(label, style = MaterialTheme.typography.labelLarge) }
+                    } else {
+                        OutlinedButton(
+                            onClick = { onPick(index) },
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
+                        ) { Text(label, style = MaterialTheme.typography.labelLarge) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private enum class Page { HOME, SETTINGS, SON, SON_BOUTON, KLAXON, TELE, GUIDE, APPARENCE, INFOS }
 
 class MainActivity : ComponentActivity() {
     private lateinit var horn: HornSound
@@ -395,6 +430,7 @@ class MainActivity : ComponentActivity() {
             page = when (page) {
                 Page.SETTINGS -> Page.HOME
                 Page.GUIDE -> Page.TELE
+                Page.SON_BOUTON -> Page.SON
                 else -> Page.SETTINGS
             }
         }
@@ -646,119 +682,64 @@ class MainActivity : ComponentActivity() {
                                 }
                             )
                         }
-                        Label(Lang.tr("Sons des boutons"), palette)
+                        Label(Lang.tr("Boutons de la télécommande"), palette)
+                        Text(
+                            Lang.tr("Touche un bouton pour choisir son son, son double appui et son enregistrement."),
+                            color = palette.muted,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
+                        )
                         // Lire soundTick rend la liste sensible aux imports et réinitialisations.
                         soundTick
                         for (slot in 0 until count) {
-                            Bubble(palette, alpha) {
+                            Bubble(palette, alpha, onClick = {
+                                selected = slot
+                                page = Page.SON_BOUTON
+                            }) {
                                 Text(
                                     Lang.tr("Bouton") + " ${slot + 1}" +
                                         if (horn.bigSlot == slot) Lang.tr(" · gros bouton") else "",
                                     style = MaterialTheme.typography.titleSmall
                                 )
+                                Text(Lang.tr("Principal") + " : " + soundLabel(horn, slot), color = palette.muted)
                                 Text(
-                                    if (horn.hasCustom(slot)) horn.soundName(slot).ifEmpty { Lang.tr("son importé") } else Lang.tr("son par défaut"),
+                                    Lang.tr("Double appui") + " : " + Lang.tr(LIBRARY[horn.altBuiltin(slot)]),
                                     color = palette.muted
                                 )
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Button(
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                                        onClick = {
-                                            selected = slot
-                                            picker.launch(arrayOf("audio/*"))
-                                        }
-                                    ) { Text(Lang.tr("Importer")) }
-                                    OutlinedButton(
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                                        onClick = {
-                                            horn.resetSound(slot)
-                                            status = Lang.tr("Son par défaut rétabli.")
-                                            soundTick++
-                                        }
-                                    ) { Text(Lang.tr("Défaut")) }
-                                    OutlinedButton(
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                                        onClick = {
-                                            horn.bigSlot = slot
-                                            soundTick++
-                                        }
-                                    ) { Text(Lang.tr("Gros bouton")) }
+                            }
+                        }
+                        if (status.isNotEmpty()) Text(status, modifier = Modifier.padding(top = 8.dp))
+                    }
+                }
+
+                Page.SON_BOUTON -> {
+                    val slot = selected
+                    Header(Lang.tr("Bouton") + " ${slot + 1}") { page = Page.SON }
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                        soundTick
+                        Label(Lang.tr("Son principal"), palette)
+                        Bubble(palette, alpha) {
+                            Text(
+                                Lang.tr("Joué à chaque appui court. Maintenir le bouton fait boucler le son."),
+                                color = palette.muted
+                            )
+                            if (horn.hasCustom(slot)) {
+                                Text(Lang.tr("Son importé") + " : " + soundLabel(horn, slot), fontWeight = FontWeight.Bold)
+                            } else {
+                                Text(Lang.tr("Bibliothèque : choisis un son intégré."), color = palette.muted)
+                                SoundChoices(horn.builtin(slot)) { index ->
+                                    horn.setBuiltin(slot, index)
+                                    horn.honk(slot)
+                                    soundTick++
                                 }
-                                if (!horn.hasCustom(slot)) {
-                                    val library = listOf("Standard", "Grave", "Aigu", "Air", "Cloche", "Sifflet")
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        library.take(3).forEachIndexed { index, name ->
-                                            val current = horn.builtin(slot) == index
-                                            val chip: @Composable () -> Unit = {
-                                                Text(Lang.tr(name))
-                                            }
-                                            if (current) {
-                                                Button(
-                                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                                                    onClick = {
-                                                        horn.setBuiltin(slot, index)
-                                                        horn.honk(slot)
-                                                        soundTick++
-                                                    }
-                                                ) { chip() }
-                                            } else {
-                                                OutlinedButton(
-                                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                                                    onClick = {
-                                                        horn.setBuiltin(slot, index)
-                                                        horn.honk(slot)
-                                                        soundTick++
-                                                    }
-                                                ) { chip() }
-                                            }
-                                        }
-                                    }
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        library.drop(3).forEachIndexed { offset, name ->
-                                            val index = offset + 3
-                                            val current = horn.builtin(slot) == index
-                                            val chip: @Composable () -> Unit = {
-                                                Text(Lang.tr(name))
-                                            }
-                                            if (current) {
-                                                Button(
-                                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                                                    onClick = {
-                                                        horn.setBuiltin(slot, index)
-                                                        horn.honk(slot)
-                                                        soundTick++
-                                                    }
-                                                ) { chip() }
-                                            } else {
-                                                OutlinedButton(
-                                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                                                    onClick = {
-                                                        horn.setBuiltin(slot, index)
-                                                        horn.honk(slot)
-                                                        soundTick++
-                                                    }
-                                                ) { chip() }
-                                            }
-                                        }
-                                    }
-                                }
-                                OutlinedButton(
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                                    onClick = { horn.honk(slot) }
-                                ) { Text(Lang.tr("Écouter")) }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedButton(
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                     onClick = {
-                                        horn.cycleAltBuiltin(slot)
-                                        horn.honkAlt(slot)
-                                        soundTick++
+                                        selected = slot
+                                        picker.launch(arrayOf("audio/*"))
                                     }
-                                ) {
-                                    Text(
-                                        Lang.tr("Double appui") + " : " +
-                                            Lang.tr(listOf("Standard", "Grave", "Aigu", "Air", "Cloche", "Sifflet")[horn.altBuiltin(slot)])
-                                    )
-                                }
+                                ) { Text(Lang.tr("Importer un fichier")) }
                                 OutlinedButton(
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                     onClick = {
@@ -780,7 +761,55 @@ class MainActivity : ComponentActivity() {
                                             micPermission.launch(Manifest.permission.RECORD_AUDIO)
                                         }
                                     }
-                                ) { Text(Lang.tr(if (recSlot == slot) "Arrêter" else "Enregistrer")) }
+                                ) { Text(Lang.tr(if (recSlot == slot) "Arrêter" else "Enregistrer (5 s)")) }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                    onClick = {
+                                        horn.resetSound(slot)
+                                        status = Lang.tr("Son par défaut rétabli.")
+                                        soundTick++
+                                    }
+                                ) { Text(Lang.tr("Rétablir le son intégré")) }
+                                OutlinedButton(
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                    onClick = { horn.honk(slot) }
+                                ) { Text(Lang.tr("Écouter le principal")) }
+                            }
+                        }
+                        Label(Lang.tr("Double appui"), palette)
+                        Bubble(palette, alpha) {
+                            Text(
+                                Lang.tr("Deux appuis rapides jouent ce son à la place du principal."),
+                                color = palette.muted
+                            )
+                            SoundChoices(horn.altBuiltin(slot)) { index ->
+                                horn.setAltBuiltin(slot, index)
+                                horn.honkAlt(slot)
+                                soundTick++
+                            }
+                            OutlinedButton(
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                onClick = { horn.honkAlt(slot) }
+                            ) { Text(Lang.tr("Écouter le double appui")) }
+                        }
+                        Label(Lang.tr("Gros bouton"), palette)
+                        Bubble(palette, alpha) {
+                            Text(
+                                Lang.tr("Le gros bouton de l'accueil joue le son principal de ce bouton."),
+                                color = palette.muted
+                            )
+                            if (horn.bigSlot == slot) {
+                                Text(Lang.tr("Actif : ce bouton est le gros bouton."), fontWeight = FontWeight.Bold)
+                            } else {
+                                OutlinedButton(
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                    onClick = {
+                                        horn.bigSlot = slot
+                                        soundTick++
+                                    }
+                                ) { Text(Lang.tr("Utiliser pour le gros bouton")) }
                             }
                         }
                         if (status.isNotEmpty()) Text(status, modifier = Modifier.padding(top = 8.dp))

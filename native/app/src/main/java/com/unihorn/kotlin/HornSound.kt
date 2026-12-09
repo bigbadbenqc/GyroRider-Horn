@@ -288,8 +288,23 @@ class HornSound(private val context: Context) {
 
     private val altCache = HashMap<Int, MediaPlayer>()
 
-    private fun altPlayer(slot: Int): MediaPlayer? =
-        altCache[slot] ?: try {
+    private val altKey = HashMap<Int, Int>()
+
+    /** Choisit le son du double appui pour ce bouton. */
+    fun setAltBuiltin(slot: Int, index: Int) {
+        prefs.edit().putInt("alt$slot", index.coerceIn(0, BUILTIN_COUNT - 1)).apply()
+        if (player != null && player === altCache[slot]) stop()
+        altCache.remove(slot)?.release()
+    }
+
+    private fun altPlayer(slot: Int): MediaPlayer? {
+        val index = altBuiltin(slot)
+        if (altKey[slot] != index) {
+            if (player != null && player === altCache[slot]) stop()
+            altCache.remove(slot)?.release()
+            altKey[slot] = index
+        }
+        return altCache[slot] ?: try {
             MediaPlayer.create(context, builtinRes(altBuiltin(slot)))?.also {
                 it.setAudioAttributes(ATTRIBUTES)
                 altCache[slot] = it
@@ -297,6 +312,7 @@ class HornSound(private val context: Context) {
         } catch (_: Exception) {
             null
         }
+    }
 
     /** Joue le son du double appui (remplace le son en cours). */
     fun honkAlt(slot: Int) {
@@ -398,8 +414,23 @@ class HornSound(private val context: Context) {
     }
 
     /** Lecteur préparé du bouton, créé une seule fois puis gardé en mémoire. */
-    private fun cachedPlayer(slot: Int): MediaPlayer? =
-        cache[slot] ?: createPlayer(slot)?.also { cache[slot] = it }
+    private val cacheKey = HashMap<Int, String>()
+
+    /** Empreinte du son : si le choix ou le fichier change (même depuis une autre instance), on recharge. */
+    private fun soundKey(slot: Int): String {
+        val file = customFile(slot)
+        return "${builtin(slot)}|${if (file.exists()) file.lastModified() else 0L}"
+    }
+
+    private fun cachedPlayer(slot: Int): MediaPlayer? {
+        val key = soundKey(slot)
+        if (cacheKey[slot] != key) {
+            if (player != null && player === cache[slot]) stop()
+            cache.remove(slot)?.release()
+            cacheKey[slot] = key
+        }
+        return cache[slot] ?: createPlayer(slot)?.also { cache[slot] = it }
+    }
 
     /** Prépare à l'avance le son d'un bouton pour que le premier appui joue tout de suite. */
     fun warm(slot: Int) {
