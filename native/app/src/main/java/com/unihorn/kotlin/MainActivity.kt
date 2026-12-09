@@ -1,6 +1,7 @@
 package com.unihorn.kotlin
 
 import android.content.ComponentName
+import android.content.Intent
 import android.content.Context
 import android.content.SharedPreferences
 import android.hardware.Sensor
@@ -334,6 +335,19 @@ class MainActivity : ComponentActivity() {
         var status by remember { mutableStateOf("") }
         var selected by remember { mutableIntStateOf(0) }
         var soundTick by remember { mutableIntStateOf(0) }
+        val recSlot = recordingSlotState.value
+        val micPermission = rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { granted ->
+            status = when {
+                !granted -> Lang.tr("Permission micro refusée.")
+                startRecording(pendingRecordSlot) -> Lang.tr("Enregistrement en cours… (5 s max)")
+                else -> Lang.tr("Enregistrement impossible.")
+            }
+        }
+        var volume by remember { mutableFloatStateOf(horn.volume) }
+        var count by remember { mutableIntStateOf(remote.visibleCount) }
+        var locked by remember { mutableStateOf(horn.locked) }
         val voiceLauncher = rememberLauncherForActivityResult(
             ActivityResultContracts.StartActivityForResult()
         ) { result ->
@@ -359,19 +373,6 @@ class MainActivity : ComponentActivity() {
                 else -> Toast.makeText(this@MainActivity, Lang.tr("Commande non reconnue"), Toast.LENGTH_SHORT).show()
             }
         }
-        val recSlot = recordingSlotState.value
-        val micPermission = rememberLauncherForActivityResult(
-            ActivityResultContracts.RequestPermission()
-        ) { granted ->
-            status = when {
-                !granted -> Lang.tr("Permission micro refusée.")
-                startRecording(pendingRecordSlot) -> Lang.tr("Enregistrement en cours… (5 s max)")
-                else -> Lang.tr("Enregistrement impossible.")
-            }
-        }
-        var volume by remember { mutableFloatStateOf(horn.volume) }
-        var count by remember { mutableIntStateOf(remote.visibleCount) }
-        var locked by remember { mutableStateOf(horn.locked) }
         var loop by remember { mutableStateOf(horn.loop) }
         var dark by remember { mutableStateOf(look.dark) }
         var opacity by remember { mutableFloatStateOf(look.opacity.toFloat()) }
