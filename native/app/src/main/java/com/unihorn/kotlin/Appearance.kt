@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import java.io.File
+import java.time.LocalDate
 
 /** Couleurs d'un fond : même palette que la version web et la maquette. */
 data class Palette(
@@ -23,6 +24,16 @@ data class Palette(
     val primary: Color,
     val primaryInk: Color,
 )
+
+/**
+ * Thème saisonnier du jour, utilisé tant que l'utilisateur n'a rien choisi :
+ * hiver de décembre à février, Québec le 24 juin (Fête nationale), sinon le fond par défaut.
+ */
+fun seasonalPreset(today: LocalDate = LocalDate.now()): String = when {
+    today.monthValue == 6 && today.dayOfMonth == 24 -> "quebec"
+    today.monthValue == 12 || today.monthValue <= 2 -> "hiver"
+    else -> "default"
+}
 
 object Presets {
     /** Fonds proposés en thème clair, dans l'ordre de la maquette. */
@@ -65,8 +76,9 @@ class AppearanceStore(context: Context) {
     private val appContext = context.applicationContext
     private val prefs = appContext.getSharedPreferences("horn_appearance", Context.MODE_PRIVATE)
 
+    /** Fond choisi ; sans choix, le thème saisonnier du jour. */
     var preset: String
-        get() = prefs.getString("preset", "default") ?: "default"
+        get() = prefs.getString("preset", null) ?: seasonalPreset()
         set(value) = prefs.edit().putString("preset", value).apply()
 
     var dark: Boolean
