@@ -9,6 +9,8 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Build
 import android.os.Bundle
+import android.speech.RecognizerIntent
+import android.widget.Toast
 import android.os.Handler
 import android.os.Looper
 import android.media.MediaRecorder
@@ -332,6 +334,31 @@ class MainActivity : ComponentActivity() {
         var status by remember { mutableStateOf("") }
         var selected by remember { mutableIntStateOf(0) }
         var soundTick by remember { mutableIntStateOf(0) }
+        val voiceLauncher = rememberLauncherForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) { result ->
+            val words = if (result.resultCode == android.app.Activity.RESULT_OK) {
+                result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS).orEmpty()
+            } else {
+                emptyList()
+            }
+            val text = words.joinToString(" ").lowercase()
+            when {
+                text.contains("déverrouill") || text.contains("deverrouill") || text.contains("unlock") -> {
+                    locked = false
+                    horn.locked = false
+                }
+                text.contains("verrouill") || text.contains("lock") -> {
+                    locked = true
+                    horn.locked = true
+                    horn.stop()
+                }
+                text.contains("klaxon") || text.contains("honk") || text.contains("horn") -> {
+                    if (!locked) horn.press(horn.bigSlot)
+                }
+                else -> Toast.makeText(this@MainActivity, Lang.tr("Commande non reconnue"), Toast.LENGTH_SHORT).show()
+            }
+        }
         val recSlot = recordingSlotState.value
         val micPermission = rememberLauncherForActivityResult(
             ActivityResultContracts.RequestPermission()
@@ -527,6 +554,35 @@ class MainActivity : ComponentActivity() {
                                             style = MaterialTheme.typography.titleMedium
                                         )
                                     }
+                                }
+                                Spacer(Modifier.height(14.dp))
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = palette.surface2,
+                                    border = BorderStroke(1.dp, palette.line),
+                                    modifier = Modifier.clickable {
+                                        try {
+                                            voiceLauncher.launch(
+                                                Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                                                    putExtra(
+                                                        RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                                                        RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+                                                    )
+                                                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (Lang.en) "en-US" else "fr-CA")
+                                                    putExtra(RecognizerIntent.EXTRA_PROMPT, Lang.tr("Dis « klaxon » ou « verrouiller »"))
+                                                    putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+                                                }
+                                            )
+                                        } catch (_: Exception) {
+                                            Toast.makeText(this@MainActivity, Lang.tr("Reconnaissance vocale indisponible"), Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                ) {
+                                    Text(
+                                        Lang.tr("Commande vocale"),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)
+                                    )
                                 }
                             }
                         }

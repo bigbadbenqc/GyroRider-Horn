@@ -69,6 +69,10 @@ class HornMediaService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // Bouton « Klaxonner » de la notification : même règle que le gros bouton (verrouillage).
         if (intent?.action == ACTION_HONK && !horn.locked) horn.press(horn.bigSlot)
+        if (intent?.action == ACTION_LOCK) {
+            horn.locked = !horn.locked
+            if (horn.locked) horn.stop()
+        }
         ServiceCompat.startForeground(
             this,
             NOTIF_ID,
@@ -120,13 +124,27 @@ class HornMediaService : Service() {
             Intent(this, HornMediaService::class.java).setAction(ACTION_HONK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
+        val lock = PendingIntent.getService(
+            this,
+            1,
+            Intent(this, HornMediaService::class.java).setAction(ACTION_LOCK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_media_play)
             .setContentTitle("GyroRider Horn")
-            .setContentText(Lang.tr("Télécommande active"))
+            .setContentText(
+                if (horn.locked) Lang.tr("Verrouillé") else Lang.tr("Prêt à klaxonner")
+            )
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .addAction(0, Lang.tr("Klaxonner"), honk)
+            .addAction(
+                0,
+                if (horn.locked) Lang.tr("Déverrouiller") else Lang.tr("Verrouiller"),
+                lock
+            )
             .build()
     }
 
@@ -143,6 +161,7 @@ class HornMediaService : Service() {
         private const val CHANNEL = "horn_remote"
         private const val NOTIF_ID = 42
         const val ACTION_HONK = "com.unihorn.kotlin.HONK"
+        const val ACTION_LOCK = "com.unihorn.kotlin.LOCK"
 
         /** Démarre le service de télécommande (idempotent). */
         fun start(context: Context) {
