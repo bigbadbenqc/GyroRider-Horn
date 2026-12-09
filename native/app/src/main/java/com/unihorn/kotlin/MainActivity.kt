@@ -408,6 +408,14 @@ class MainActivity : ComponentActivity() {
                                                     radius = size.minDimension / 2f
                                                 )
                                             )
+                                            // Anneau pendant le klaxon : on voit que le son part, même musique forte.
+                                            if (honking.value) {
+                                                drawCircle(
+                                                    color = palette.primary.copy(alpha = 0.55f),
+                                                    radius = size.minDimension / 2f + 12.dp.toPx(),
+                                                    style = Stroke(width = 6.dp.toPx())
+                                                )
+                                            }
                                         }
                                         .clickable(enabled = !locked) { horn.press(horn.bigSlot) },
                                     horizontalAlignment = Alignment.CenterHorizontally,
