@@ -57,6 +57,8 @@ object Lang {
         "Appuie sur ta télécommande, puis copie le journal et envoie-le-moi." to "Press your remote, then copy the log and send it to me.",
         "(aucune touche reçue pour l'instant)" to "(no key received yet)",
         "Copier le journal" to "Copy log",
+        "Touches reçues par l'app" to "Keys received by the app",
+        "Un double appui doit arriver en moins de 350 ms entre les deux touches. « écart » montre le temps réel entre deux touches." to "A double press must arrive within 350 ms between the two keys. \"gap\" shows the real time between two keys.",
         "appuie sur une touche…" to "press a key…",
         "Apprendre" to "Learn",
         "Effacer" to "Clear",

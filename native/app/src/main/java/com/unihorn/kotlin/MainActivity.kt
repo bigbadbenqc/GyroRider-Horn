@@ -1009,7 +1009,17 @@ class MainActivity : ComponentActivity() {
                                 Lang.tr("Appuie sur ta télécommande, puis copie le journal et envoie-le-moi."),
                                 color = palette.muted
                             )
-                            val shown = KeyLog.lines.take(30)
+                            Text(
+                                Lang.tr("Touches reçues par l'app") + " : ${KeyLog.received.intValue}",
+                                style = MaterialTheme.typography.titleSmall,
+                                modifier = Modifier.padding(top = 6.dp)
+                            )
+                            Text(
+                                Lang.tr("Un double appui doit arriver en moins de 350 ms entre les deux touches. « écart » montre le temps réel entre deux touches."),
+                                color = palette.muted,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            val shown = KeyLog.lines.take(40)
                             Text(
                                 if (shown.isEmpty()) Lang.tr("(aucune touche reçue pour l'instant)")
                                 else shown.asReversed().joinToString("\n"),
