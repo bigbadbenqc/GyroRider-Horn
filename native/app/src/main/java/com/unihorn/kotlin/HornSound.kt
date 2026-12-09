@@ -170,6 +170,8 @@ class HornSound(private val context: Context) {
         get() = prefs.getInt("count_total", 0)
 
     private val main = Handler(Looper.getMainLooper())
+    private var lastDownAt = 0L
+    private var lastDownSlot = -1
     private var holdRunnable: Runnable? = null
     private var holding = false
 
@@ -180,6 +182,17 @@ class HornSound(private val context: Context) {
      */
     fun keyDown(slot: Int) {
         recordHonk()
+        val now = System.currentTimeMillis()
+        val isDouble = slot == lastDownSlot && now - lastDownAt < DOUBLE_MS
+        lastDownAt = now
+        lastDownSlot = if (isDouble) -1 else slot
+        if (isDouble) {
+            holdRunnable?.let { main.removeCallbacks(it) }
+            holdRunnable = null
+            holding = false
+            honkAlt(slot)
+            return
+        }
         if (loop) {
             press(slot)
             return
@@ -254,13 +267,60 @@ class HornSound(private val context: Context) {
         invalidate(slot)
     }
 
-    private fun defaultRes(slot: Int): Int = when (builtin(slot)) {
+    private fun builtinRes(index: Int): Int = when (index) {
         1 -> R.raw.horn_grave
         2 -> R.raw.horn_aigu
         3 -> R.raw.horn_air
         4 -> R.raw.horn_bell
         5 -> R.raw.horn_whistle
         else -> R.raw.horn_default
+    }
+
+    private fun defaultRes(slot: Int): Int = builtinRes(builtin(slot))
+
+    /** Son du double appui : un second son intégré par bouton. */
+    fun altBuiltin(slot: Int): Int = prefs.getInt("alt$slot", 3)
+
+    fun cycleAltBuiltin(slot: Int) {
+        prefs.edit().putInt("alt$slot", (altBuiltin(slot) + 1) % BUILTIN_COUNT).apply()
+        altCache.remove(slot)?.release()
+    }
+
+    private val altCache = HashMap<Int, MediaPlayer>()
+
+    private fun altPlayer(slot: Int): MediaPlayer? =
+        altCache[slot] ?: try {
+            MediaPlayer.create(context, builtinRes(altBuiltin(slot)))?.also {
+                it.setAudioAttributes(ATTRIBUTES)
+                altCache[slot] = it
+            }
+        } catch (_: Exception) {
+            null
+        }
+
+    /** Joue le son du double appui (remplace le son en cours). */
+    fun honkAlt(slot: Int) {
+        stop()
+        requestFocus()
+        val p = altPlayer(slot)
+        if (p == null) {
+            releaseFocus()
+            return
+        }
+        p.isLooping = false
+        p.setVolume(volume, volume)
+        p.setOnCompletionListener {
+            if (player === it) {
+                player = null
+                onPlayingChanged?.invoke(false)
+            }
+            releaseFocus()
+        }
+        player = p
+        p.seekTo(0)
+        p.start()
+        onPlayingChanged?.invoke(true)
+        if (vibration) vibrateOnce()
     }
 
     private fun createPlayer(slot: Int): MediaPlayer? {
@@ -391,6 +451,9 @@ class HornSound(private val context: Context) {
 
         /** Nombre de sons intégrés disponibles dans la bibliothèque. */
         const val BUILTIN_COUNT = 6
+
+        /** Deux appuis plus rapprochés que ce délai forment un double appui. */
+        const val DOUBLE_MS = 350L
 
         private val ATTRIBUTES: AudioAttributes = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_MEDIA)

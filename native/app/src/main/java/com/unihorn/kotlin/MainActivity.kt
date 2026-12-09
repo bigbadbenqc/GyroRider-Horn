@@ -745,6 +745,19 @@ class MainActivity : ComponentActivity() {
                                 OutlinedButton(
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                     onClick = {
+                                        horn.cycleAltBuiltin(slot)
+                                        horn.honkAlt(slot)
+                                        soundTick++
+                                    }
+                                ) {
+                                    Text(
+                                        Lang.tr("Double appui") + " : " +
+                                            Lang.tr(listOf("Standard", "Grave", "Aigu", "Air", "Cloche", "Sifflet")[horn.altBuiltin(slot)])
+                                    )
+                                }
+                                OutlinedButton(
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                    onClick = {
                                         if (recSlot == slot) {
                                             stopRecording()
                                             status = Lang.tr("Enregistrement sauvegardé.")

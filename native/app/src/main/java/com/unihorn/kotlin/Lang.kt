@@ -135,6 +135,7 @@ object Lang {
         "Klaxons aujourd'hui" to "Honks today",
         "Klaxons au total" to "Honks total",
         "Commande vocale" to "Voice command",
+        "Double appui" to "Double tap",
         "Commande non reconnue" to "Command not recognised",
         "Dis « klaxon » ou « verrouiller »" to "Say « honk » or « lock »",
         "Reconnaissance vocale indisponible" to "Voice recognition unavailable",
