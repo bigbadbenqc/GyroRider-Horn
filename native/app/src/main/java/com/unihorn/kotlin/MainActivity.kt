@@ -44,6 +44,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -453,7 +455,8 @@ class MainActivity : ComponentActivity() {
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                                 Box(
                                     modifier = Modifier.size(38.dp).clip(CircleShape)
-                                        .background(palette.surface).border(1.dp, palette.line, CircleShape),
+                                        .background(palette.surface).border(1.dp, palette.line, CircleShape)
+                                        .semantics { contentDescription = "GyroRider Horn" },
                                     contentAlignment = Alignment.Center
                                 ) { LogoIcon(size = 22.dp, color = palette.primary) }
                                 Spacer(Modifier.width(10.dp))
@@ -487,7 +490,8 @@ class MainActivity : ComponentActivity() {
                                 Box(
                                     modifier = Modifier.size(44.dp).clip(CircleShape)
                                         .background(palette.surface2).border(1.dp, palette.line, CircleShape)
-                                        .clickable { page = Page.SETTINGS },
+                                        .clickable { page = Page.SETTINGS }
+                                        .semantics { contentDescription = Lang.tr("Réglages") },
                                     contentAlignment = Alignment.Center
                                 ) { GearIcon(size = 20.dp, color = palette.fg) }
                             }
