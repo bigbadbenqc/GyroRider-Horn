@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "GyroRiderHorn"
 include(":app")
+include(":shared")

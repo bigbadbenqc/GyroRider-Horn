@@ -90,6 +90,11 @@ class HornSound(private val context: Context) {
         set(value) = prefs.edit().putBoolean("portrait", value).apply()
 
     /** Garder le lien audio Bluetooth éveillé en jouant du silence en continu. */
+    /** Économie de batterie : coupe le maintien du lien audio éveillé. */
+    var batterySaver: Boolean
+        get() = prefs.getBoolean("battery", false)
+        set(value) = prefs.edit().putBoolean("battery", value).apply()
+
     var keepLinkAwake: Boolean
         get() = prefs.getBoolean("keeplink", false)
         set(value) = prefs.edit().putBoolean("keeplink", value).apply()

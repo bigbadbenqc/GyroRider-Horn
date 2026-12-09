@@ -3,6 +3,9 @@ package com.unihorn.kotlin
 import android.content.ComponentName
 import android.content.Intent
 import android.content.Context
+import android.net.Uri
+import com.unihorn.shared.BatterySaver
+import com.unihorn.shared.SettingsBackup
 import android.content.SharedPreferences
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -149,6 +152,9 @@ private fun SoundChoices(current: Int, onPick: (Int) -> Unit) {
 
 private enum class Page { HOME, SETTINGS, SON, SON_BOUTON, KLAXON, TELE, GUIDE, APPARENCE, INFOS }
 
+/** Fichiers de préférences sauvegardés par Horn. */
+private val HORN_PREFS = listOf("horn", "horn_appearance", "horn_remote")
+
 class MainActivity : ComponentActivity() {
     private lateinit var horn: HornSound
     private lateinit var remote: RemoteMap
@@ -183,7 +189,7 @@ class MainActivity : ComponentActivity() {
         horn = HornSound(this)
         horn.warm(horn.bigSlot)
         if (horn.portraitLock) requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-        if (horn.keepLinkAwake) horn.startKeepLink()
+        if (horn.keepLinkAwake && keepLinkAllowed()) horn.startKeepLink()
         remote = RemoteMap(this)
         look = AppearanceStore(this)
         Lang.load(this)
@@ -274,6 +280,39 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         applyKeepAwake(horn.keepAwake)
         if (horn.shake) shakeDetector.start()
+    }
+
+    /** Le lien audio éveillé est coupé en mode économie de batterie. */
+    private fun keepLinkAllowed(): Boolean = !BatterySaver.isActive(this, horn.batterySaver)
+
+    private val exportSettings = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri -> if (uri != null) exportHornSettings(uri) }
+
+    private val importSettings = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri -> if (uri != null) importHornSettings(uri) }
+
+    private fun exportHornSettings(uri: Uri) {
+        try {
+            val json = SettingsBackup.exportJson(this, HORN_PREFS)
+            contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+            Toast.makeText(this, Lang.tr("Réglages exportés."), Toast.LENGTH_SHORT).show()
+        } catch (_: Exception) {
+            Toast.makeText(this, Lang.tr("Export impossible."), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun importHornSettings(uri: Uri) {
+        try {
+            val json = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                ?: error("Fichier vide")
+            SettingsBackup.importJson(this, json, HORN_PREFS)
+            Toast.makeText(this, Lang.tr("Réglages importés."), Toast.LENGTH_SHORT).show()
+            recreate()
+        } catch (_: Exception) {
+            Toast.makeText(this, Lang.tr("Fichier de réglages invalide."), Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun applyKeepAwake(on: Boolean) {
@@ -418,6 +457,7 @@ class MainActivity : ComponentActivity() {
         var flash by remember { mutableStateOf(horn.flash) }
         var shake by remember { mutableStateOf(horn.shake) }
         var keepLink by remember { mutableStateOf(horn.keepLinkAwake) }
+        var batterySaver by remember { mutableStateOf(horn.batterySaver) }
         var keepAwake by remember { mutableStateOf(horn.keepAwake) }
         var onboarded by remember { mutableStateOf(!horn.showIntro) }
         var showIntro by remember { mutableStateOf(horn.showIntro) }
@@ -645,11 +685,36 @@ class MainActivity : ComponentActivity() {
                             requestedOrientation = if (it) ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                             else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
                         }
+                        SwitchRow(Lang.tr("Économie de batterie"), batterySaver, palette) {
+                            batterySaver = it
+                            horn.batterySaver = it
+                            if (it) horn.stopKeepLink() else if (keepLink) horn.startKeepLink()
+                        }
+                        Text(
+                            Lang.tr("Coupe le maintien du lien audio éveillé, qui consomme de la batterie."),
+                            color = palette.muted,
+                            fontSize = 12.sp
+                        )
                         TextButton(onClick = {
                             horn.showIntro = true
                             showIntro = true
                             onboarded = false
                         }) { Text(Lang.tr("Revoir l'introduction")) }
+                    }
+                    Label(Lang.tr("Sauvegarde"), palette)
+                    Bubble(palette, alpha) {
+                        Text(
+                            Lang.tr("Enregistre tes réglages dans un fichier, pour les retrouver après une réinstallation ou sur un autre téléphone."),
+                            color = palette.muted
+                        )
+                        OutlinedButton(
+                            onClick = { exportSettings.launch("gyrorider-horn-reglages.json") },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text(Lang.tr("Exporter les réglages")) }
+                        OutlinedButton(
+                            onClick = { importSettings.launch(arrayOf("application/json", "text/plain")) },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text(Lang.tr("Importer les réglages")) }
                     }
                     Bubble(palette, alpha, onClick = { page = Page.SON }) {
                         RowTitle(Lang.tr("Son"), Lang.tr("Sons du bouton, import, volume"), palette)
@@ -850,7 +915,7 @@ class MainActivity : ComponentActivity() {
                             SwitchRow(Lang.tr("Garder le lien audio éveillé"), keepLink, palette) {
                                 keepLink = it
                                 horn.keepLinkAwake = it
-                                if (it) horn.startKeepLink() else horn.stopKeepLink()
+                                if (it && keepLinkAllowed()) horn.startKeepLink() else horn.stopKeepLink()
                             }
                             SwitchRow(Lang.tr("Secouer pour klaxonner"), shake, palette) {
                                 shake = it

@@ -176,5 +176,15 @@ object Lang {
         "Aucune donnée n'est envoyée. Ton son importé et tes réglages restent sur ton téléphone." to "No data is sent. Your imported sound and settings stay on your phone.",
         "Verrouiller le bouton" to "Lock button",
         "Déverrouiller le bouton" to "Unlock button",
+        "Économie de batterie" to "Battery saver",
+        "Coupe le maintien du lien audio éveillé, qui consomme de la batterie." to "Stops keeping the audio link awake, which uses battery.",
+        "Sauvegarde" to "Backup",
+        "Enregistre tes réglages dans un fichier, pour les retrouver après une réinstallation ou sur un autre téléphone." to "Save your settings to a file, to get them back after a reinstall or on another phone.",
+        "Exporter les réglages" to "Export settings",
+        "Importer les réglages" to "Import settings",
+        "Réglages exportés." to "Settings exported.",
+        "Export impossible." to "Export failed.",
+        "Réglages importés." to "Settings imported.",
+        "Fichier de réglages invalide." to "Invalid settings file.",
     )
 }
