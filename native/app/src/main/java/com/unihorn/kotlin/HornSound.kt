@@ -192,6 +192,7 @@ class HornSound(private val context: Context) {
         lastDownAt = now
         lastDownSlot = if (isDouble) -1 else slot
         if (isDouble) {
+            KeyLog.add("  → double appui (son alternatif)")
             holdRunnable?.let { main.removeCallbacks(it) }
             holdRunnable = null
             holding = false
@@ -204,8 +205,10 @@ class HornSound(private val context: Context) {
         }
         holdRunnable?.let { main.removeCallbacks(it) }
         holding = false
+        KeyLog.add("  → son simple")
         honk(slot)
         val r = Runnable {
+            KeyLog.add("  → appui long : boucle")
             holding = true
             player?.isLooping = true
         }

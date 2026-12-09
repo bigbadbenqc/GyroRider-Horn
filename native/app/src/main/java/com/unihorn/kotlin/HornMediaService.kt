@@ -41,8 +41,12 @@ class HornMediaService : Service() {
             override fun onMediaButtonEvent(mediaButtonIntent: Intent): Boolean {
                 val event = keyEventFrom(mediaButtonIntent)
                     ?: return super.onMediaButtonEvent(mediaButtonIntent)
+                KeyLog.event(event, "media")
                 if (event.action == KeyEvent.ACTION_UP) {
-                    if (remote.slotFor(event.keyCode) != null) horn.keyUp()
+                    if (remote.slotFor(event.keyCode) != null) {
+                        horn.keyUp()
+                        KeyLog.add("  → relâché")
+                    }
                     return true
                 }
                 if (event.repeatCount > 0) return true
@@ -50,7 +54,20 @@ class HornMediaService : Service() {
             }
 
             override fun onPlay() {
+                KeyLog.add("callback onPlay (système)")
                 horn.press(0)
+            }
+
+            override fun onPause() {
+                KeyLog.add("callback onPause (système)")
+            }
+
+            override fun onSkipToNext() {
+                KeyLog.add("callback onSkipToNext (système)")
+            }
+
+            override fun onSkipToPrevious() {
+                KeyLog.add("callback onSkipToPrevious (système)")
             }
         })
         session.setPlaybackState(
@@ -88,18 +105,22 @@ class HornMediaService : Service() {
         if (learning >= 0) {
             remote.learn(learning, code)
             remote.learningSlot = -1
+            KeyLog.add("  → touche apprise pour bouton ${learning + 1}")
             return true
         }
         val slot = remote.slotFor(code)
         if (slot != null) {
+            KeyLog.add("  → bouton ${slot + 1}")
             horn.keyDown(slot)
             return true
         }
         // Touche Play sans bouton appris : bouton 1.
         if (code == KeyEvent.KEYCODE_MEDIA_PLAY) {
+            KeyLog.add("  → Play sans association : bouton 1")
             horn.press(0)
             return true
         }
+        KeyLog.add("  → non associée (ignorée)")
         return false
     }
 
