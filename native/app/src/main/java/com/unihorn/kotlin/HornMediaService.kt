@@ -1,6 +1,7 @@
 package com.unihorn.kotlin
 
 import android.app.NotificationChannel
+import android.app.PendingIntent
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
@@ -30,6 +31,7 @@ class HornMediaService : Service() {
         remote = RemoteMap(this)
         horn = HornSound(this)
         createChannel()
+        horn.warm(horn.bigSlot)
 
         session = MediaSessionCompat(this, "GyroRiderHorn")
         session.setFlags(
@@ -61,6 +63,8 @@ class HornMediaService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // Bouton « Klaxonner » de la notification : même règle que le gros bouton (verrouillage).
+        if (intent?.action == ACTION_HONK && !horn.locked) horn.press(horn.bigSlot)
         ServiceCompat.startForeground(
             this,
             NOTIF_ID,
@@ -105,13 +109,22 @@ class HornMediaService : Service() {
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
-    private fun buildNotification() = NotificationCompat.Builder(this, CHANNEL)
-        .setSmallIcon(android.R.drawable.ic_media_play)
-        .setContentTitle("GyroRider Horn")
-        .setContentText("Télécommande active")
-        .setOngoing(true)
-        .setPriority(NotificationCompat.PRIORITY_LOW)
-        .build()
+    private fun buildNotification(): android.app.Notification {
+        val honk = PendingIntent.getService(
+            this,
+            0,
+            Intent(this, HornMediaService::class.java).setAction(ACTION_HONK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        return NotificationCompat.Builder(this, CHANNEL)
+            .setSmallIcon(android.R.drawable.ic_media_play)
+            .setContentTitle("GyroRider Horn")
+            .setContentText(Lang.tr("Télécommande active"))
+            .setOngoing(true)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .addAction(0, Lang.tr("Klaxonner"), honk)
+            .build()
+    }
 
     override fun onDestroy() {
         session.isActive = false
@@ -125,6 +138,7 @@ class HornMediaService : Service() {
     companion object {
         private const val CHANNEL = "horn_remote"
         private const val NOTIF_ID = 42
+        const val ACTION_HONK = "com.unihorn.kotlin.HONK"
 
         /** Démarre le service de télécommande (idempotent). */
         fun start(context: Context) {

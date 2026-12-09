@@ -135,6 +135,7 @@ class MainActivity : ComponentActivity() {
         horn = HornSound(this)
         horn.warm(horn.bigSlot)
         if (horn.portraitLock) requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        if (horn.keepLinkAwake) horn.startKeepLink()
         remote = RemoteMap(this)
         look = AppearanceStore(this)
         Lang.load(this)
@@ -274,6 +275,7 @@ class MainActivity : ComponentActivity() {
         var vibration by remember { mutableStateOf(horn.vibration) }
         var flash by remember { mutableStateOf(horn.flash) }
         var shake by remember { mutableStateOf(horn.shake) }
+        var keepLink by remember { mutableStateOf(horn.keepLinkAwake) }
         var keepAwake by remember { mutableStateOf(horn.keepAwake) }
         var onboarded by remember { mutableStateOf(!horn.showIntro) }
         var showIntro by remember { mutableStateOf(horn.showIntro) }
@@ -568,6 +570,11 @@ class MainActivity : ComponentActivity() {
                                 keepAwake = it
                                 horn.keepAwake = it
                                 applyKeepAwake(it)
+                            }
+                            SwitchRow(Lang.tr("Garder le lien audio éveillé"), keepLink, palette) {
+                                keepLink = it
+                                horn.keepLinkAwake = it
+                                if (it) horn.startKeepLink() else horn.stopKeepLink()
                             }
                             SwitchRow(Lang.tr("Secouer pour klaxonner"), shake, palette) {
                                 shake = it
