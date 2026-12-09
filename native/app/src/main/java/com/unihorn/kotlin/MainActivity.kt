@@ -6,6 +6,9 @@ import android.content.Context
 import android.net.Uri
 import com.unihorn.shared.BatterySaver
 import com.unihorn.shared.SettingsBackup
+import com.unihorn.shared.ui.Bubble
+import com.unihorn.shared.ui.SwitchRow
+import com.unihorn.shared.ui.Palette
 import android.content.SharedPreferences
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -1191,28 +1194,6 @@ private fun Label(text: String, palette: Palette) {
 }
 
 @Composable
-private fun Bubble(
-    palette: Palette,
-    alpha: Float,
-    onClick: (() -> Unit)? = null,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-        shape = RoundedCornerShape(16.dp),
-        color = palette.surface.copy(alpha = alpha),
-        border = BorderStroke(1.dp, palette.line)
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-            content = content
-        )
-    }
-}
-
-@Composable
 private fun RowTitle(title: String, subtitle: String, palette: Palette) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.weight(1f)) {
@@ -1220,14 +1201,6 @@ private fun RowTitle(title: String, subtitle: String, palette: Palette) {
             Text(subtitle, color = palette.muted)
         }
         Text("›", style = MaterialTheme.typography.titleLarge, color = palette.muted)
-    }
-}
-
-@Composable
-private fun SwitchRow(title: String, checked: Boolean, palette: Palette, onChange: (Boolean) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Text(title, modifier = Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = onChange)
     }
 }
 

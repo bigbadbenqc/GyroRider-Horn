@@ -10,20 +10,10 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import com.unihorn.shared.ui.Palette
 import java.io.File
 import java.time.LocalDate
 
-/** Couleurs d'un fond : même palette que la version web et la maquette. */
-data class Palette(
-    val bg: Color,
-    val surface: Color,
-    val surface2: Color,
-    val line: Color,
-    val fg: Color,
-    val muted: Color,
-    val primary: Color,
-    val primaryInk: Color,
-)
 
 /**
  * Thème saisonnier du jour (mode « Automatique ») :
