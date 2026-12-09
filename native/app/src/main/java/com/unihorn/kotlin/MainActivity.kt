@@ -553,8 +553,37 @@ class MainActivity : ComponentActivity() {
                                     ) { Text(Lang.tr("Gros bouton")) }
                                 }
                                 if (!horn.hasCustom(slot)) {
+                                    val library = listOf("Standard", "Grave", "Aigu", "Air", "Cloche", "Sifflet")
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        listOf("Standard", "Grave", "Aigu").forEachIndexed { index, name ->
+                                        library.take(3).forEachIndexed { index, name ->
+                                            val current = horn.builtin(slot) == index
+                                            val chip: @Composable () -> Unit = {
+                                                Text(Lang.tr(name))
+                                            }
+                                            if (current) {
+                                                Button(
+                                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                                    onClick = {
+                                                        horn.setBuiltin(slot, index)
+                                                        horn.honk(slot)
+                                                        soundTick++
+                                                    }
+                                                ) { chip() }
+                                            } else {
+                                                OutlinedButton(
+                                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                                    onClick = {
+                                                        horn.setBuiltin(slot, index)
+                                                        horn.honk(slot)
+                                                        soundTick++
+                                                    }
+                                                ) { chip() }
+                                            }
+                                        }
+                                    }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        library.drop(3).forEachIndexed { offset, name ->
+                                            val index = offset + 3
                                             val current = horn.builtin(slot) == index
                                             val chip: @Composable () -> Unit = {
                                                 Text(Lang.tr(name))
@@ -594,6 +623,10 @@ class MainActivity : ComponentActivity() {
                 Page.KLAXON -> {
                     Header(Lang.tr("Klaxon")) { page = Page.SETTINGS }
                     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                        Bubble(palette, alpha) {
+                            Text(Lang.tr("Klaxons aujourd'hui") + " : ${horn.honksToday}")
+                            Text(Lang.tr("Klaxons au total") + " : ${horn.honksTotal}", color = palette.muted)
+                        }
                         Bubble(palette, alpha) {
                             SwitchRow(Lang.tr("Vibration"), vibration, palette) {
                                 vibration = it

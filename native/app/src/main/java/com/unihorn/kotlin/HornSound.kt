@@ -24,6 +24,9 @@ class HornSound(private val context: Context) {
     companion object {
         /** Délai avant qu'un appui devienne un appui long (boucle). */
         const val HOLD_MS = 450L
+
+        /** Nombre de sons intégrés disponibles dans la bibliothèque. */
+        const val BUILTIN_COUNT = 6
     }
 
 
@@ -156,6 +159,24 @@ class HornSound(private val context: Context) {
         set(value) = prefs.edit().putBoolean("shake", value).apply()
 
     /** Appui sur un bouton : klaxon simple, ou bascule en boucle si le mode boucle est actif. */
+    /** Compteur de klaxons (appuis sur les boutons, pas les écoutes). */
+    private fun recordHonk() {
+        val today = java.time.LocalDate.now().toString()
+        val sameDay = prefs.getString("count_day", "") == today
+        prefs.edit()
+            .putString("count_day", today)
+            .putInt("count_today", (if (sameDay) prefs.getInt("count_today", 0) else 0) + 1)
+            .putInt("count_total", prefs.getInt("count_total", 0) + 1)
+            .apply()
+    }
+
+    val honksToday: Int
+        get() = if (prefs.getString("count_day", "") == java.time.LocalDate.now().toString())
+            prefs.getInt("count_today", 0) else 0
+
+    val honksTotal: Int
+        get() = prefs.getInt("count_total", 0)
+
     private val main = Handler(Looper.getMainLooper())
     private var holdRunnable: Runnable? = null
     private var holding = false
@@ -166,6 +187,7 @@ class HornSound(private val context: Context) {
      * En mode « Boucle » (bascule), on garde le comportement d'origine.
      */
     fun keyDown(slot: Int) {
+        recordHonk()
         if (loop) {
             press(slot)
             return
@@ -192,6 +214,7 @@ class HornSound(private val context: Context) {
     }
 
     fun press(slot: Int) {
+        recordHonk()
         if (loop) {
             if (isPlaying) stop() else honk(slot, loop = true)
         } else {
@@ -235,13 +258,16 @@ class HornSound(private val context: Context) {
         prefs.getInt("builtin$slot", when (slot) { 1 -> 1; 2 -> 2; else -> 0 })
 
     fun setBuiltin(slot: Int, index: Int) {
-        prefs.edit().putInt("builtin$slot", index.coerceIn(0, 2)).apply()
+        prefs.edit().putInt("builtin$slot", index.coerceIn(0, BUILTIN_COUNT - 1)).apply()
         invalidate(slot)
     }
 
     private fun defaultRes(slot: Int): Int = when (builtin(slot)) {
         1 -> R.raw.horn_grave
         2 -> R.raw.horn_aigu
+        3 -> R.raw.horn_air
+        4 -> R.raw.horn_bell
+        5 -> R.raw.horn_whistle
         else -> R.raw.horn_default
     }
 
