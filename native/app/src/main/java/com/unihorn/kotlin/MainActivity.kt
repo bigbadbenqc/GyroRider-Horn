@@ -7,7 +7,15 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.media.MediaRecorder
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
+import java.io.File
 import androidx.compose.ui.text.style.TextOverflow
 import android.content.pm.ActivityInfo
 import android.provider.Settings
@@ -243,7 +251,60 @@ class MainActivity : ComponentActivity() {
         horn.stop()
     }
 
+    private val recordingSlotState = mutableStateOf(-1)
+    private var recorder: MediaRecorder? = null
+    private var pendingRecordSlot = -1
+    private val recordHandler = Handler(Looper.getMainLooper())
+    private val recordStop = Runnable { stopRecording() }
+
+    /** Démarre l'enregistrement (5 s max) dans un fichier temporaire. */
+    @Suppress("DEPRECATION")
+    private fun startRecording(slot: Int): Boolean {
+        if (recorder != null) return false
+        val tmp = File(cacheDir, "rec_tmp.m4a")
+        val rec = if (Build.VERSION.SDK_INT >= 31) MediaRecorder(this) else MediaRecorder()
+        return try {
+            rec.setAudioSource(MediaRecorder.AudioSource.MIC)
+            rec.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+            rec.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+            rec.setAudioSamplingRate(44100)
+            rec.setAudioChannels(1)
+            rec.setOutputFile(tmp.absolutePath)
+            rec.prepare()
+            rec.start()
+            recorder = rec
+            recordingSlotState.value = slot
+            recordHandler.postDelayed(recordStop, 5000L)
+            true
+        } catch (_: Exception) {
+            rec.release()
+            false
+        }
+    }
+
+    /** Arrête l'enregistrement et garde le son si l'enregistrement est valide. */
+    private fun stopRecording() {
+        recordHandler.removeCallbacks(recordStop)
+        val rec = recorder ?: return
+        val slot = recordingSlotState.value
+        recorder = null
+        recordingSlotState.value = -1
+        var ok = true
+        try {
+            rec.stop()
+        } catch (_: Exception) {
+            ok = false
+        }
+        rec.release()
+        val tmp = File(cacheDir, "rec_tmp.m4a")
+        if (ok && slot >= 0 && tmp.exists() && tmp.length() > 0) {
+            horn.saveRecording(slot, tmp)
+        }
+        tmp.delete()
+    }
+
     override fun onDestroy() {
+        stopRecording()
         horn.releaseAll()
         getSharedPreferences("horn_remote", MODE_PRIVATE)
             .unregisterOnSharedPreferenceChangeListener(remotePrefsListener)
@@ -271,6 +332,16 @@ class MainActivity : ComponentActivity() {
         var status by remember { mutableStateOf("") }
         var selected by remember { mutableIntStateOf(0) }
         var soundTick by remember { mutableIntStateOf(0) }
+        val recSlot = recordingSlotState.value
+        val micPermission = rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { granted ->
+            status = when {
+                !granted -> Lang.tr("Permission micro refusée.")
+                startRecording(pendingRecordSlot) -> Lang.tr("Enregistrement en cours… (5 s max)")
+                else -> Lang.tr("Enregistrement impossible.")
+            }
+        }
         var volume by remember { mutableFloatStateOf(horn.volume) }
         var count by remember { mutableIntStateOf(remote.visibleCount) }
         var locked by remember { mutableStateOf(horn.locked) }
@@ -614,6 +685,28 @@ class MainActivity : ComponentActivity() {
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                     onClick = { horn.honk(slot) }
                                 ) { Text(Lang.tr("Écouter")) }
+                                OutlinedButton(
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                    onClick = {
+                                        if (recSlot == slot) {
+                                            stopRecording()
+                                            status = Lang.tr("Enregistrement sauvegardé.")
+                                            soundTick++
+                                        } else if (ContextCompat.checkSelfPermission(
+                                                this@MainActivity, Manifest.permission.RECORD_AUDIO
+                                            ) == PackageManager.PERMISSION_GRANTED
+                                        ) {
+                                            status = if (startRecording(slot)) {
+                                                Lang.tr("Enregistrement en cours… (5 s max)")
+                                            } else {
+                                                Lang.tr("Enregistrement impossible.")
+                                            }
+                                        } else {
+                                            pendingRecordSlot = slot
+                                            micPermission.launch(Manifest.permission.RECORD_AUDIO)
+                                        }
+                                    }
+                                ) { Text(Lang.tr(if (recSlot == slot) "Arrêter" else "Enregistrer")) }
                             }
                         }
                         if (status.isNotEmpty()) Text(status, modifier = Modifier.padding(top = 8.dp))

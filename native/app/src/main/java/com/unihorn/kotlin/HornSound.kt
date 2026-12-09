@@ -347,6 +347,13 @@ class HornSound(private val context: Context) {
     }
 
     /** Libère un lecteur après import ou retour au son par défaut. */
+    /** Range l'enregistrement du micro comme son du bouton (même logique qu'un import). */
+    fun saveRecording(slot: Int, file: File) {
+        file.copyTo(customFile(slot), overwrite = true)
+        prefs.edit().putString("name$slot", "Mon klaxon").apply()
+        invalidate(slot)
+    }
+
     private fun invalidate(slot: Int) {
         if (player != null && player === cache[slot]) stop()
         cache.remove(slot)?.let {
