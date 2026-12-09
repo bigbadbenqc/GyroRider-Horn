@@ -259,6 +259,7 @@ class MainActivity : ComponentActivity() {
      * est actif, il reçoit déjà la touche avant nous et la consomme.
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        KeyLog.event(event, "activité")
         if (event.action == KeyEvent.ACTION_UP && event.keyCode !in RemoteMap.RESERVED &&
             remote.slotFor(event.keyCode) != null
         ) {
