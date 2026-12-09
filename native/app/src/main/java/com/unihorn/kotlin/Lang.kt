@@ -16,7 +16,7 @@ object Lang {
     }
 
     /** Traduit un texte français (la clé) selon la langue choisie. */
-    fun tr(fr: String): String = if (en) EN[fr] ?: fr else fr
+    fun tr(fr: String): String = com.unihorn.shared.Translation.tr(fr, EN, en)
 
     private val EN: Map<String, String> = mapOf(
         "Son importé pour le bouton" to "Imported sound for button",
