@@ -4,3 +4,6 @@ android/
 GyroRider-Horn.apk
 package-lock.json
 __pycache__/
+
+# Cache Gradle local (natif Kotlin)
+native/.gradle/
