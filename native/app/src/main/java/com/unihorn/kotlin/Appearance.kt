@@ -26,7 +26,7 @@ data class Palette(
 
 object Presets {
     /** Fonds proposés en thème clair, dans l'ordre de la maquette. */
-    val names = listOf("default", "blanc", "sable", "sauge", "beige", "gris", "ardoise", "rose")
+    val names = listOf("default", "blanc", "sable", "sauge", "beige", "gris", "ardoise", "rose", "hiver", "quebec")
 
     private val table: Map<String, List<String>> = mapOf(
         "default" to listOf("#FFFFFF", "#FFFFFF", "#E6E9EE", "#DDE1E7", "#1C1F24", "#6B7079", "#F5A524", "#9A5B00"),
@@ -37,6 +37,9 @@ object Presets {
         "gris" to listOf("#E6E9EE", "#FFFFFF", "#D9DEE6", "#CDD3DC", "#1C1F24", "#6B7079", "#F5A524", "#9A5B00"),
         "ardoise" to listOf("#EEF2F7", "#FFFFFF", "#E0E8F2", "#D3DDEA", "#1C1F24", "#6B7079", "#F5A524", "#9A5B00"),
         "rose" to listOf("#F6EEF0", "#FFFFFF", "#EEDDE2", "#E7D3D9", "#1C1F24", "#6B7079", "#F5A524", "#9A5B00"),
+        // Thèmes saisonniers : hiver (bleu glacé) et Québec (bleu fleurdelisé).
+        "hiver" to listOf("#E4F0F8", "#FFFFFF", "#D2E6F3", "#BCD6E8", "#1B2A38", "#5C7185", "#3FA9D8", "#0B2B3D"),
+        "quebec" to listOf("#E9EEF8", "#FFFFFF", "#DCE4F4", "#C5D1EA", "#1C1F24", "#5A6478", "#1F4FA3", "#FFFFFF"),
     )
 
     /** Thème sombre (indépendant des fonds clairs). */
