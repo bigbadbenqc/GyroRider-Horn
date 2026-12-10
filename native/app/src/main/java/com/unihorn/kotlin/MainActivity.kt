@@ -37,6 +37,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -808,14 +809,17 @@ class MainActivity : ComponentActivity() {
                     Header(Lang.tr("Bouton") + " ${slot + 1}") { page = Page.SON }
                     Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         soundTick
+                        val imported = horn.hasCustom(slot)
                         Label(Lang.tr("Son principal"), palette)
                         Bubble(palette, alpha) {
+                            Text(Lang.tr("Son actuel") + " : " + soundLabel(horn, slot), fontWeight = FontWeight.Bold)
                             Text(
                                 Lang.tr("Appui court : le son joue. Maintenir : il se répète."),
                                 color = palette.muted
                             )
-                            val imported = horn.hasCustom(slot)
-                            Text(Lang.tr("Son actuel") + " : " + soundLabel(horn, slot), fontWeight = FontWeight.Bold)
+                        }
+                        Label(Lang.tr("Bibliothèque"), palette)
+                        Bubble(palette, alpha) {
                             Text(
                                 Lang.tr(if (imported) "Choisir un son de la bibliothèque le remplace." else "Choisis un son de la bibliothèque."),
                                 color = palette.muted
@@ -826,6 +830,9 @@ class MainActivity : ComponentActivity() {
                                 horn.honk(slot)
                                 soundTick++
                             }
+                        }
+                        Label(Lang.tr("Mes sons"), palette)
+                        Bubble(palette, alpha) {
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 OutlinedButton(
                                     modifier = Modifier.fillMaxWidth(),
@@ -853,21 +860,21 @@ class MainActivity : ComponentActivity() {
                                         }
                                     }
                                 ) { Text(Lang.tr(if (recSlot == slot) "Arrêter" else "Enregistrer (5 s)")) }
-                            }
-                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                OutlinedButton(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                                    onClick = {
-                                        horn.resetSound(slot)
-                                        soundTick++
-                                    }
-                                ) { Text(Lang.tr("Rétablir le son intégré")) }
                                 OutlinedButton(
                                     modifier = Modifier.fillMaxWidth(),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                     onClick = { horn.honk(slot) }
-                                ) { Text(Lang.tr("Écouter le principal")) }
+                                ) { Text(Lang.tr("Écouter")) }
+                                if (imported) {
+                                    OutlinedButton(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                        onClick = {
+                                            horn.resetSound(slot)
+                                            soundTick++
+                                        }
+                                    ) { Text(Lang.tr("Rétablir le son intégré")) }
+                                }
                             }
                         }
                         Label(Lang.tr("Gros bouton"), palette)
@@ -978,12 +985,11 @@ class MainActivity : ComponentActivity() {
                         Label(Lang.tr("Étapes"), palette)
                         Bubble(palette, alpha) {
                             Text(Lang.tr("1. Ouvre les réglages d'accessibilité et touche « GyroRider Horn ». Android affiche un refus : c'est normal."))
-                            StepIllustration(1, palette)
-                            StepIllustration(2, palette)
+                            ScreenRow(listOf(R.drawable.acces_1_recherche, R.drawable.acces_1_refus))
                             Text(Lang.tr("2. Ouvre les infos de l'appli (Paramètres › Applications › GyroRider Horn), touche les trois points et choisis « Autoriser les paramètres restreints »."))
-                            StepIllustration(3, palette)
+                            ScreenRow(listOf(R.drawable.acces_2_restreint))
                             Text(Lang.tr("3. Reviens dans l'accessibilité, touche « GyroRider Horn », mets l'interrupteur sur Activé et touche Autoriser."))
-                            StepIllustration(4, palette)
+                            ScreenRow(listOf(R.drawable.acces_3_desactive, R.drawable.acces_3_dialogue, R.drawable.acces_3_active))
                             Text(Lang.tr("4. Pour vérifier, éteins l'écran et appuie sur un bouton de la manette."))
                         }
                         Label(Lang.tr("Pour arrêter"), palette)
@@ -1258,6 +1264,21 @@ private fun Label(text: String, palette: Palette) {
         color = palette.muted,
         modifier = Modifier.padding(start = 4.dp, top = 8.dp)
     )
+}
+
+/** Captures d'écran côte à côte, sans recadrage, pour les étapes d'accessibilité. */
+@Composable
+private fun ScreenRow(images: List<Int>) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        images.forEach { res ->
+            Image(
+                painter = painterResource(res),
+                contentDescription = null,
+                contentScale = ContentScale.FillWidth,
+                modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+            )
+        }
+    }
 }
 
 @Composable

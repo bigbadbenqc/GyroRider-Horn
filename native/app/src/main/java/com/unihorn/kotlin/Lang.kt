@@ -154,6 +154,8 @@ object Lang {
         "Choisir un son de la bibliothèque le remplace." to "Choosing a library sound replaces it.",
         "Choisis un son de la bibliothèque." to "Pick a library sound.",
         "Son actuel" to "Current sound",
+        "Mes sons" to "My sounds",
+        "Bibliothèque" to "Library",
         "Exporter ou importer tes réglages" to "Export or import your settings",
         "Touche un bouton pour ouvrir ses réglages : son, gros bouton, import et enregistrement." to "Tap a button to open its settings: sound, big button, import and recording.",
         "Appui court : le son joue. Maintenir : il se répète." to "Short press: the sound plays. Hold: it repeats.",
