@@ -679,7 +679,10 @@ class MainActivity : ComponentActivity() {
 
                 Page.SETTINGS -> {
                     Header(Lang.tr("Réglages")) { page = Page.HOME }
-                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    Column(
+                        modifier = Modifier.verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                     Label(Lang.tr("Préférences"), palette)
                     Bubble(palette, alpha) {
                         SwitchRow(Lang.tr("Introduction au démarrage"), showIntro, palette) {
@@ -954,7 +957,10 @@ class MainActivity : ComponentActivity() {
 
                 Page.TELE -> {
                     Header(Lang.tr("Télécommande Bluetooth")) { page = Page.SETTINGS }
-                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    Column(
+                        modifier = Modifier.verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         Label(Lang.tr("Guide"), palette)
                         Bubble(palette, alpha, onClick = { page = Page.GUIDE }) {
                             RowTitle(Lang.tr("Guide de la télécommande"), Lang.tr("Jumeler, apprendre, écran éteint"), palette)

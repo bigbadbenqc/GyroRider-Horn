@@ -14,6 +14,7 @@ class HornAccessService : AccessibilityService() {
 
     private lateinit var remote: RemoteMap
     private lateinit var horn: HornSound
+    private val lastPressAt = HashMap<Int, Long>()
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -45,6 +46,12 @@ class HornAccessService : AccessibilityService() {
             KeyLog.add("  → non associée (ignorée)")
             return false
         }
+        val now = System.currentTimeMillis()
+        if (now - (lastPressAt[slot] ?: 0L) < REPEAT_MS) {
+            KeyLog.add("  → répétition ignorée (bouton ${slot + 1})")
+            return true
+        }
+        lastPressAt[slot] = now
         KeyLog.add("  → bouton ${slot + 1} (klaxon)")
         horn.press(slot)
         return true // consommée : pas de double klaxon avec l'appli au premier plan
@@ -59,6 +66,9 @@ class HornAccessService : AccessibilityService() {
     }
 
     companion object {
+        /** Deux DOWN du même bouton plus rapprochés que ça sont une répétition de la manette. */
+        private const val REPEAT_MS = 50L
+
         private val VOLUME_KEYS = setOf(
             KeyEvent.KEYCODE_VOLUME_UP,
             KeyEvent.KEYCODE_VOLUME_DOWN,
