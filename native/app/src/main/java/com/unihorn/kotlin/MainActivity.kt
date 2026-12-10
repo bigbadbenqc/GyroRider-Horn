@@ -758,7 +758,7 @@ class MainActivity : ComponentActivity() {
 
                 Page.SON -> {
                     Header(Lang.tr("Son")) { page = Page.SETTINGS }
-                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Bubble(palette, alpha) {
                             Text(Lang.tr("Volume :") + " ${(volume * 100).toInt()} %")
                             Slider(
@@ -797,7 +797,7 @@ class MainActivity : ComponentActivity() {
                 Page.SON_BOUTON -> {
                     val slot = selected
                     Header(Lang.tr("Bouton") + " ${slot + 1}") { page = Page.SON }
-                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         soundTick
                         Label(Lang.tr("Son principal"), palette)
                         Bubble(palette, alpha) {
@@ -885,7 +885,7 @@ class MainActivity : ComponentActivity() {
 
                 Page.KLAXON -> {
                     Header(Lang.tr("Klaxon")) { page = Page.SETTINGS }
-                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Bubble(palette, alpha) {
                             Text(Lang.tr("Klaxons aujourd'hui") + " : ${horn.honksToday}")
                             Text(Lang.tr("Klaxons au total") + " : ${horn.honksTotal}", color = palette.muted)
@@ -943,7 +943,7 @@ class MainActivity : ComponentActivity() {
 
                 Page.GUIDE -> {
                     Header(Lang.tr("Guide de la télécommande")) { page = Page.TELE }
-                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         for (step in 1..4) {
                             Bubble(palette, alpha) {
                                 Text(Lang.tr(GUIDE_TITLES[step - 1]), style = MaterialTheme.typography.titleSmall)
@@ -1112,7 +1112,7 @@ class MainActivity : ComponentActivity() {
 
                 Page.INFOS -> {
                     Header(Lang.tr("Infos")) { page = Page.SETTINGS }
-                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Label(Lang.tr("Installation"), palette)
                         Text(
                             Lang.tr("Prêt à rouler en quatre étapes"),
