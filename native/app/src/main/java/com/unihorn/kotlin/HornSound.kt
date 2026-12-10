@@ -96,7 +96,7 @@ class HornSound(private val context: Context) {
         set(value) = prefs.edit().putBoolean("battery", value).apply()
 
     var keepLinkAwake: Boolean
-        get() = prefs.getBoolean("keeplink", false)
+        get() = prefs.getBoolean("keeplink", true)
         set(value) = prefs.edit().putBoolean("keeplink", value).apply()
 
     private var silentTrack: AudioTrack? = null
