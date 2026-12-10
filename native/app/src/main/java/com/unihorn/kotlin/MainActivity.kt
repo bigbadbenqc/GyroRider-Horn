@@ -1051,6 +1051,7 @@ class MainActivity : ComponentActivity() {
                                     clip.setPrimaryClip(ClipData.newPlainText("touches", AccessKeyLog.lines.joinToString("\n")))
                                 }) { Text("Copier") }
                             }
+                            OutlinedButton(onClick = { AccessKeyLog.lines.clear() }) { Text("Effacer") }
                         }
                         Label(Lang.tr("Écran éteint"), palette)
                         Bubble(palette, alpha, onClick = { page = Page.ACCES }) {
