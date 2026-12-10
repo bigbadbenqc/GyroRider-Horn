@@ -92,9 +92,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.lerp
@@ -156,7 +153,7 @@ private fun SoundChoices(current: Int, onPick: (Int) -> Unit) {
     }
 }
 
-private enum class Page { HOME, SETTINGS, SON, SON_BOUTON, KLAXON, TELE, GUIDE, APPARENCE, INFOS }
+private enum class Page { HOME, SETTINGS, PREFS, SON, SON_BOUTON, KLAXON, TELE, GUIDE, APPARENCE, INFOS }
 
 /** Fichiers de préférences sauvegardés par Horn. */
 private val HORN_PREFS = listOf("horn", "horn_appearance", "horn_remote")
@@ -259,7 +256,6 @@ class MainActivity : ComponentActivity() {
      * est actif, il reçoit déjà la touche avant nous et la consomme.
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        KeyLog.event(event, "activité")
         if (event.action == KeyEvent.ACTION_UP && event.keyCode !in RemoteMap.RESERVED &&
             remote.slotFor(event.keyCode) != null
         ) {
@@ -683,33 +679,8 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                    Label(Lang.tr("Préférences"), palette)
-                    Bubble(palette, alpha) {
-                        SwitchRow(Lang.tr("Introduction au démarrage"), showIntro, palette) {
-                            showIntro = it
-                            horn.showIntro = it
-                        }
-                        SwitchRow(Lang.tr("Figer en vertical"), portrait, palette) {
-                            portrait = it
-                            horn.portraitLock = it
-                            requestedOrientation = if (it) ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-                            else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-                        }
-                        SwitchRow(Lang.tr("Économie de batterie"), batterySaver, palette) {
-                            batterySaver = it
-                            horn.batterySaver = it
-                            if (it) horn.stopKeepLink() else if (keepLink) horn.startKeepLink()
-                        }
-                        Text(
-                            Lang.tr("Coupe le maintien du lien audio éveillé, qui consomme de la batterie."),
-                            color = palette.muted,
-                            fontSize = 12.sp
-                        )
-                        TextButton(onClick = {
-                            horn.showIntro = true
-                            showIntro = true
-                            onboarded = false
-                        }) { Text(Lang.tr("Revoir l'introduction")) }
+                    Bubble(palette, alpha, onClick = { page = Page.PREFS }) {
+                        RowTitle(Lang.tr("Préférences"), Lang.tr("Introduction, orientation, batterie"), palette)
                     }
                     Label(Lang.tr("Sauvegarde"), palette)
                     Bubble(palette, alpha) {
@@ -744,6 +715,42 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
+                Page.PREFS -> {
+                    Header(Lang.tr("Préférences")) { page = Page.SETTINGS }
+                    Column(
+                        modifier = Modifier.verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Bubble(palette, alpha) {
+                            SwitchRow(Lang.tr("Introduction au démarrage"), showIntro, palette) {
+                                showIntro = it
+                                horn.showIntro = it
+                            }
+                            SwitchRow(Lang.tr("Figer en vertical"), portrait, palette) {
+                                portrait = it
+                                horn.portraitLock = it
+                                requestedOrientation = if (it) ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                                else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                            }
+                            SwitchRow(Lang.tr("Économie de batterie"), batterySaver, palette) {
+                                batterySaver = it
+                                horn.batterySaver = it
+                                if (it) horn.stopKeepLink() else if (keepLink) horn.startKeepLink()
+                            }
+                            Text(
+                                Lang.tr("Coupe le maintien du lien audio éveillé, qui consomme de la batterie."),
+                                color = palette.muted,
+                                fontSize = 12.sp
+                            )
+                            TextButton(onClick = {
+                                horn.showIntro = true
+                                showIntro = true
+                                onboarded = false
+                            }) { Text(Lang.tr("Revoir l'introduction")) }
+                        }
+                    }
+                }
+
                 Page.SON -> {
                     Header(Lang.tr("Son")) { page = Page.SETTINGS }
                     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
@@ -759,7 +766,7 @@ class MainActivity : ComponentActivity() {
                         }
                         Label(Lang.tr("Boutons de la télécommande"), palette)
                         Text(
-                            Lang.tr("Touche un bouton pour choisir son son, son double appui et son enregistrement."),
+                            Lang.tr("Touche un bouton pour choisir son son et son enregistrement."),
                             color = palette.muted,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
                         )
@@ -776,10 +783,6 @@ class MainActivity : ComponentActivity() {
                                     style = MaterialTheme.typography.titleSmall
                                 )
                                 Text(Lang.tr("Principal") + " : " + soundLabel(horn, slot), color = palette.muted)
-                                Text(
-                                    Lang.tr("Double appui") + " : " + Lang.tr(LIBRARY[horn.altBuiltin(slot)]),
-                                    color = palette.muted
-                                )
                             }
                         }
                         if (status.isNotEmpty()) Text(status, modifier = Modifier.padding(top = 8.dp))
@@ -852,22 +855,6 @@ class MainActivity : ComponentActivity() {
                                     onClick = { horn.honk(slot) }
                                 ) { Text(Lang.tr("Écouter le principal")) }
                             }
-                        }
-                        Label(Lang.tr("Double appui"), palette)
-                        Bubble(palette, alpha) {
-                            Text(
-                                Lang.tr("Deux appuis rapides jouent ce son à la place du principal."),
-                                color = palette.muted
-                            )
-                            SoundChoices(horn.altBuiltin(slot)) { index ->
-                                horn.setAltBuiltin(slot, index)
-                                horn.honkAlt(slot)
-                                soundTick++
-                            }
-                            OutlinedButton(
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                                onClick = { horn.honkAlt(slot) }
-                            ) { Text(Lang.tr("Écouter le double appui")) }
                         }
                         Label(Lang.tr("Gros bouton"), palette)
                         Bubble(palette, alpha) {
@@ -1008,43 +995,6 @@ class MainActivity : ComponentActivity() {
                                     remote.visibleCount = count
                                 }
                             ) { Text(Lang.tr("Ajouter un bouton")) }
-                        }
-                        Label(Lang.tr("Diagnostic"), palette)
-                        val clipboard = LocalClipboardManager.current
-                        Bubble(palette, alpha) {
-                            Text(
-                                Lang.tr("Appuie sur ta télécommande, puis copie le journal et envoie-le-moi."),
-                                color = palette.muted
-                            )
-                            Text(
-                                Lang.tr("Touches reçues par l'app") + " : ${KeyLog.received.intValue}",
-                                style = MaterialTheme.typography.titleSmall,
-                                modifier = Modifier.padding(top = 6.dp)
-                            )
-                            Text(
-                                Lang.tr("Un double appui doit arriver en moins de 350 ms entre les deux touches. « écart » montre le temps réel entre deux touches."),
-                                color = palette.muted,
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                            val shown = KeyLog.lines.take(40)
-                            Text(
-                                if (shown.isEmpty()) Lang.tr("(aucune touche reçue pour l'instant)")
-                                else shown.asReversed().joinToString("\n"),
-                                fontFamily = FontFamily.Monospace,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = palette.muted,
-                                modifier = Modifier.padding(vertical = 6.dp)
-                            )
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                                    onClick = { clipboard.setText(AnnotatedString(KeyLog.asText())) }
-                                ) { Text(Lang.tr("Copier le journal")) }
-                                TextButton(
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                                    onClick = { KeyLog.clear() }
-                                ) { Text(Lang.tr("Effacer")) }
-                            }
                         }
                     }
                 }
