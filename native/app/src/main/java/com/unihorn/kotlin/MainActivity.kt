@@ -895,35 +895,42 @@ class MainActivity : ComponentActivity() {
                                 vibration = it
                                 horn.vibration = it
                             }
+                            ToggleHelp(Lang.tr("Le téléphone vibre brièvement à chaque klaxon."), palette)
                             SwitchRow(Lang.tr("Flash de l'écran"), flash, palette) {
                                 flash = it
                                 horn.flash = it
                             }
+                            ToggleHelp(Lang.tr("L'écran clignote à chaque klaxon."), palette)
                             SwitchRow(Lang.tr("Boucle"), loop, palette) {
                                 loop = it
                                 horn.loop = it
                                 horn.stop()
                             }
+                            ToggleHelp(Lang.tr("Un appui lance le klaxon en boucle, un autre appui l'arrête."), palette)
                             SwitchRow(Lang.tr("Verrouillage"), locked, palette) {
                                 locked = it
                                 horn.locked = it
                                 if (it) horn.stop()
                             }
+                            ToggleHelp(Lang.tr("Le gros bouton ne klaxonne plus, ce qui évite les appuis accidentels."), palette)
                             SwitchRow(Lang.tr("Garder l'écran allumé"), keepAwake, palette) {
                                 keepAwake = it
                                 horn.keepAwake = it
                                 applyKeepAwake(it)
                             }
+                            ToggleHelp(Lang.tr("L'écran reste allumé pendant l'utilisation. Consomme plus de batterie."), palette)
                             SwitchRow(Lang.tr("Garder le lien audio éveillé"), keepLink, palette) {
                                 keepLink = it
                                 horn.keepLinkAwake = it
                                 if (it && keepLinkAllowed()) horn.startKeepLink() else horn.stopKeepLink()
                             }
+                            ToggleHelp(Lang.tr("Garde l'enceinte Bluetooth éveillée pour que le premier son ne soit pas coupé. Consomme un peu de batterie."), palette)
                             SwitchRow(Lang.tr("Secouer pour klaxonner"), shake, palette) {
                                 shake = it
                                 horn.shake = it
                                 if (it) shakeDetector.start() else shakeDetector.stop()
                             }
+                            ToggleHelp(Lang.tr("Secouer deux fois le téléphone klaxonne."), palette)
                         }
                         Text(
                             Lang.tr("Verrouillage : le grand bouton ne klaxonne plus tant qu'il est verrouillé. ") +
@@ -1183,6 +1190,16 @@ private fun Header(title: String, onBack: () -> Unit) {
     ) {
         Text(title, style = MaterialTheme.typography.headlineSmall)
     }
+}
+
+@Composable
+private fun ToggleHelp(text: String, palette: Palette) {
+    Text(
+        text,
+        color = palette.muted,
+        fontSize = 12.sp,
+        modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 6.dp)
+    )
 }
 
 @Composable
