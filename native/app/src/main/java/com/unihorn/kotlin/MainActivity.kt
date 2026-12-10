@@ -27,6 +27,7 @@ import androidx.core.content.ContextCompat
 import java.io.File
 import androidx.compose.ui.text.style.TextOverflow
 import android.content.pm.ActivityInfo
+import android.provider.DocumentsContract
 import android.provider.Settings
 import android.view.KeyEvent
 import android.view.WindowManager
@@ -493,8 +494,17 @@ class MainActivity : ComponentActivity() {
                 soundTick++
             }
         }
+        // Ouvre directement le dossier Images (EXTRA_INITIAL_URI) ; sans effet si Android ne le supporte pas.
         val imagePicker = rememberLauncherForActivityResult(
-            ActivityResultContracts.OpenDocument()
+            object : ActivityResultContracts.OpenDocument() {
+                override fun createIntent(context: Context, input: Array<String>): Intent =
+                    super.createIntent(context, input).apply {
+                        putExtra(
+                            DocumentsContract.EXTRA_INITIAL_URI,
+                            Uri.parse("content://com.android.externalstorage.documents/document/primary:Pictures")
+                        )
+                    }
+            }
         ) { uri ->
             if (uri != null) {
                 if (look.importImage(this@MainActivity, uri)) {
