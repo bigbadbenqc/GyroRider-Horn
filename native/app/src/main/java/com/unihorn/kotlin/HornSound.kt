@@ -86,7 +86,7 @@ class HornSound(private val context: Context) {
     /** Déclenchement par secousse (le capteur est géré par l'activité). */
     /** Figer l'écran en mode portrait. */
     var portraitLock: Boolean
-        get() = prefs.getBoolean("portrait", false)
+        get() = prefs.getBoolean("portrait", true)
         set(value) = prefs.edit().putBoolean("portrait", value).apply()
 
     /** Garder le lien audio Bluetooth éveillé en jouant du silence en continu. */
