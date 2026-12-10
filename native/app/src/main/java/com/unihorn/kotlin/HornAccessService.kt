@@ -20,6 +20,29 @@ class HornAccessService : AccessibilityService() {
     private lateinit var remote: RemoteMap
     private lateinit var horn: HornSound
     private val lastPressAt = HashMap<Int, Long>()
+
+    // Remote « D02 » : double clic = touche HOME, clic long = touches VOLUME répétées.
+    private val remoteHandler = Handler(Looper.getMainLooper())
+    private var remoteHeld = false
+    private var lastRemoteVolumeAt = 0L
+    private val releaseCheck = object : Runnable {
+        override fun run() {
+            if (remoteHeld && System.currentTimeMillis() - lastRemoteVolumeAt > RELEASE_MS) {
+                remoteHeld = false
+                horn.keyUp()
+            }
+            if (remoteHeld) remoteHandler.postDelayed(this, 100L)
+        }
+    }
+
+    private fun onRemoteVolume() {
+        lastRemoteVolumeAt = System.currentTimeMillis()
+        if (!remoteHeld) {
+            remoteHeld = true
+            horn.keyDown(0) // Bouton 1 : boucle tant que le bouton est tenu
+            remoteHandler.postDelayed(releaseCheck, 100L)
+        }
+    }
     private val main = Handler(Looper.getMainLooper())
 
     /** Vibration très courte des manettes connectées, pour qu'elles restent éveillées. */
@@ -68,6 +91,18 @@ class HornAccessService : AccessibilityService() {
                 (if (event.action == KeyEvent.ACTION_DOWN) "DOWN" else "UP") +
                 " rep=${event.repeatCount} dev=${event.device?.name ?: "?"}"
         )
+        if (event.device?.name == REMOTE_NAME) {
+            when (code) {
+                KeyEvent.KEYCODE_HOME -> {
+                    if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) horn.press(1) // Bouton 2
+                    return true
+                }
+                KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN -> {
+                    onRemoteVolume()
+                    return true
+                }
+            }
+        }
         if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0) return false
         if (code in VOLUME_KEYS) return false
 
@@ -98,6 +133,8 @@ class HornAccessService : AccessibilityService() {
     companion object {
         /** Deux DOWN du même bouton plus rapprochés que ça sont une répétition de la manette. */
         private const val REPEAT_MS = 50L
+        private const val RELEASE_MS = 350L
+        private const val REMOTE_NAME = "D02"
 
         /** Intervalle entre deux petites vibrations de la manette (les manettes s'endorment après 10 à 15 min). */
         private const val PAD_KEEP_MS = 4 * 60 * 1000L
