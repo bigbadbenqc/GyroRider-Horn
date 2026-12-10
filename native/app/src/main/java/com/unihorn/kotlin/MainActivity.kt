@@ -68,6 +68,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
@@ -215,7 +217,7 @@ class MainActivity : ComponentActivity() {
             }
             MaterialTheme(colorScheme = schemeFor(palette, look.dark)) {
                 Box(modifier = Modifier.fillMaxSize().background(palette.bg)) {
-                    if (bitmap != null && pageState.value == Page.HOME) {
+                    if (bitmap != null) {
                         Image(
                             bitmap = bitmap,
                             contentDescription = null,
@@ -675,43 +677,50 @@ class MainActivity : ComponentActivity() {
                 }
 
                 Page.SETTINGS -> {
+                    var backupOpen by remember { mutableStateOf(false) }
                     Header(Lang.tr("Réglages")) { page = Page.HOME }
                     Column(
                         modifier = Modifier.verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                     Bubble(palette, alpha, onClick = { page = Page.PREFS }) {
-                        RowTitle(Lang.tr("Préférences"), Lang.tr("Introduction, orientation, batterie"), palette)
-                    }
-                    Label(Lang.tr("Sauvegarde"), palette)
-                    Bubble(palette, alpha) {
-                        Text(
-                            Lang.tr("Enregistre tes réglages dans un fichier, pour les retrouver après une réinstallation ou sur un autre téléphone."),
-                            color = palette.muted
-                        )
-                        OutlinedButton(
-                            onClick = { exportSettings.launch("gyrorider-horn-reglages.json") },
-                            modifier = Modifier.fillMaxWidth()
-                        ) { Text(Lang.tr("Exporter les réglages")) }
-                        OutlinedButton(
-                            onClick = { importSettings.launch(arrayOf("application/json", "text/plain")) },
-                            modifier = Modifier.fillMaxWidth()
-                        ) { Text(Lang.tr("Importer les réglages")) }
+                        RowTitle(Lang.tr("Préférences"), Lang.tr("Introduction, orientation, batterie"), palette) { GearIcon(size = 22.dp, color = palette.primary) }
                     }
                     Bubble(palette, alpha, onClick = { page = Page.SON }) {
-                        RowTitle(Lang.tr("Son"), Lang.tr("Sons du bouton, import, volume"), palette)
+                        RowTitle(Lang.tr("Son"), Lang.tr("Sons du bouton, import, volume"), palette) { Pictogram(2, 22.dp, palette.primary) }
                     }
                     Bubble(palette, alpha, onClick = { page = Page.KLAXON }) {
-                        RowTitle(Lang.tr("Klaxon"), Lang.tr("Boucle, verrouillage"), palette)
+                        RowTitle(Lang.tr("Klaxon"), Lang.tr("Boucle, verrouillage"), palette) { MegaphoneIcon(size = 22.dp, color = palette.primary) }
                     }
                     Bubble(palette, alpha, onClick = { page = Page.TELE }) {
-                        RowTitle(Lang.tr("Télécommande Bluetooth"), Lang.tr("Association et klaxon écran éteint"), palette)
+                        RowTitle(Lang.tr("Télécommande Bluetooth"), Lang.tr("Association et klaxon écran éteint"), palette) { Pictogram(3, 22.dp, palette.primary) }
                     }
                     Bubble(palette, alpha, onClick = { page = Page.APPARENCE }) {
-                        RowTitle(Lang.tr("Apparence"), Lang.tr("Fond, couleurs, transparence"), palette)
+                        RowTitle(Lang.tr("Apparence"), Lang.tr("Fond, couleurs, transparence"), palette) { Pictogram(6, 22.dp, palette.primary) }
+                    }
+                    Box {
+                        Bubble(palette, alpha, onClick = { backupOpen = true }) {
+                            RowTitle(Lang.tr("Sauvegarde"), Lang.tr("Exporter ou importer tes réglages"), palette) { Pictogram(5, 22.dp, palette.primary) }
+                        }
+                        DropdownMenu(expanded = backupOpen, onDismissRequest = { backupOpen = false }) {
+                            DropdownMenuItem(
+                                text = { Text(Lang.tr("Exporter les réglages")) },
+                                onClick = {
+                                    backupOpen = false
+                                    exportSettings.launch("gyrorider-horn-reglages.json")
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(Lang.tr("Importer les réglages")) },
+                                onClick = {
+                                    backupOpen = false
+                                    importSettings.launch(arrayOf("application/json", "text/plain"))
+                                }
+                            )
+                        }
                     }
                     Bubble(palette, alpha, onClick = { page = Page.INFOS }) {
-                        RowTitle(Lang.tr("Infos"), Lang.tr("Version et aide"), palette)
+                        RowTitle(Lang.tr("Infos"), Lang.tr("Version et aide"), palette) { Pictogram(8, 22.dp, palette.primary) }
                     }
                     }
                 }
@@ -771,7 +780,7 @@ class MainActivity : ComponentActivity() {
                         }
                         Label(Lang.tr("Boutons de la télécommande"), palette)
                         Text(
-                            Lang.tr("Touche un bouton pour choisir son son et son enregistrement."),
+                            Lang.tr("Touche un bouton pour ouvrir ses réglages : son, gros bouton, import et enregistrement."),
                             color = palette.muted,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
                         )
@@ -802,24 +811,24 @@ class MainActivity : ComponentActivity() {
                         Label(Lang.tr("Son principal"), palette)
                         Bubble(palette, alpha) {
                             Text(
-                                Lang.tr("Joué à chaque appui court. Maintenir le bouton fait boucler le son."),
+                                Lang.tr("Appui court : le son joue. Maintenir : il se répète."),
                                 color = palette.muted
                             )
                             val imported = horn.hasCustom(slot)
-                            if (imported) {
-                                Text(Lang.tr("Son importé") + " : " + soundLabel(horn, slot), fontWeight = FontWeight.Bold)
-                                Text(Lang.tr("Choisir un son de la bibliothèque le remplace."), color = palette.muted)
-                            } else {
-                                Text(Lang.tr("Bibliothèque : choisis un son intégré."), color = palette.muted)
-                            }
+                            Text(Lang.tr("Son actuel") + " : " + soundLabel(horn, slot), fontWeight = FontWeight.Bold)
+                            Text(
+                                Lang.tr(if (imported) "Choisir un son de la bibliothèque le remplace." else "Choisis un son de la bibliothèque."),
+                                color = palette.muted
+                            )
                             SoundChoices(if (imported) -1 else horn.builtin(slot)) { index ->
                                 horn.resetSound(slot)
                                 horn.setBuiltin(slot, index)
                                 horn.honk(slot)
                                 soundTick++
                             }
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 OutlinedButton(
+                                    modifier = Modifier.fillMaxWidth(),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                     onClick = {
                                         selected = slot
@@ -827,21 +836,17 @@ class MainActivity : ComponentActivity() {
                                     }
                                 ) { Text(Lang.tr("Importer un fichier")) }
                                 OutlinedButton(
+                                    modifier = Modifier.fillMaxWidth(),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                     onClick = {
                                         if (recSlot == slot) {
                                             stopRecording()
-                                            status = Lang.tr("Enregistrement sauvegardé.")
                                             soundTick++
                                         } else if (ContextCompat.checkSelfPermission(
                                                 this@MainActivity, Manifest.permission.RECORD_AUDIO
                                             ) == PackageManager.PERMISSION_GRANTED
                                         ) {
-                                            status = if (startRecording(slot)) {
-                                                Lang.tr("Enregistrement en cours… (5 s max)")
-                                            } else {
-                                                Lang.tr("Enregistrement impossible.")
-                                            }
+                                            if (!startRecording(slot)) status = Lang.tr("Enregistrement impossible.")
                                         } else {
                                             pendingRecordSlot = slot
                                             micPermission.launch(Manifest.permission.RECORD_AUDIO)
@@ -849,16 +854,17 @@ class MainActivity : ComponentActivity() {
                                     }
                                 ) { Text(Lang.tr(if (recSlot == slot) "Arrêter" else "Enregistrer (5 s)")) }
                             }
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 OutlinedButton(
+                                    modifier = Modifier.fillMaxWidth(),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                     onClick = {
                                         horn.resetSound(slot)
-                                        status = Lang.tr("Son par défaut rétabli.")
                                         soundTick++
                                     }
                                 ) { Text(Lang.tr("Rétablir le son intégré")) }
                                 OutlinedButton(
+                                    modifier = Modifier.fillMaxWidth(),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                     onClick = { horn.honk(slot) }
                                 ) { Text(Lang.tr("Écouter le principal")) }
@@ -972,8 +978,12 @@ class MainActivity : ComponentActivity() {
                         Label(Lang.tr("Étapes"), palette)
                         Bubble(palette, alpha) {
                             Text(Lang.tr("1. Ouvre les réglages d'accessibilité et touche « GyroRider Horn ». Android affiche un refus : c'est normal."))
+                            StepIllustration(1, palette)
+                            StepIllustration(2, palette)
                             Text(Lang.tr("2. Ouvre les infos de l'appli (Paramètres › Applications › GyroRider Horn), touche les trois points et choisis « Autoriser les paramètres restreints »."))
+                            StepIllustration(3, palette)
                             Text(Lang.tr("3. Reviens dans l'accessibilité, touche « GyroRider Horn », mets l'interrupteur sur Activé et touche Autoriser."))
+                            StepIllustration(4, palette)
                             Text(Lang.tr("4. Pour vérifier, éteins l'écran et appuie sur un bouton de la manette."))
                         }
                         Label(Lang.tr("Pour arrêter"), palette)
@@ -998,7 +1008,7 @@ class MainActivity : ComponentActivity() {
                     ) {
                         Label(Lang.tr("Guide"), palette)
                         Bubble(palette, alpha, onClick = { page = Page.GUIDE }) {
-                            RowTitle(Lang.tr("Guide de la télécommande"), Lang.tr("Jumeler, apprendre, écran éteint"), palette)
+                            RowTitle(Lang.tr("Guide de la télécommande"), Lang.tr("Jumeler, apprendre, écran éteint"), palette) { Pictogram(1, 22.dp, palette.primary) }
                         }
                         Label(Lang.tr("Écran éteint"), palette)
                         Bubble(palette, alpha, onClick = { page = Page.ACCES }) {
@@ -1007,7 +1017,7 @@ class MainActivity : ComponentActivity() {
                                 if (accessibilityEnabled()) Lang.tr("Service d'accessibilité : activé")
                                 else Lang.tr("Service d'accessibilité : désactivé (nécessaire pour une manette)"),
                                 palette
-                            )
+                            ) { Pictogram(7, 22.dp, palette.primary) }
                         }
                         Label(Lang.tr("Boutons"), palette)
                         for (slot in 0 until count) {
@@ -1251,8 +1261,18 @@ private fun Label(text: String, palette: Palette) {
 }
 
 @Composable
-private fun RowTitle(title: String, subtitle: String, palette: Palette) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+private fun RowTitle(title: String, subtitle: String, palette: Palette, icon: (@Composable () -> Unit)? = null) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        if (icon != null) {
+            Box(
+                modifier = Modifier.size(44.dp).clip(CircleShape).background(palette.primary.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center
+            ) { icon() }
+        }
         Column(modifier = Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text(subtitle, color = palette.muted)

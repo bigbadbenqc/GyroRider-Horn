@@ -187,6 +187,11 @@ fun Pictogram(kind: Int, size: Dp, color: Color) {
                     )
                 }
             }
+            8 -> {
+                drawCircle(color = color, radius = 9f * k, center = Offset(12f * k, 12f * k), style = stroke)
+                drawCircle(color = color, radius = 1.2f * k, center = Offset(12f * k, 7.8f * k))
+                drawLine(color = color, start = Offset(12f * k, 11f * k), end = Offset(12f * k, 16.6f * k), strokeWidth = 1.9f * k, cap = StrokeCap.Round)
+            }
             else -> {
                 drawCircle(color = color, radius = 8f * k, center = Offset(12f * k, 12f * k), style = stroke)
                 drawCircle(color = color, radius = 3f * k, center = Offset(12f * k, 12f * k))
