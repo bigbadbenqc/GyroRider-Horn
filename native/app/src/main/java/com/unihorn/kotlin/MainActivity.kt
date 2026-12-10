@@ -115,7 +115,7 @@ private val GUIDE_TEXTS = listOf(
     "Dans les réglages Bluetooth du téléphone, associe la télécommande.",
     "Touche « Apprendre », puis appuie sur le bouton de la télécommande.",
     "Appuie sur le bouton appris pour vérifier le son.",
-    "Le klaxon par télécommande marche écran éteint grâce à la session média de l'appli.",
+    "La télécommande à 3 boutons marche écran éteint. Une manette demande d'activer l'accès d'accessibilité : voir la page Télécommande.",
 )
 
 /** Sons intégrés de la bibliothèque (même ordre que HornSound.builtinRes). */
@@ -153,7 +153,7 @@ private fun SoundChoices(current: Int, onPick: (Int) -> Unit) {
     }
 }
 
-private enum class Page { HOME, SETTINGS, PREFS, SON, SON_BOUTON, KLAXON, TELE, GUIDE, APPARENCE, INFOS }
+private enum class Page { HOME, SETTINGS, PREFS, SON, SON_BOUTON, KLAXON, TELE, GUIDE, ACCES, APPARENCE, INFOS }
 
 /** Fichiers de préférences sauvegardés par Horn. */
 private val HORN_PREFS = listOf("horn", "horn_appearance", "horn_remote")
@@ -954,6 +954,39 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
+                Page.ACCES -> {
+                    Header(Lang.tr("Activer l'écran éteint")) { page = Page.TELE }
+                    Column(
+                        modifier = Modifier.verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Bubble(palette, alpha) {
+                            Text(
+                                Lang.tr("Une manette Bluetooth (par exemple Xbox) n'envoie pas de touches média. Pour qu'elle klaxonne écran éteint, GyroRider Horn doit être autorisée dans l'accessibilité d'Android. Comme l'app n'est pas installée depuis le Play Store, Android bloque d'abord cet accès : il faut l'autoriser à la main."),
+                                color = palette.muted
+                            )
+                        }
+                        Label(Lang.tr("Étapes"), palette)
+                        Bubble(palette, alpha) {
+                            Text(Lang.tr("1. Ouvre les réglages d'accessibilité et touche « GyroRider Horn ». Android affiche un refus : c'est normal."))
+                            Text(Lang.tr("2. Ouvre les infos de l'appli (Paramètres › Applications › GyroRider Horn), touche les trois points et choisis « Autoriser les paramètres restreints »."))
+                            Text(Lang.tr("3. Reviens dans l'accessibilité, touche « GyroRider Horn », mets l'interrupteur sur Activé et touche Autoriser."))
+                            Text(Lang.tr("4. Pour vérifier, éteins l'écran et appuie sur un bouton de la manette."))
+                        }
+                        Label(Lang.tr("Pour arrêter"), palette)
+                        Bubble(palette, alpha) {
+                            Text(
+                                Lang.tr("Remets l'interrupteur de GyroRider Horn sur Désactivé dans les réglages d'accessibilité."),
+                                color = palette.muted
+                            )
+                        }
+                        Button(
+                            onClick = { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
+                            modifier = Modifier.padding(top = 4.dp)
+                        ) { Text(Lang.tr("Ouvrir les réglages d'accessibilité")) }
+                    }
+                }
+
                 Page.TELE -> {
                     Header(Lang.tr("Télécommande Bluetooth")) { page = Page.SETTINGS }
                     Column(
@@ -964,14 +997,16 @@ class MainActivity : ComponentActivity() {
                         Bubble(palette, alpha, onClick = { page = Page.GUIDE }) {
                             RowTitle(Lang.tr("Guide de la télécommande"), Lang.tr("Jumeler, apprendre, écran éteint"), palette)
                         }
+                        Label(Lang.tr("Écran éteint"), palette)
+                        Bubble(palette, alpha, onClick = { page = Page.ACCES }) {
+                            RowTitle(
+                                Lang.tr("Activer l'écran éteint"),
+                                if (accessibilityEnabled()) Lang.tr("Service d'accessibilité : activé")
+                                else Lang.tr("Service d'accessibilité : désactivé (nécessaire pour une manette)"),
+                                palette
+                            )
+                        }
                         Label(Lang.tr("Boutons"), palette)
-                        val accessOn = accessibilityEnabled()
-                        Text(
-                            if (accessOn) Lang.tr("Accessibilité : activée (secours)")
-                            else Lang.tr("Accessibilité : non utilisée (la session média suffit)"),
-                            color = palette.muted,
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
-                        )
                         for (slot in 0 until count) {
                             val key = remote.keyFor(slot)
                             val label = if (key < 0) Lang.tr("aucun bouton appris")
