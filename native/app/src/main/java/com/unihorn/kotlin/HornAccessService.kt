@@ -62,6 +62,12 @@ class HornAccessService : AccessibilityService() {
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
         val code = event.keyCode
+        // TEMPORAIRE : journal de test
+        AccessKeyLog.add(
+            "${KeyEvent.keyCodeToString(code)} " +
+                (if (event.action == KeyEvent.ACTION_DOWN) "DOWN" else "UP") +
+                " rep=${event.repeatCount} dev=${event.device?.name ?: "?"}"
+        )
         if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0) return false
         if (code in VOLUME_KEYS) return false
 

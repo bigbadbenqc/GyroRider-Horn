@@ -1032,6 +1032,15 @@ class MainActivity : ComponentActivity() {
                         Bubble(palette, alpha, onClick = { page = Page.GUIDE }) {
                             RowTitle(Lang.tr("Guide de la télécommande"), Lang.tr("Jumeler, apprendre, écran éteint"), palette) { Pictogram(1, 22.dp, palette.primary) }
                         }
+                        // TEMPORAIRE : journal de test des touches reçues par l'accessibilité
+                        Label("TEST : touches reçues", palette)
+                        Bubble(palette, alpha) {
+                            if (AccessKeyLog.lines.isEmpty()) {
+                                Text("Aucune touche reçue. Appuie sur le remote.", color = palette.muted)
+                            } else {
+                                AccessKeyLog.lines.forEach { Text(it) }
+                            }
+                        }
                         Label(Lang.tr("Écran éteint"), palette)
                         Bubble(palette, alpha, onClick = { page = Page.ACCES }) {
                             RowTitle(
