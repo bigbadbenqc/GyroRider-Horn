@@ -28,6 +28,7 @@ class HornAccessService : AccessibilityService() {
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
         val code = event.keyCode
+        KeyLog.event(event, "accès")
         if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0) return false
         if (code in VOLUME_KEYS) return false
 
@@ -36,9 +37,15 @@ class HornAccessService : AccessibilityService() {
             // La touche est apprise et ne va pas aussi à l'appli ou à la musique.
             remote.learn(learning, code)
             remote.learningSlot = -1
+            KeyLog.add("  → touche apprise pour bouton ${learning + 1}")
             return true
         }
-        val slot = remote.slotFor(code) ?: return false
+        val slot = remote.slotFor(code)
+        if (slot == null) {
+            KeyLog.add("  → non associée (ignorée)")
+            return false
+        }
+        KeyLog.add("  → bouton ${slot + 1} (klaxon)")
         horn.press(slot)
         return true // consommée : pas de double klaxon avec l'appli au premier plan
     }
