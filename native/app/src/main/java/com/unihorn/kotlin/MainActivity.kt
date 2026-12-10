@@ -1,6 +1,8 @@
 package com.unihorn.kotlin
 
 import android.content.ComponentName
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.Context
 import android.net.Uri
@@ -44,6 +46,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -1038,7 +1041,15 @@ class MainActivity : ComponentActivity() {
                             if (AccessKeyLog.lines.isEmpty()) {
                                 Text("Aucune touche reçue. Appuie sur le remote.", color = palette.muted)
                             } else {
-                                AccessKeyLog.lines.forEach { Text(it) }
+                                SelectionContainer {
+                                    Column {
+                                        AccessKeyLog.lines.forEach { Text(it) }
+                                    }
+                                }
+                                OutlinedButton(onClick = {
+                                    val clip = this@MainActivity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                    clip.setPrimaryClip(ClipData.newPlainText("touches", AccessKeyLog.lines.joinToString("\n")))
+                                }) { Text("Copier") }
                             }
                         }
                         Label(Lang.tr("Écran éteint"), palette)
