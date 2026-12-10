@@ -1083,26 +1083,10 @@ class MainActivity : ComponentActivity() {
 
                 Page.APPARENCE -> {
                     Header(Lang.tr("Apparence")) { page = Page.SETTINGS }
-                    val previewBitmap = remember(lookTick.intValue, page) { look.bitmap() }
                     Column(
                         modifier = Modifier.verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        if (previewBitmap != null) {
-                            Box(modifier = Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(20.dp))) {
-                                Image(
-                                    bitmap = previewBitmap,
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                                Box(
-                                    modifier = Modifier.fillMaxSize()
-                                        .background(Color.Black.copy(alpha = dim / 100f))
-                                )
-                            }
-                            Text(Lang.tr("Aperçu de ta photo"), color = palette.muted)
-                        }
                         Label(Lang.tr("Arrière-plan"), palette)
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             ThemeButton(Lang.tr("Sombre"), selected = dark, modifier = Modifier.weight(1f)) {
