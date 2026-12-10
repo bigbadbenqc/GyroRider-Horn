@@ -24,6 +24,12 @@
 - **Interface bilingue** — français et anglais.
 - **Installation simple** — application web en un seul fichier principal, sans compte à créer.
 
+## Vidéo de démonstration
+
+<video src="docs/demo/horn-demo.mp4" controls muted playsinline width="260"></video>
+
+Si la vidéo ne s’affiche pas, [ouvre-la directement](docs/demo/horn-demo.mp4).
+
 ## Captures de l’application
 
 <img src="docs/maquette/app/horn-main.png" width="200" alt="horn-main"> 
