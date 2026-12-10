@@ -984,13 +984,19 @@ class MainActivity : ComponentActivity() {
                         Label(Lang.tr("Étapes"), palette)
                         Bubble(palette, alpha) {
                             Text(Lang.tr("1. Ouvre les réglages d'accessibilité et touche « GyroRider Horn ». Android affiche un refus : c'est normal."))
-                            StepIllustration(1, palette)
-                            StepIllustration(2, palette)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                ActivationFigure(1, palette, Modifier.weight(1f))
+                                ActivationFigure(2, palette, Modifier.weight(1f))
+                            }
                             Text(Lang.tr("2. Ouvre les infos de l'appli (Paramètres › Applications › GyroRider Horn), touche les trois points et choisis « Autoriser les paramètres restreints »."))
-                            StepIllustration(3, palette)
+                            ActivationFigure(3, palette, Modifier.fillMaxWidth())
                             Text(Lang.tr("3. Reviens dans l'accessibilité, touche « GyroRider Horn », mets l'interrupteur sur Activé et touche Autoriser."))
-                            StepIllustration(4, palette)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                ActivationFigure(4, palette, Modifier.weight(1f))
+                                ActivationFigure(5, palette, Modifier.weight(1f))
+                            }
                             Text(Lang.tr("4. Pour vérifier, éteins l'écran et appuie sur un bouton de la manette."))
+                            ActivationFigure(6, palette, Modifier.fillMaxWidth())
                         }
                         Label(Lang.tr("Pour arrêter"), palette)
                         Bubble(palette, alpha) {
