@@ -805,15 +805,18 @@ class MainActivity : ComponentActivity() {
                                 Lang.tr("Joué à chaque appui court. Maintenir le bouton fait boucler le son."),
                                 color = palette.muted
                             )
-                            if (horn.hasCustom(slot)) {
+                            val imported = horn.hasCustom(slot)
+                            if (imported) {
                                 Text(Lang.tr("Son importé") + " : " + soundLabel(horn, slot), fontWeight = FontWeight.Bold)
+                                Text(Lang.tr("Choisir un son de la bibliothèque le remplace."), color = palette.muted)
                             } else {
                                 Text(Lang.tr("Bibliothèque : choisis un son intégré."), color = palette.muted)
-                                SoundChoices(horn.builtin(slot)) { index ->
-                                    horn.setBuiltin(slot, index)
-                                    horn.honk(slot)
-                                    soundTick++
-                                }
+                            }
+                            SoundChoices(if (imported) -1 else horn.builtin(slot)) { index ->
+                                horn.resetSound(slot)
+                                horn.setBuiltin(slot, index)
+                                horn.honk(slot)
+                                soundTick++
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedButton(

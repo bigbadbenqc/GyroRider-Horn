@@ -151,6 +151,7 @@ object Lang {
         "Principal" to "Main",
         "Joué à chaque appui court. Maintenir le bouton fait boucler le son." to "Played on each short press. Holding the button loops it.",
         "Bibliothèque : choisis un son intégré." to "Library: choose a built-in sound.",
+        "Choisir un son de la bibliothèque le remplace." to "Choosing a library sound replaces it.",
         "Importer un fichier" to "Import a file",
         "Enregistrer (5 s)" to "Record (5 s)",
         "Rétablir le son intégré" to "Restore built-in sound",
