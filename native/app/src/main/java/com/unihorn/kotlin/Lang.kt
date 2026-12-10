@@ -104,6 +104,7 @@ object Lang {
         "Revoir l'introduction" to "Show intro again",
         "Préférences" to "Preferences",
         "Introduction, orientation, batterie" to "Intro, orientation, battery",
+        "Garder la manette éveillée" to "Keep the controller awake",
         "Klaxon par défaut" to "Default horn",
         "Arrière-plan" to "Background",
         "Couleur des bulles" to "Bubble colour",

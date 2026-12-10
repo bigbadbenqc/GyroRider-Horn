@@ -99,6 +99,11 @@ class HornSound(private val context: Context) {
         get() = prefs.getBoolean("keeplink", true)
         set(value) = prefs.edit().putBoolean("keeplink", value).apply()
 
+    /** Garde la manette éveillée : une très courte vibration à intervalle régulier (activé par défaut). */
+    var keepPadAwake: Boolean
+        get() = prefs.getBoolean("keeppad", true)
+        set(value) = prefs.edit().putBoolean("keeppad", value).apply()
+
     private var silentTrack: AudioTrack? = null
 
     /** Démarre la piste silencieuse (ne demande pas le focus audio, donc ne coupe rien). */

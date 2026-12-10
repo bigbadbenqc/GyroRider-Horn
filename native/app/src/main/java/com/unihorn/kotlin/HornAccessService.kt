@@ -2,6 +2,11 @@ package com.unihorn.kotlin
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.VibrationEffect
+import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 
@@ -15,6 +20,15 @@ class HornAccessService : AccessibilityService() {
     private lateinit var remote: RemoteMap
     private lateinit var horn: HornSound
     private val lastPressAt = HashMap<Int, Long>()
+    private val main = Handler(Looper.getMainLooper())
+
+    /** Vibration très courte des manettes connectées, pour qu'elles restent éveillées. */
+    private val keepPadsAwake = object : Runnable {
+        override fun run() {
+            if (horn.keepPadAwake && !horn.batterySaver) pulsePads()
+            main.postDelayed(this, PAD_KEEP_MS)
+        }
+    }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -24,6 +38,25 @@ class HornAccessService : AccessibilityService() {
         serviceInfo?.let { info ->
             info.flags = info.flags or AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS
             serviceInfo = info
+        }
+        main.removeCallbacks(keepPadsAwake)
+        main.postDelayed(keepPadsAwake, PAD_KEEP_MS)
+    }
+
+    override fun onUnbind(intent: android.content.Intent?): Boolean {
+        main.removeCallbacks(keepPadsAwake)
+        return super.onUnbind(intent)
+    }
+
+    private fun pulsePads() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        for (id in InputDevice.getDeviceIds()) {
+            val device = InputDevice.getDevice(id) ?: continue
+            if (device.sources and InputDevice.SOURCE_GAMEPAD != InputDevice.SOURCE_GAMEPAD) continue
+            val vibrator = device.vibrator
+            if (vibrator.hasVibrator()) {
+                vibrator.vibrate(VibrationEffect.createOneShot(PAD_PULSE_MS, 1))
+            }
         }
     }
 
@@ -59,6 +92,12 @@ class HornAccessService : AccessibilityService() {
     companion object {
         /** Deux DOWN du même bouton plus rapprochés que ça sont une répétition de la manette. */
         private const val REPEAT_MS = 50L
+
+        /** Intervalle entre deux petites vibrations de la manette (les manettes s'endorment après 10 à 15 min). */
+        private const val PAD_KEEP_MS = 4 * 60 * 1000L
+
+        /** Durée de la vibration, en millisecondes : assez courte pour être imperceptible. */
+        private const val PAD_PULSE_MS = 20L
 
         private val VOLUME_KEYS = setOf(
             KeyEvent.KEYCODE_VOLUME_UP,

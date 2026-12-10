@@ -460,6 +460,7 @@ class MainActivity : ComponentActivity() {
         var flash by remember { mutableStateOf(horn.flash) }
         var shake by remember { mutableStateOf(horn.shake) }
         var keepLink by remember { mutableStateOf(horn.keepLinkAwake) }
+        var keepPad by remember { mutableStateOf(horn.keepPadAwake) }
         var batterySaver by remember { mutableStateOf(horn.batterySaver) }
         var keepAwake by remember { mutableStateOf(horn.keepAwake) }
         var onboarded by remember { mutableStateOf(!horn.showIntro) }
@@ -736,6 +737,10 @@ class MainActivity : ComponentActivity() {
                                 batterySaver = it
                                 horn.batterySaver = it
                                 if (it) horn.stopKeepLink() else if (keepLink) horn.startKeepLink()
+                            }
+                            SwitchRow(Lang.tr("Garder la manette éveillée"), keepPad, palette) {
+                                keepPad = it
+                                horn.keepPadAwake = it
                             }
                             Text(
                                 Lang.tr("Coupe le maintien du lien audio éveillé, qui consomme de la batterie."),
