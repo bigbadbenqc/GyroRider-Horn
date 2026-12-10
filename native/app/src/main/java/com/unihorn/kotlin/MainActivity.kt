@@ -1508,21 +1508,14 @@ private fun LogoIcon(size: androidx.compose.ui.unit.Dp, color: Color) {
     }
 }
 
-/** Animation de départ : fond clair, carte blanche et logo (comme la maquette). */
+/** Animation de départ : fond clair et logo seul, sans carte. */
 @Composable
 private fun IntroLogo() {
     Box(
         modifier = Modifier.fillMaxSize().background(Color(0xFFF4F5F7)),
         contentAlignment = Alignment.Center
     ) {
-        Box(
-            modifier = Modifier.size(260.dp).clip(RoundedCornerShape(56.dp))
-                .background(Color.White)
-                .border(1.dp, Color(0xFFDDE1E7), RoundedCornerShape(56.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            LogoIcon(size = 168.dp, color = Color(0xFFF5A524))
-        }
+        LogoIcon(size = 200.dp, color = Color(0xFFF5A524))
     }
 }
 
