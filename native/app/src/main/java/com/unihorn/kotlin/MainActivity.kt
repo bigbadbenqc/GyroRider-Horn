@@ -37,7 +37,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -985,11 +984,12 @@ class MainActivity : ComponentActivity() {
                         Label(Lang.tr("Étapes"), palette)
                         Bubble(palette, alpha) {
                             Text(Lang.tr("1. Ouvre les réglages d'accessibilité et touche « GyroRider Horn ». Android affiche un refus : c'est normal."))
-                            ScreenRow(listOf(R.drawable.acces_1_recherche, R.drawable.acces_1_refus))
+                            StepIllustration(1, palette)
+                            StepIllustration(2, palette)
                             Text(Lang.tr("2. Ouvre les infos de l'appli (Paramètres › Applications › GyroRider Horn), touche les trois points et choisis « Autoriser les paramètres restreints »."))
-                            ScreenRow(listOf(R.drawable.acces_2_restreint))
+                            StepIllustration(3, palette)
                             Text(Lang.tr("3. Reviens dans l'accessibilité, touche « GyroRider Horn », mets l'interrupteur sur Activé et touche Autoriser."))
-                            ScreenRow(listOf(R.drawable.acces_3_desactive, R.drawable.acces_3_dialogue, R.drawable.acces_3_active))
+                            StepIllustration(4, palette)
                             Text(Lang.tr("4. Pour vérifier, éteins l'écran et appuie sur un bouton de la manette."))
                         }
                         Label(Lang.tr("Pour arrêter"), palette)
@@ -1264,21 +1264,6 @@ private fun Label(text: String, palette: Palette) {
         color = palette.muted,
         modifier = Modifier.padding(start = 4.dp, top = 8.dp)
     )
-}
-
-/** Captures d'écran côte à côte, sans recadrage, pour les étapes d'accessibilité. */
-@Composable
-private fun ScreenRow(images: List<Int>) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-        images.forEach { res ->
-            Image(
-                painter = painterResource(res),
-                contentDescription = null,
-                contentScale = ContentScale.FillWidth,
-                modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
-            )
-        }
-    }
 }
 
 @Composable
