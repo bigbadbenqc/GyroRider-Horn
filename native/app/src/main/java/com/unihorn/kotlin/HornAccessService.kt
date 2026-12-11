@@ -86,8 +86,10 @@ class HornAccessService : AccessibilityService() {
     override fun onKeyEvent(event: KeyEvent): Boolean {
         val code = event.keyCode
         // TEMPORAIRE : journal de test
+        val now = System.currentTimeMillis()
         AccessKeyLog.add(
-            "${KeyEvent.keyCodeToString(code)} " +
+            "%02d.%03d ".format((now / 1000) % 60, now % 1000) +
+                "${KeyEvent.keyCodeToString(code)} " +
                 (if (event.action == KeyEvent.ACTION_DOWN) "DOWN" else "UP") +
                 " rep=${event.repeatCount} dev=${event.device?.name ?: "?"}"
         )
