@@ -25,7 +25,6 @@ class HornMediaService : Service() {
     private lateinit var session: MediaSessionCompat
     private lateinit var remote: RemoteMap
     private lateinit var horn: HornSound
-    private var lastNextDownAt = 0L
 
     override fun onCreate() {
         super.onCreate()
@@ -42,34 +41,11 @@ class HornMediaService : Service() {
             override fun onMediaButtonEvent(mediaButtonIntent: Intent): Boolean {
                 val event = keyEventFrom(mediaButtonIntent)
                     ?: return super.onMediaButtonEvent(mediaButtonIntent)
-                // TEMPORAIRE : journal des touches reçues par la session média (écran éteint inclus)
-                run {
-                    val now = System.currentTimeMillis()
-                    AccessKeyLog.add(
-                        "%02d.%03d ".format((now / 1000) % 60, now % 1000) +
-                            "MEDIA " + KeyEvent.keyCodeToString(event.keyCode) + " " +
-                            (if (event.action == KeyEvent.ACTION_DOWN) "DOWN" else "UP") +
-                            " rep=${event.repeatCount} dev=${event.device?.name ?: "?"}"
-                    )
-                }
                 if (event.action == KeyEvent.ACTION_UP) {
                     if (remote.slotFor(event.keyCode) != null) horn.keyUp()
                     return true
                 }
                 if (event.repeatCount > 0) return true
-                if (event.keyCode == KeyEvent.KEYCODE_MEDIA_NEXT && remote.learningSlot < 0 &&
-                    remote.slotFor(event.keyCode) == null
-                ) {
-                    // Remote D02 : double clic = deux « suivant » rapprochés. Un simple clic ne fait rien.
-                    val at = System.currentTimeMillis()
-                    if (at - lastNextDownAt <= DOUBLE_CLICK_MS) {
-                        lastNextDownAt = 0L
-                        horn.press(1) // Bouton 2
-                    } else {
-                        lastNextDownAt = at
-                    }
-                    return true
-                }
                 return handleKey(event.keyCode)
             }
 
@@ -186,7 +162,6 @@ class HornMediaService : Service() {
         private const val NOTIF_ID = 42
         const val ACTION_HONK = "com.unihorn.kotlin.HONK"
         const val ACTION_LOCK = "com.unihorn.kotlin.LOCK"
-        private const val DOUBLE_CLICK_MS = 600L
 
         /** Démarre le service de télécommande (idempotent). */
         fun start(context: Context) {

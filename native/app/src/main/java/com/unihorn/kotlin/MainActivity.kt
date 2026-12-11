@@ -1,8 +1,6 @@
 package com.unihorn.kotlin
 
 import android.content.ComponentName
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Intent
 import android.content.Context
 import android.net.Uri
@@ -46,7 +44,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -1034,41 +1031,6 @@ class MainActivity : ComponentActivity() {
                         Label(Lang.tr("Guide"), palette)
                         Bubble(palette, alpha, onClick = { page = Page.GUIDE }) {
                             RowTitle(Lang.tr("Guide de la télécommande"), Lang.tr("Jumeler, apprendre, écran éteint"), palette) { Pictogram(1, 22.dp, palette.primary) }
-                        }
-                        // TEMPORAIRE : journal de test des touches reçues par l'accessibilité
-                        Label("TEST : touches reçues", palette)
-                        Bubble(palette, alpha) {
-                            if (AccessKeyLog.lines.isEmpty()) {
-                                Text("Aucune touche reçue. Appuie sur le remote.", color = palette.muted)
-                            } else {
-                                SelectionContainer {
-                                    Column {
-                                        AccessKeyLog.lines.forEach { Text(it) }
-                                    }
-                                }
-                                OutlinedButton(onClick = {
-                                    val clip = this@MainActivity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                    clip.setPrimaryClip(ClipData.newPlainText("touches", AccessKeyLog.lines.joinToString("\n")))
-                                }) { Text("Copier") }
-                            }
-                            OutlinedButton(onClick = { AccessKeyLog.lines.clear() }) { Text("Effacer") }
-                        }
-                        // TEMPORAIRE : choix du son du double clic (Bouton 2), à retirer après les tests
-                        Label("TEMPORAIRE : son du double clic", palette)
-                        Bubble(palette, alpha) {
-                            var current by remember { mutableStateOf(horn.builtin(1)) }
-                            Text("Son actuel : ${current + 1} / ${HornSound.BUILTIN_COUNT}")
-                            (0 until HornSound.BUILTIN_COUNT).chunked(3).forEach { row ->
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    row.forEach { i ->
-                                        OutlinedButton(onClick = {
-                                            horn.setBuiltin(1, i)
-                                            current = i
-                                            horn.honk(1)
-                                        }) { Text("${i + 1}") }
-                                    }
-                                }
-                            }
                         }
                         Label(Lang.tr("Écran éteint"), palette)
                         Bubble(palette, alpha, onClick = { page = Page.ACCES }) {
