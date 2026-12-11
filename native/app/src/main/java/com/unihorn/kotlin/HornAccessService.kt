@@ -133,7 +133,7 @@ class HornAccessService : AccessibilityService() {
     companion object {
         /** Deux DOWN du même bouton plus rapprochés que ça sont une répétition de la manette. */
         private const val REPEAT_MS = 50L
-        private const val RELEASE_MS = 350L
+        private const val RELEASE_MS = 200L
         private const val REMOTE_NAME = "D02"
 
         /** Intervalle entre deux petites vibrations de la manette (les manettes s'endorment après 10 à 15 min). */
