@@ -42,6 +42,16 @@ class HornMediaService : Service() {
             override fun onMediaButtonEvent(mediaButtonIntent: Intent): Boolean {
                 val event = keyEventFrom(mediaButtonIntent)
                     ?: return super.onMediaButtonEvent(mediaButtonIntent)
+                // TEMPORAIRE : journal des touches reçues par la session média (écran éteint inclus)
+                run {
+                    val now = System.currentTimeMillis()
+                    AccessKeyLog.add(
+                        "%02d.%03d ".format((now / 1000) % 60, now % 1000) +
+                            "MEDIA " + KeyEvent.keyCodeToString(event.keyCode) + " " +
+                            (if (event.action == KeyEvent.ACTION_DOWN) "DOWN" else "UP") +
+                            " rep=${event.repeatCount} dev=${event.device?.name ?: "?"}"
+                    )
+                }
                 if (event.action == KeyEvent.ACTION_UP) {
                     if (remote.slotFor(event.keyCode) != null) horn.keyUp()
                     return true
