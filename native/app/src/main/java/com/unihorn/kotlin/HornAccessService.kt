@@ -117,7 +117,6 @@ class HornAccessService : AccessibilityService() {
         }
         val slot = remote.slotFor(code) ?: return false
         // Une manette envoie parfois deux DOWN très rapprochés : on n'en garde qu'un.
-        val now = System.currentTimeMillis()
         if (now - (lastPressAt[slot] ?: 0L) < REPEAT_MS) return true
         lastPressAt[slot] = now
         horn.press(slot)
