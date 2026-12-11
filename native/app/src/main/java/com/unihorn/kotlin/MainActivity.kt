@@ -1053,6 +1053,23 @@ class MainActivity : ComponentActivity() {
                             }
                             OutlinedButton(onClick = { AccessKeyLog.lines.clear() }) { Text("Effacer") }
                         }
+                        // TEMPORAIRE : choix du son du double clic (Bouton 2), à retirer après les tests
+                        Label("TEMPORAIRE : son du double clic", palette)
+                        Bubble(palette, alpha) {
+                            var current by remember { mutableStateOf(horn.builtin(1)) }
+                            Text("Son actuel : ${current + 1} / ${HornSound.BUILTIN_COUNT}")
+                            (0 until HornSound.BUILTIN_COUNT).chunked(3).forEach { row ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    row.forEach { i ->
+                                        OutlinedButton(onClick = {
+                                            horn.setBuiltin(1, i)
+                                            current = i
+                                            horn.honk(1)
+                                        }) { Text("${i + 1}") }
+                                    }
+                                }
+                            }
+                        }
                         Label(Lang.tr("Écran éteint"), palette)
                         Bubble(palette, alpha, onClick = { page = Page.ACCES }) {
                             RowTitle(
