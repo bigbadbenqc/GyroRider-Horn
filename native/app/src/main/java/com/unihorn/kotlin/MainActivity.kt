@@ -41,6 +41,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -612,7 +614,21 @@ class MainActivity : ComponentActivity() {
                                                 )
                                             }
                                         }
-                                        .clickable(enabled = !locked) { horn.press(horn.bigSlot) },
+                                        .pointerInput(locked) {
+                                            detectTapGestures(onPress = {
+                                                if (locked) return@detectTapGestures
+                                                // Boucle activée : un appui lance ou arrête la boucle.
+                                                // Boucle désactivée : le son joue, et boucle tant que le bouton reste enfoncé.
+                                                if (horn.loop) {
+                                                    horn.press(horn.bigSlot)
+                                                    tryAwaitRelease()
+                                                } else {
+                                                    horn.keyDown(horn.bigSlot)
+                                                    tryAwaitRelease()
+                                                    horn.keyUp()
+                                                }
+                                            })
+                                        },
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.Center
                                 ) {
@@ -823,7 +839,7 @@ class MainActivity : ComponentActivity() {
                         Bubble(palette, alpha) {
                             Text(Lang.tr("Son actuel") + " : " + soundLabel(horn, slot), fontWeight = FontWeight.Bold)
                             Text(
-                                Lang.tr("Appui court : le son joue. Maintenir : il se répète."),
+                                Lang.tr(if (horn.loop) "Un appui lance ou arrête la boucle." else "Appui court : le son joue. Maintenir : il se répète."),
                                 color = palette.muted
                             )
                         }

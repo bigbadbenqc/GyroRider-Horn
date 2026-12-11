@@ -159,6 +159,7 @@ object Lang {
         "Exporter ou importer tes réglages" to "Export or import your settings",
         "Touche un bouton pour ouvrir ses réglages : son, gros bouton, import et enregistrement." to "Tap a button to open its settings: sound, big button, import and recording.",
         "Appui court : le son joue. Maintenir : il se répète." to "Short press: the sound plays. Hold: it repeats.",
+        "Un appui lance ou arrête la boucle." to "A tap starts or stops the loop.",
         "Importer un fichier" to "Import a file",
         "Enregistrer (5 s)" to "Record (5 s)",
         "Rétablir le son intégré" to "Restore built-in sound",
