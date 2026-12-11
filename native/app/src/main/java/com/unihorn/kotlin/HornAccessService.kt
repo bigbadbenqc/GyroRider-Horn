@@ -25,6 +25,8 @@ class HornAccessService : AccessibilityService() {
     private val remoteHandler = Handler(Looper.getMainLooper())
     private var remoteHeld = false
     private var lastRemoteVolumeAt = 0L
+    // Remote D02 : double clic = deux appuis MEDIA_NEXT rapprochés (mesuré : ~400 ms entre eux).
+    private var lastRemoteNextDownAt = 0L
     private val releaseCheck = object : Runnable {
         override fun run() {
             if (remoteHeld && System.currentTimeMillis() - lastRemoteVolumeAt > RELEASE_MS) {
@@ -103,6 +105,19 @@ class HornAccessService : AccessibilityService() {
                     onRemoteVolume()
                     return true
                 }
+                KeyEvent.KEYCODE_MEDIA_NEXT -> {
+                    // Consommée : le simple clic ne saute pas de piste. Seul le double clic joue.
+                    if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                        val at = System.currentTimeMillis()
+                        if (at - lastRemoteNextDownAt <= DOUBLE_CLICK_MS) {
+                            lastRemoteNextDownAt = 0L
+                            horn.press(1) // Bouton 2
+                        } else {
+                            lastRemoteNextDownAt = at
+                        }
+                    }
+                    return true
+                }
             }
         }
         if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0) return false
@@ -136,6 +151,7 @@ class HornAccessService : AccessibilityService() {
         private const val REPEAT_MS = 50L
         private const val RELEASE_MS = 200L
         private const val REMOTE_NAME = "D02"
+        private const val DOUBLE_CLICK_MS = 450L
 
         /** Intervalle entre deux petites vibrations de la manette (les manettes s'endorment après 10 à 15 min). */
         private const val PAD_KEEP_MS = 4 * 60 * 1000L
