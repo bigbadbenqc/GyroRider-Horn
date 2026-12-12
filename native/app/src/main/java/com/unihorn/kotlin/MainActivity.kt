@@ -730,6 +730,7 @@ class MainActivity : ComponentActivity() {
                         DropdownMenu(expanded = backupOpen, onDismissRequest = { backupOpen = false }) {
                             DropdownMenuItem(
                                 text = { Text(Lang.tr("Exporter les réglages")) },
+                                leadingIcon = { Pictogram(5, 20.dp, palette.primary) },
                                 onClick = {
                                     backupOpen = false
                                     exportSettings.launch("gyrorider-horn-reglages.json")
@@ -737,6 +738,7 @@ class MainActivity : ComponentActivity() {
                             )
                             DropdownMenuItem(
                                 text = { Text(Lang.tr("Importer les réglages")) },
+                                leadingIcon = { Pictogram(5, 20.dp, palette.primary) },
                                 onClick = {
                                     backupOpen = false
                                     importSettings.launch(arrayOf("application/json", "text/plain"))
