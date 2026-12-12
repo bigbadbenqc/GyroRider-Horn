@@ -273,7 +273,8 @@ class HornSound(private val context: Context) {
         6 -> R.raw.horn_camion
         7 -> R.raw.horn_train
         8 -> R.raw.horn_velo
-        9 -> R.raw.horn_tugboat
+        9 -> R.raw.horn_klaxon   // OVNI
+        10 -> R.raw.horn_tugboat // Tugboat
         else -> R.raw.horn_aigu  // Standard = aigu
     }
 
