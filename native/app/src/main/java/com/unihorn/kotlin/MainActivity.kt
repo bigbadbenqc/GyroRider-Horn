@@ -134,10 +134,10 @@ private fun soundLabel(horn: HornSound, slot: Int): String =
 @Composable
 private fun SoundChoices(current: Int, onPick: (Int) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        LIBRARY.drop(1).chunked(3).forEachIndexed { row, names ->
+        LIBRARY.chunked(3).forEachIndexed { row, names ->
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 names.forEachIndexed { col, name ->
-                    val index = row * 3 + col + 1
+                    val index = row * 3 + col
                     val label = Lang.tr(name)
                     if (index == current) {
                         Button(
@@ -197,6 +197,7 @@ class MainActivity : ComponentActivity() {
         horn = HornSound(this)
         horn.warm(horn.bigSlot)
         if (horn.portraitLock) requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        if (horn.keepLinkAwake && keepLinkAllowed()) horn.startKeepLink()
         remote = RemoteMap(this)
         look = AppearanceStore(this)
         Lang.load(this)
@@ -288,6 +289,9 @@ class MainActivity : ComponentActivity() {
         applyKeepAwake(horn.keepAwake)
         if (horn.shake) shakeDetector.start()
     }
+
+    /** Le lien audio éveillé est coupé en mode économie de batterie. */
+    private fun keepLinkAllowed(): Boolean = !BatterySaver.isActive(this, horn.batterySaver)
 
     private val exportSettings = registerForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
@@ -460,6 +464,8 @@ class MainActivity : ComponentActivity() {
         var vibration by remember { mutableStateOf(horn.vibration) }
         var flash by remember { mutableStateOf(horn.flash) }
         var shake by remember { mutableStateOf(horn.shake) }
+        var keepLink by remember { mutableStateOf(horn.keepLinkAwake) }
+        var keepPad by remember { mutableStateOf(horn.keepPadAwake) }
         var batterySaver by remember { mutableStateOf(horn.batterySaver) }
         var keepAwake by remember { mutableStateOf(horn.keepAwake) }
         var onboarded by remember { mutableStateOf(!horn.showIntro) }
@@ -765,7 +771,17 @@ class MainActivity : ComponentActivity() {
                             SwitchRow(Lang.tr("Économie de batterie"), batterySaver, palette) {
                                 batterySaver = it
                                 horn.batterySaver = it
+                                if (it) horn.stopKeepLink() else if (keepLink) horn.startKeepLink()
                             }
+                            SwitchRow(Lang.tr("Garder la manette éveillée"), keepPad, palette) {
+                                keepPad = it
+                                horn.keepPadAwake = it
+                            }
+                            Text(
+                                Lang.tr("Coupe le maintien du lien audio éveillé, qui consomme de la batterie."),
+                                color = palette.muted,
+                                fontSize = 12.sp
+                            )
                             TextButton(onClick = {
                                 horn.showIntro = true
                                 showIntro = true
@@ -944,6 +960,12 @@ class MainActivity : ComponentActivity() {
                                 applyKeepAwake(it)
                             }
                             ToggleHelp(Lang.tr("L'écran reste allumé pendant l'utilisation. Consomme plus de batterie."), palette)
+                            SwitchRow(Lang.tr("Garder le lien audio éveillé"), keepLink, palette) {
+                                keepLink = it
+                                horn.keepLinkAwake = it
+                                if (it && keepLinkAllowed()) horn.startKeepLink() else horn.stopKeepLink()
+                            }
+                            ToggleHelp(Lang.tr("Garde l'enceinte Bluetooth éveillée pour que le premier son ne soit pas coupé. Consomme un peu de batterie."), palette)
                             SwitchRow(Lang.tr("Secouer pour klaxonner"), shake, palette) {
                                 shake = it
                                 horn.shake = it
