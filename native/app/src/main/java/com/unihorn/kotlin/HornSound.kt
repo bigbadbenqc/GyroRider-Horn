@@ -89,72 +89,10 @@ class HornSound(private val context: Context) {
         get() = prefs.getBoolean("portrait", true)
         set(value) = prefs.edit().putBoolean("portrait", value).apply()
 
-    /** Garder le lien audio Bluetooth éveillé en jouant du silence en continu. */
     /** Économie de batterie : coupe le maintien du lien audio éveillé. */
     var batterySaver: Boolean
         get() = prefs.getBoolean("battery", false)
         set(value) = prefs.edit().putBoolean("battery", value).apply()
-
-    var keepLinkAwake: Boolean
-        get() = prefs.getBoolean("keeplink", true)
-        set(value) = prefs.edit().putBoolean("keeplink", value).apply()
-
-    /** Garde la manette éveillée : une très courte vibration à intervalle régulier (activé par défaut). */
-    var keepPadAwake: Boolean
-        get() = prefs.getBoolean("keeppad", true)
-        set(value) = prefs.edit().putBoolean("keeppad", value).apply()
-
-    private var silentTrack: AudioTrack? = null
-
-    /** Démarre la piste silencieuse (ne demande pas le focus audio, donc ne coupe rien). */
-    fun startKeepLink() {
-        if (silentTrack != null) return
-        val rate = 44100
-        val minBuf = AudioTrack.getMinBufferSize(
-            rate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT
-        )
-        if (minBuf <= 0) return
-        val track = AudioTrack.Builder()
-            .setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .build()
-            )
-            .setAudioFormat(
-                AudioFormat.Builder()
-                    .setSampleRate(rate)
-                    .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
-                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                    .build()
-            )
-            .setBufferSizeInBytes(minBuf)
-            .setTransferMode(AudioTrack.MODE_STREAM)
-            .build()
-        val silence = ByteArray(minBuf)
-        track.play()
-        silentTrack = track
-        Thread {
-            while (silentTrack === track) {
-                if (track.write(silence, 0, silence.size) < 0) break
-            }
-        }.apply {
-            isDaemon = true
-            start()
-        }
-    }
-
-    fun stopKeepLink() {
-        val track = silentTrack ?: return
-        silentTrack = null
-        try {
-            track.pause()
-            track.flush()
-            track.stop()
-            track.release()
-        } catch (_: Exception) {
-        }
-    }
 
     var shake: Boolean
         get() = prefs.getBoolean("shake", false)
@@ -257,7 +195,7 @@ class HornSound(private val context: Context) {
 
     /** Sons intégrés proposés pour chaque bouton (bibliothèque). Index : 0 standard, 1 grave, 2 aigu. */
     fun builtin(slot: Int): Int =
-        prefs.getInt("builtin$slot", when (slot) { 1 -> 1; 2 -> 2; else -> 0 })
+        prefs.getInt("builtin$slot", 2).let { if (it == 0) 2 else it }  // « Standard » retiré : Aigu par défaut
 
     fun setBuiltin(slot: Int, index: Int) {
         prefs.edit().putInt("builtin$slot", index.coerceIn(0, BUILTIN_COUNT - 1)).apply()
@@ -397,7 +335,6 @@ class HornSound(private val context: Context) {
     /** Libère tous les lecteurs (à la fermeture de l'appli). */
     fun releaseAll() {
         stop()
-        stopKeepLink()
         cache.values.forEach {
             try {
                 it.release()
