@@ -134,10 +134,10 @@ private fun soundLabel(horn: HornSound, slot: Int): String =
 @Composable
 private fun SoundChoices(current: Int, onPick: (Int) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        LIBRARY.chunked(3).forEachIndexed { row, names ->
+        LIBRARY.drop(1).chunked(3).forEachIndexed { row, names ->
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 names.forEachIndexed { col, name ->
-                    val index = row * 3 + col
+                    val index = row * 3 + col + 1
                     val label = Lang.tr(name)
                     if (index == current) {
                         Button(

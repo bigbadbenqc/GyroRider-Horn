@@ -257,7 +257,7 @@ class HornSound(private val context: Context) {
 
     /** Sons intégrés proposés pour chaque bouton (bibliothèque). Index : 0 standard, 1 grave, 2 aigu. */
     fun builtin(slot: Int): Int =
-        prefs.getInt("builtin$slot", when (slot) { 1 -> 1; 2 -> 2; else -> 0 })
+        prefs.getInt("builtin$slot", 2).let { if (it == 0) 2 else it }  // « Standard » retiré : Aigu par défaut
 
     fun setBuiltin(slot: Int, index: Int) {
         prefs.edit().putInt("builtin$slot", index.coerceIn(0, BUILTIN_COUNT - 1)).apply()
