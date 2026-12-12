@@ -35,6 +35,8 @@ class HornAccessService : AccessibilityService() {
         super.onServiceConnected()
         remote = RemoteMap(this)
         horn = HornSound(this)
+        // Le service reçoit la télécommande même quand l'activité est fermée : il garde aussi le lien audio éveillé.
+        if (horn.keepLinkAwake && !horn.batterySaver) horn.startKeepLink()
         // Le filtre des touches doit être actif, sinon onKeyEvent n'est jamais appelé.
         serviceInfo?.let { info ->
             info.flags = info.flags or AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS
@@ -46,6 +48,7 @@ class HornAccessService : AccessibilityService() {
 
     override fun onUnbind(intent: android.content.Intent?): Boolean {
         main.removeCallbacks(keepPadsAwake)
+        horn.stopKeepLink()
         return super.onUnbind(intent)
     }
 
