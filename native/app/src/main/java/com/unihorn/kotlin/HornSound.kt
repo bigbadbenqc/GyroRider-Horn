@@ -273,7 +273,7 @@ class HornSound(private val context: Context) {
         6 -> R.raw.horn_camion
         7 -> R.raw.horn_train
         8 -> R.raw.horn_velo
-        else -> R.raw.horn_default
+        else -> R.raw.horn_aigu  // Standard = aigu
     }
 
     private fun defaultRes(slot: Int): Int = builtinRes(builtin(slot))

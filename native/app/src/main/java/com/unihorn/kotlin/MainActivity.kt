@@ -124,7 +124,8 @@ private val GUIDE_TEXTS = listOf(
 )
 
 /** Sons intégrés de la bibliothèque (même ordre que HornSound.builtinRes). */
-private val LIBRARY = listOf("Standard", "Grave", "Aigu", "Air", "Cloche", "Sifflet", "Camion", "Train", "Vélo")
+// Index 0 n'est plus proposé. Le son « Standard » est le son aigu (ancien « Aigu »).
+private val LIBRARY = listOf("", "Grave", "Standard", "Air", "Cloche", "Sifflet", "Camion", "Train", "Vélo")
 
 private fun soundLabel(horn: HornSound, slot: Int): String =
     if (horn.hasCustom(slot)) horn.soundName(slot).ifEmpty { Lang.tr("son importé") }
