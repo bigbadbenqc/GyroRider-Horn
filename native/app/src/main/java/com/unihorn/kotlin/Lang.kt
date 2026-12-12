@@ -139,6 +139,8 @@ object Lang {
         "Grave" to "Low",
         "Aigu" to "High",
         "Écouter" to "Listen",
+        "Choisir un son" to "Choose a sound",
+        "Actions" to "Actions",
         "Air" to "Air horn",
         "Cloche" to "Bell",
         "Sifflet" to "Whistle",

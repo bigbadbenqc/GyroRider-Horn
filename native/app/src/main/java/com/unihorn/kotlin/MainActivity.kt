@@ -131,29 +131,27 @@ private fun soundLabel(horn: HornSound, slot: Int): String =
     if (horn.hasCustom(slot)) horn.soundName(slot).ifEmpty { Lang.tr("son importé") }
     else Lang.tr(LIBRARY[horn.builtin(slot)])
 
-/** Choix d'un son de la bibliothèque, trois par ligne ; le choix actuel est plein. */
+/** Choix d'un son de la bibliothèque : un menu déroulant, comme dans les appareils. */
 @Composable
 private fun SoundChoices(current: Int, onPick: (Int) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        LIBRARY.drop(1).chunked(3).forEachIndexed { row, names ->
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                names.forEachIndexed { col, name ->
-                    val index = row * 3 + col + 1
-                    val label = Lang.tr(name)
-                    if (index == current) {
-                        Button(
-                            onClick = { onPick(index) },
-                            modifier = Modifier.weight(1f),
-                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
-                        ) { Text(label, style = MaterialTheme.typography.labelLarge) }
-                    } else {
-                        OutlinedButton(
-                            onClick = { onPick(index) },
-                            modifier = Modifier.weight(1f),
-                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
-                        ) { Text(label, style = MaterialTheme.typography.labelLarge) }
+    var open by remember { mutableStateOf(false) }
+    Box(modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
+            Text(
+                if (current < 0) Lang.tr("Choisir un son") else Lang.tr(LIBRARY[current]),
+                modifier = Modifier.weight(1f)
+            )
+            Text("▾")
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            LIBRARY.withIndex().drop(1).forEach { (index, name) ->
+                DropdownMenuItem(
+                    text = { Text(Lang.tr(name), fontWeight = if (index == current) FontWeight.Bold else FontWeight.Normal) },
+                    onClick = {
+                        open = false
+                        onPick(index)
                     }
-                }
+                )
             }
         }
     }
@@ -859,47 +857,56 @@ class MainActivity : ComponentActivity() {
                         }
                         Label(Lang.tr("Mes sons"), palette)
                         Bubble(palette, alpha) {
-                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                OutlinedButton(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                                    onClick = {
-                                        selected = slot
-                                        picker.launch(arrayOf("audio/*"))
-                                    }
-                                ) { Text(Lang.tr("Importer un fichier")) }
-                                OutlinedButton(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                                    onClick = {
-                                        if (recSlot == slot) {
-                                            stopRecording()
-                                            soundTick++
-                                        } else if (ContextCompat.checkSelfPermission(
-                                                this@MainActivity, Manifest.permission.RECORD_AUDIO
-                                            ) == PackageManager.PERMISSION_GRANTED
-                                        ) {
-                                            if (!startRecording(slot)) status = Lang.tr("Enregistrement impossible.")
-                                        } else {
-                                            pendingRecordSlot = slot
-                                            micPermission.launch(Manifest.permission.RECORD_AUDIO)
-                                        }
-                                    }
-                                ) { Text(Lang.tr(if (recSlot == slot) "Arrêter" else "Enregistrer (5 s)")) }
-                                OutlinedButton(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                                    onClick = { horn.honk(slot) }
-                                ) { Text(Lang.tr("Écouter")) }
-                                if (imported) {
-                                    OutlinedButton(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                            var actionsOpen by remember { mutableStateOf(false) }
+                            Box(modifier = Modifier.fillMaxWidth()) {
+                                OutlinedButton(onClick = { actionsOpen = true }, modifier = Modifier.fillMaxWidth()) {
+                                    Text(Lang.tr("Actions"), modifier = Modifier.weight(1f))
+                                    Text("▾")
+                                }
+                                DropdownMenu(expanded = actionsOpen, onDismissRequest = { actionsOpen = false }) {
+                                    DropdownMenuItem(
+                                        text = { Text(Lang.tr("Importer un fichier")) },
                                         onClick = {
-                                            horn.resetSound(slot)
-                                            soundTick++
+                                            actionsOpen = false
+                                            selected = slot
+                                            picker.launch(arrayOf("audio/*"))
                                         }
-                                    ) { Text(Lang.tr("Rétablir le son intégré")) }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(Lang.tr(if (recSlot == slot) "Arrêter" else "Enregistrer (5 s)")) },
+                                        onClick = {
+                                            actionsOpen = false
+                                            if (recSlot == slot) {
+                                                stopRecording()
+                                                soundTick++
+                                            } else if (ContextCompat.checkSelfPermission(
+                                                    this@MainActivity, Manifest.permission.RECORD_AUDIO
+                                                ) == PackageManager.PERMISSION_GRANTED
+                                            ) {
+                                                if (!startRecording(slot)) status = Lang.tr("Enregistrement impossible.")
+                                            } else {
+                                                pendingRecordSlot = slot
+                                                micPermission.launch(Manifest.permission.RECORD_AUDIO)
+                                            }
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(Lang.tr("Écouter")) },
+                                        onClick = {
+                                            actionsOpen = false
+                                            horn.honk(slot)
+                                        }
+                                    )
+                                    if (imported) {
+                                        DropdownMenuItem(
+                                            text = { Text(Lang.tr("Rétablir le son intégré")) },
+                                            onClick = {
+                                                actionsOpen = false
+                                                horn.resetSound(slot)
+                                                soundTick++
+                                            }
+                                        )
+                                    }
                                 }
                             }
                         }
