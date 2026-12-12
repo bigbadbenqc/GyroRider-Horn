@@ -134,7 +134,7 @@ object Lang {
         "Garder le lien audio éveillé" to "Keep audio link awake",
         "Klaxonner" to "Honk",
         "Standard" to "Standard",
-        "Klaxon" to "Horn",
+        "OVNI" to "UFO",
         "Grave" to "Low",
         "Aigu" to "High",
         "Écouter" to "Listen",
