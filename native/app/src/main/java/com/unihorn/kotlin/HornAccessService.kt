@@ -48,7 +48,7 @@ class HornAccessService : AccessibilityService() {
 
     override fun onUnbind(intent: android.content.Intent?): Boolean {
         main.removeCallbacks(keepPadsAwake)
-        horn.stopKeepLink()
+        if (::horn.isInitialized) horn.stopKeepLink()
         return super.onUnbind(intent)
     }
 
