@@ -273,6 +273,7 @@ class HornSound(private val context: Context) {
         6 -> R.raw.horn_camion
         7 -> R.raw.horn_train
         8 -> R.raw.horn_velo
+        9 -> R.raw.horn_klaxon
         else -> R.raw.horn_aigu  // Standard = aigu
     }
 
@@ -420,7 +421,7 @@ class HornSound(private val context: Context) {
         const val HOLD_MS = 450L
 
         /** Nombre de sons intégrés disponibles dans la bibliothèque. */
-        const val BUILTIN_COUNT = 9
+        const val BUILTIN_COUNT = 10
 
         private val ATTRIBUTES: AudioAttributes = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_MEDIA)
