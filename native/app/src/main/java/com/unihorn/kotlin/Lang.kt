@@ -135,6 +135,7 @@ object Lang {
         "Klaxonner" to "Honk",
         "Standard" to "Standard",
         "OVNI" to "UFO",
+        "Remorqueur" to "Tugboat",
         "Grave" to "Low",
         "Aigu" to "High",
         "Écouter" to "Listen",
